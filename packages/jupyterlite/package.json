@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/jupyterlite",
-    "version": "0.0.33",
+    "version": "0.0.34",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -20,14 +20,14 @@
         "test": "npx playwright test"
     },
     "devDependencies": {
-        "@jupyterlab/application": "^4.6.3",
-        "@jupyterlab/apputils": "^4.6.3",
-        "@playwright/test": "^1.52.0",
+        "@jupyterlab/application": "^4.6.7",
+        "@jupyterlab/apputils": "^4.7.7",
+        "@playwright/test": "^1.65.2",
         "node-fetch": "^3.3.2",
-        "playwright": "^1.52.0",
-        "prettier": "^3.5.3",
-        "typescript": "^5.4.2",
-        "vite": "^7.1.14"
+        "playwright": "^1.65.2",
+        "prettier": "^3.10.2",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.1"
     },
     "overrides": {
         "sanitize-html": "^2.17.7"
