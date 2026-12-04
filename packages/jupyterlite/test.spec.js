@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+
 import { test, expect } from "@playwright/test";
 
 import { embedVisualization, galaxyMessages } from "../../playwright.shared.mjs";
@@ -468,4 +470,32 @@ test("reports saved once the notebook reaches the history", async ({ page }, tes
             timeout: 30000,
         })
         .toBe(true);
+});
+
+test("offers the model only the tools jupyterlite.xml registers", async ({ page, baseURL }) => {
+    const registered = JSON.parse(readFileSync(new URL("./public/ai_tools.json", import.meta.url), "utf8"));
+    const requests = [];
+    await page.route(
+        (url) => url.pathname === "/root/api/plugins/jupyterlite/chat/completions",
+        async (route) => {
+            requests.push(route.request().postDataJSON());
+            await route.fulfill({ status: 200, contentType: "text/event-stream", body: "data: [DONE]\n\n" });
+        },
+    );
+    await page.route("**/root/history/current_history_json", async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ id: "history_id" }),
+        });
+    });
+
+    await page.goto(`/lab/index.html?root=${baseURL}/root/&history_id=history_id`);
+    await page.locator('.lm-TabBar-tab[title^="Chat with AI"]').click();
+    const input = page.locator('textarea[placeholder^="Type a chat message"]');
+    await input.fill("hello");
+    await input.press("Enter");
+
+    await expect.poll(() => requests.length, { timeout: 30000 }).toBeGreaterThan(0);
+    expect(requests[0].tools).toEqual(registered);
 });

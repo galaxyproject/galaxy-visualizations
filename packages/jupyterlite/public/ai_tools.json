@@ -1,0 +1,140 @@
+[
+    {
+        "type": "function",
+        "function": {
+            "name": "discover_commands",
+            "description": "Discover all available JupyterLab commands with their metadata, arguments, and descriptions",
+            "parameters": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Optional search query to filter commands. Supports multi-word queries (whitespace-separated) by requiring each word to be contained in the command id, label, caption, or description. Leave empty to list all commands."
+                    }
+                },
+                "additionalProperties": false
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "execute_command",
+            "description": "Execute a specific JupyterLab command with optional arguments",
+            "parameters": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                    "commandId": {
+                        "type": "string",
+                        "description": "The ID of the command to execute"
+                    },
+                    "args": {
+                        "description": "Optional arguments object to pass to the command (must be an object, not a string)",
+                        "type": "object",
+                        "propertyNames": {
+                            "type": "string"
+                        },
+                        "additionalProperties": {}
+                    }
+                },
+                "required": ["commandId"],
+                "additionalProperties": false
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "browser_fetch",
+            "description": "Fetch a URL directly from the browser using HTTP GET for exact URL inspection when CORS/access permits.",
+            "parameters": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "HTTP(S) URL to fetch"
+                    },
+                    "maxContentChars": {
+                        "description": "Maximum number of response characters to return (default: 20000)",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "timeoutMs": {
+                        "description": "Timeout in milliseconds (default: 20000, max: 120000)",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 120000
+                    }
+                },
+                "required": ["url"],
+                "additionalProperties": false
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "discover_skills",
+            "description": "Discover available agent skills with their names and descriptions",
+            "parameters": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Optional search query to filter skills"
+                    }
+                },
+                "additionalProperties": false
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "load_skill",
+            "description": "Load a skill definition or a specific resource file bundled with a skill",
+            "parameters": {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "The name of the skill to load"
+                    },
+                    "resource": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Optional resource path to load from the skill (e.g. references/REFERENCE.md)"
+                    }
+                },
+                "required": ["name"],
+                "additionalProperties": false
+            }
+        }
+    }
+]

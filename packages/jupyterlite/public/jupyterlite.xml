@@ -113,6 +113,7 @@ TOOL SELECTION GUIDELINES:
 - Examples of file operations: Creating notebooks, editing code files, managing project structure
 - Examples of UI interactions: Opening terminal, switching tabs, running notebook cells, accessing menus
         ]]></ai_prompt>
+        <ai_tools>ai_tools.json</ai_tools>
     </specs>
     <tests>
         <test>
