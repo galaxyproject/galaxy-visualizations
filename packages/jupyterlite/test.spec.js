@@ -472,8 +472,10 @@ test("reports saved once the notebook reaches the history", async ({ page }, tes
         .toBe(true);
 });
 
-test("offers the model only the tools jupyterlite.xml registers", async ({ page, baseURL }) => {
+test("sends the prompt and offers the tools jupyterlite.xml registers", async ({ page, baseURL }) => {
     const registered = JSON.parse(readFileSync(new URL("./public/ai_tools.json", import.meta.url), "utf8"));
+    const manifest = readFileSync(new URL("./public/jupyterlite.xml", import.meta.url), "utf8");
+    const prompt = /<ai_prompt><!\[CDATA\[([\s\S]*?)\]\]><\/ai_prompt>/.exec(manifest)[1];
     const requests = [];
     await page.route(
         (url) => url.pathname === "/root/api/plugins/jupyterlite/chat/completions",
@@ -497,5 +499,6 @@ test("offers the model only the tools jupyterlite.xml registers", async ({ page,
     await input.press("Enter");
 
     await expect.poll(() => requests.length, { timeout: 30000 }).toBeGreaterThan(0);
+    expect(requests[0].messages[0]).toEqual({ role: "system", content: prompt.trim() });
     expect(requests[0].tools).toEqual(registered);
 });
