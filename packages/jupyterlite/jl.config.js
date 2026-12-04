@@ -1,4 +1,4 @@
-const AI_SETTINGS = "@jupyterlite/ai:settings-model";
+const AI_SETTINGS = "@jupyternaut/persona:settings-model";
 const PYODIDE_KERNEL = "@jupyterlite/pyodide-kernel-extension:kernel";
 const searchParams = Object.fromEntries(new URL(window.location.href).searchParams.entries());
 const galaxyRoot = searchParams.root || "/";

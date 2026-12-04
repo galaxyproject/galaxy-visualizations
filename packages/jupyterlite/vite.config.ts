@@ -10,17 +10,16 @@ export default defineConfig({
     build: {
         outDir: "build",
         target: "es2022",
-        minify: "esbuild",
         // Not `build.lib`: library mode leaves ES output unminified for downstream bundlers,
         // and this bundle is loaded directly by the browser as a federated extension.
-        rollupOptions: {
-            input: resolve(__dirname, "src/extension.ts"),
+        rolldownOptions: {
+            input: resolve(import.meta.dirname, "src/extension.ts"),
             // Vite drops entry exports for app builds; the plugin export is the whole point.
             preserveEntrySignatures: "strict",
             output: {
                 format: "es",
                 entryFileNames: "extension.js",
-                inlineDynamicImports: true,
+                codeSplitting: false,
             },
         },
     },
