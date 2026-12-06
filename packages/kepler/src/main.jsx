@@ -4,35 +4,33 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import storeFactory from "./store";
 import { KeplerGl } from "@kepler.gl/components";
+import { addDataToMap, wrapTo } from "@kepler.gl/actions";
+import { findPointFieldPairs } from "@kepler.gl/table";
 import loadDataset from "./load";
+import { buildKeplerConfig, parseInputs } from "./config";
 
 // Get target DOM element
 const appElement = document.querySelector("#app");
 
 // Attach mock data for development
-if (import.meta.env.DEV) {
+async function attachDevelopmentData() {
+    const { parseXML } = await import("galaxy-charts-xml-parser");
     const dataIncoming = {
         root: "/",
         visualization_config: {
             dataset_id: process.env.dataset_id,
             dataset_url: process.env.dataset_id ? undefined : "test-data/test.geojson",
         },
+        visualization_plugin: await parseXML("kepler.xml"),
     };
     appElement.setAttribute("data-incoming", JSON.stringify(dataIncoming));
 }
-
-// Extract dataset info
-const incoming = JSON.parse(appElement?.getAttribute("data-incoming") || "{}");
-const datasetId = incoming.visualization_config.dataset_id;
-const datasetUrl = incoming.visualization_config.dataset_url;
-const root = incoming.root;
-const url = datasetUrl || `${root}api/datasets/${datasetId}/display`;
 
 // Prevent overflow
 appElement.style.overflow = "hidden";
 
 // Responsive wrapper component
-function KeplerApp({ store }) {
+function KeplerApp({ store, payload }) {
     const [size, setSize] = useState({
         width: window.innerWidth,
         height: window.innerHeight,
@@ -50,6 +48,10 @@ function KeplerApp({ store }) {
         return () => window.removeEventListener("resize", handleResize);
     }, []);
 
+    useEffect(() => {
+        store.dispatch(wrapTo("map", addDataToMap(payload)));
+    }, [store, payload]);
+
     return (
         <Provider store={store}>
             <div style={{ width: `${size.width}px`, height: `${size.height}px`, overflow: "hidden" }}>
@@ -62,10 +64,34 @@ function KeplerApp({ store }) {
 // Main async render logic
 async function render() {
     try {
+        if (import.meta.env.DEV) {
+            await attachDevelopmentData();
+        }
+        const incoming = JSON.parse(appElement?.getAttribute("data-incoming") || "{}");
+        const visualizationConfig = incoming.visualization_config;
+        const datasetUrl = visualizationConfig.dataset_url;
+        const url = datasetUrl || `${incoming.root}api/datasets/${visualizationConfig.dataset_id}/display`;
         const dataset = await loadDataset(url);
+        const { settings, tracks } = parseInputs(incoming.visualization_plugin || {}, visualizationConfig);
+        const fields = dataset.data.fields;
+        const config = buildKeplerConfig({
+            dataId: dataset.info.id,
+            fields,
+            pairs: findPointFieldPairs(fields),
+            settings,
+            tracks,
+        });
+        const payload = {
+            datasets: [dataset],
+            config,
+            options: {
+                autoCreateLayers: config.config.visState.layers.length === 0,
+                centerMap: true,
+                readOnly: incoming.visualization_embedded === true || settings.read_only === true,
+            },
+        };
         const rootElement = createRoot(appElement);
-        const store = storeFactory(dataset);
-        rootElement.render(<KeplerApp store={store} />);
+        rootElement.render(<KeplerApp store={storeFactory()} payload={payload} />);
     } catch (err) {
         console.error(err);
         appElement.innerHTML = `<div><h3>Failed loading dataset!</h3><p>${err.message}</p></div>`;
