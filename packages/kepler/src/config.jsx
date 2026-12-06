@@ -1,3 +1,4 @@
+import { KEPLER_COLOR_PALETTES, colorPaletteToColorRange } from "@kepler.gl/constants";
 import { parseValues } from "galaxy-charts/runtime";
 
 const CHANNELS = {
@@ -26,13 +27,48 @@ export function parseInputs(plugin, config) {
 
 export function buildKeplerConfig({ dataId, fields, pairs, settings, tracks }) {
     const layers = tracks.map((track, index) => buildLayer(track, index, dataId, fields, pairs));
+    const tooltip = buildTooltip(settings.tooltip_fields, dataId, fields);
+    const mapState = buildMapState(settings.view);
     return {
         version: "v1",
         config: {
             mapStyle: { styleType: settings.map_style },
-            visState: { layers: layers.filter(Boolean) },
+            visState: { layers: layers.filter(Boolean), ...(tooltip ? { interactionConfig: { tooltip } } : {}) },
+            ...(mapState ? { mapState } : {}),
         },
     };
+}
+
+function buildTooltip(text, dataId, fields) {
+    const names = (text || "")
+        .split(",")
+        .map((name) => fieldName(name.trim(), fields))
+        .filter(Boolean);
+    let result;
+    if (names.length > 0) {
+        result = { enabled: true, fieldsToShow: { [dataId]: names.map((name) => ({ name, format: null })) } };
+    }
+    return result;
+}
+
+function buildMapState(view) {
+    let result;
+    if (view?.mode === "custom") {
+        if (typeof view.latitude === "number" && typeof view.longitude === "number") {
+            const pitch = view.pitch || 0;
+            result = {
+                latitude: view.latitude,
+                longitude: view.longitude,
+                zoom: view.zoom,
+                pitch,
+                bearing: 0,
+                dragRotate: pitch > 0,
+            };
+        } else {
+            console.warn("[kepler] Fitting the view to the data: a custom view needs a latitude and a longitude.");
+        }
+    }
+    return result;
 }
 
 function buildLayer(track, index, dataId, fields, pairs) {
@@ -53,7 +89,7 @@ function buildLayer(track, index, dataId, fields, pairs) {
                     ...(color ? { color } : {}),
                     columns,
                     isVisible: true,
-                    visConfig: buildVisConfig(type, layer, color, track.opacity),
+                    visConfig: buildVisConfig(type, layer, color, track.opacity, buildColorRange(track.color_range)),
                 },
                 visualChannels: buildChannels(type, { ...layer, color_field: track.color_field }, fields),
             };
@@ -89,8 +125,14 @@ function pickPair(lat, lng, fields, detected) {
     }
 }
 
-function buildVisConfig(type, layer, color, opacity) {
+function buildVisConfig(type, layer, color, opacity, colorRange) {
     const visConfig = {};
+    if (colorRange) {
+        visConfig.colorRange = colorRange;
+        if (type === "geojson") {
+            visConfig.strokeColorRange = colorRange;
+        }
+    }
     if (typeof opacity === "number") {
         visConfig.opacity = opacity;
         if (type === "geojson") {
@@ -136,6 +178,17 @@ function fieldName(name, fields) {
         } else {
             console.warn(`[kepler] Field not found in dataset: ${name}.`);
         }
+    }
+    return result;
+}
+
+function buildColorRange(name) {
+    const palette = KEPLER_COLOR_PALETTES.find((entry) => entry.name === name);
+    let result;
+    if (palette) {
+        result = colorPaletteToColorRange(palette, { reversed: false, steps: palette.type === "qualitative" ? 8 : 6 });
+    } else if (name) {
+        console.warn(`[kepler] Unknown color palette: ${name}.`);
     }
     return result;
 }

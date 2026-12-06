@@ -86,7 +86,7 @@ async function render() {
             config,
             options: {
                 autoCreateLayers: config.config.visState.layers.length === 0,
-                centerMap: true,
+                centerMap: !config.config.mapState,
                 readOnly: incoming.visualization_embedded === true || settings.read_only === true,
             },
         };

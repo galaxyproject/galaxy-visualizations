@@ -51,6 +51,77 @@
             <type>boolean</type>
             <value>false</value>
         </input>
+        <input>
+            <label>Tooltip fields</label>
+            <help>Names of the fields shown when hovering over a feature, separated by commas and spelled exactly as in the data (for example name, value). Leave empty to show Kepler's default, the first few fields.</help>
+            <name>tooltip_fields</name>
+            <type>text</type>
+        </input>
+        <input>
+            <label>Starting view</label>
+            <help>Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt.</help>
+            <name>view</name>
+            <type>conditional</type>
+            <test_param>
+                <name>mode</name>
+                <type>select</type>
+                <value>fit</value>
+                <data>
+                    <data>
+                        <label>Fit to data</label>
+                        <value>fit</value>
+                    </data>
+                    <data>
+                        <label>Custom</label>
+                        <value>custom</value>
+                    </data>
+                </data>
+            </test_param>
+            <cases>
+                <cases>
+                    <value>fit</value>
+                </cases>
+                <cases>
+                    <value>custom</value>
+                    <inputs>
+                        <inputs>
+                            <label>Center latitude</label>
+                            <help>Latitude of the map center in decimal degrees, from -85 to 85.</help>
+                            <name>latitude</name>
+                            <type>float</type>
+                            <min>-85</min>
+                            <max>85</max>
+                        </inputs>
+                        <inputs>
+                            <label>Center longitude</label>
+                            <help>Longitude of the map center in decimal degrees, from -180 to 180.</help>
+                            <name>longitude</name>
+                            <type>float</type>
+                            <min>-180</min>
+                            <max>180</max>
+                        </inputs>
+                        <inputs>
+                            <label>Zoom</label>
+                            <help>Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood.</help>
+                            <name>zoom</name>
+                            <type>float</type>
+                            <min>0</min>
+                            <max>20</max>
+                            <value>4</value>
+                        </inputs>
+                        <inputs>
+                            <label>Tilt</label>
+                            <help>Tilt of the map in degrees, from 0 for a view from straight above to 60. Use 40 to 50 to see the heights of 3D layers.</help>
+                            <name>pitch</name>
+                            <type>integer</type>
+                            <min>0</min>
+                            <max>60</max>
+                            <value>0</value>
+                        </inputs>
+                    </inputs>
+                </cases>
+            </cases>
+        </input>
     </settings>
     <tracks>
         <input>
@@ -122,6 +193,67 @@
             <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers aggregate the values per cell or cluster. Leave empty to use the single color. Heatmap layers do not use it.</help>
             <name>color_field</name>
             <type>text</type>
+        </input>
+        <input>
+            <label>Color palette</label>
+            <help>Colors used when the layer is colored by a field, and for the density of heatmap layers. Use a sequential palette for numbers, a diverging palette for numbers around a meaningful midpoint such as zero, and a qualitative palette for text values. Global Warming is Kepler's default.</help>
+            <name>color_range</name>
+            <type>select</type>
+            <value>Global Warming</value>
+            <data>
+                <data>
+                    <label>Global Warming (sequential)</label>
+                    <value>Global Warming</value>
+                </data>
+                <data>
+                    <label>Viridis (sequential)</label>
+                    <value>Viridis</value>
+                </data>
+                <data>
+                    <label>Cividis (sequential, color-blind safe)</label>
+                    <value>Cividis</value>
+                </data>
+                <data>
+                    <label>Magma (sequential)</label>
+                    <value>Magma</value>
+                </data>
+                <data>
+                    <label>Yellow, orange and red (sequential)</label>
+                    <value>YlOrRd</value>
+                </data>
+                <data>
+                    <label>Blues (sequential)</label>
+                    <value>Blues</value>
+                </data>
+                <data>
+                    <label>Greens (sequential)</label>
+                    <value>Greens</value>
+                </data>
+                <data>
+                    <label>Red and blue (diverging)</label>
+                    <value>RdBu</value>
+                </data>
+                <data>
+                    <label>Purple and orange (diverging, color-blind safe)</label>
+                    <value>PuOr</value>
+                </data>
+                <data>
+                    <label>Brown and teal (diverging, color-blind safe)</label>
+                    <value>BrBG</value>
+                </data>
+                <data>
+                    <label>Okabe Ito (qualitative, color-blind safe)</label>
+                    <value>Okabe Ito</value>
+                </data>
+                <data>
+                    <label>Tableau 10 (qualitative)</label>
+                    <value>Tableau10</value>
+                </data>
+                <data>
+                    <label>Set 2 (qualitative, color-blind safe)</label>
+                    <value>Set2</value>
+                </data>
+            </data>
         </input>
         <input>
             <label>Layer type</label>
