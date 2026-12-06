@@ -1,9 +1,13 @@
 {
     "name": "@galaxyproject/kepler",
     "version": "0.0.5",
-    "keywords": ["galaxy-browser-plugin"],
+    "keywords": [
+        "galaxy-browser-plugin"
+    ],
     "type": "module",
-    "files": ["static"],
+    "files": [
+        "static"
+    ],
     "scripts": {
         "dev": "vite",
         "build": "vite build",
@@ -11,12 +15,16 @@
         "prettier": "prettier --write 'package.json' '*.js' 'src/**/*.jsx'"
     },
     "devDependencies": {
-        "kepler.gl": "^3.1.1",
-        "prettier": "^3.5.3",
-        "react": "^18.2.0",
-        "react-dom": "^18.2.0",
-        "redux-thunk": "^1.0.0",
-        "vite": "^4.0.0"
+        "@kepler.gl/components": "^3.2.6",
+        "@kepler.gl/processors": "^3.2.6",
+        "@kepler.gl/reducers": "^3.2.6",
+        "prettier": "^3.10.2",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1",
+        "react-redux": "^8.1.3",
+        "redux": "^4.2.1",
+        "redux-thunk": "^2.4.2",
+        "vite": "^8.4.1"
     },
     "allowScripts": {
         "@danmarshall/deckgl-typings": false,

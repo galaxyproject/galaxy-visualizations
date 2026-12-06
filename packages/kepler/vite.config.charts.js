@@ -35,6 +35,7 @@ export const viteConfigCharts = defineConfig({
         alias: {
             "@": "/src",
         },
+        dedupe: ["react", "react-dom", "react-redux", "redux", "styled-components"],
     },
     server: {
         proxy: {
