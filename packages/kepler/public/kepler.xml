@@ -17,7 +17,7 @@
     <params>
         <param required="true">dataset_id</param>
     </params>
-    <entry_point entry_point_type="script" src="index.js" />
+    <entry_point src="index.js" />
     <settings>
         <input>
             <label>Base map</label>
