@@ -21,7 +21,7 @@
         "@kepler.gl/processors": "^3.2.6",
         "@kepler.gl/reducers": "^3.2.6",
         "@kepler.gl/table": "^3.2.6",
-        "galaxy-charts": "^0.1.19",
+        "galaxy-charts": "^0.1.21",
         "galaxy-charts-xml-parser": "^1.0.3",
         "prettier": "^3.10.2",
         "react": "^18.3.1",
