@@ -190,9 +190,10 @@
         </input>
         <input>
             <label>Color by field</label>
-            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers aggregate the values per cell or cluster. Leave empty to use the single color. Heatmap layers do not use it.</help>
+            <help>Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers aggregate the values per cell or cluster. Leave empty to use the single color. Heatmap layers do not use it.</help>
             <name>color_field</name>
-            <type>text</type>
+            <type>data_field</type>
+            <optional>true</optional>
         </input>
         <input>
             <label>Color palette</label>
@@ -256,336 +257,428 @@
             </data>
         </input>
         <input>
-            <label>Layer type</label>
-            <help>How the rows or features of the dataset are drawn. Each layer type has its own inputs, including the fields it reads positions from.</help>
-            <name>layer</name>
+            <label>Positions</label>
+            <help>Where the layer reads its positions from. Columns reads latitudes and longitudes from columns of a GeoCSV dataset. Geometries reads the features of a GeoJSON dataset, or the column of WKT or GeoJSON geometries in a GeoCSV dataset, which Kepler detects itself.</help>
+            <name>position</name>
             <type>conditional</type>
             <test_param>
-                <name>type</name>
+                <name>encoding</name>
                 <type>select</type>
-                <value>point</value>
+                <value>columns</value>
                 <data>
                     <data>
-                        <label>Points: one circle per row at its latitude and longitude</label>
-                        <value>point</value>
+                        <label>Columns: latitude and longitude columns</label>
+                        <value>columns</value>
                     </data>
                     <data>
-                        <label>Arcs: one curve per row from a source to a target location</label>
-                        <value>arc</value>
-                    </data>
-                    <data>
-                        <label>Lines: one straight line per row from a source to a target location</label>
-                        <value>line</value>
-                    </data>
-                    <data>
-                        <label>Hexagon bins: points counted in hexagonal cells</label>
-                        <value>hexagon</value>
-                    </data>
-                    <data>
-                        <label>Grid bins: points counted in square cells</label>
-                        <value>grid</value>
-                    </data>
-                    <data>
-                        <label>Heatmap: density of points as a continuous surface</label>
-                        <value>heatmap</value>
-                    </data>
-                    <data>
-                        <label>Clusters: nearby points merged into circles sized by their count</label>
-                        <value>cluster</value>
-                    </data>
-                    <data>
-                        <label>GeoJSON: points, lines and polygons from GeoJSON geometries</label>
-                        <value>geojson</value>
+                        <label>Geometries: GeoJSON features or a geometry column</label>
+                        <value>geometry</value>
                     </data>
                 </data>
             </test_param>
             <cases>
                 <cases>
-                    <value>point</value>
+                    <value>columns</value>
                     <inputs>
                         <inputs>
-                            <label>Latitude field</label>
-                            <help>Name of the column holding latitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lat</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Longitude field</label>
-                            <help>Name of the column holding longitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lng</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Point radius</label>
-                            <help>Radius of each point in pixels, from 1 to 50.</help>
-                            <name>radius</name>
-                            <type>integer</type>
-                            <min>1</min>
-                            <max>50</max>
-                            <value>10</value>
-                        </inputs>
-                        <inputs>
-                            <label>Size by field</label>
-                            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its numeric values scale the point radius. Leave empty for equal sizes.</help>
-                            <name>size_field</name>
-                            <type>text</type>
+                            <label>Layer type</label>
+                            <help>How the rows of the dataset are drawn. Each layer type has its own inputs, including the fields it reads positions from.</help>
+                            <name>layer</name>
+                            <type>conditional</type>
+                            <test_param>
+                                <name>type</name>
+                                <type>select</type>
+                                <value>point</value>
+                                <data>
+                                    <data>
+                                        <label>Points: one circle per row at its latitude and longitude</label>
+                                        <value>point</value>
+                                    </data>
+                                    <data>
+                                        <label>Arcs: one curve per row from a source to a target location</label>
+                                        <value>arc</value>
+                                    </data>
+                                    <data>
+                                        <label>Lines: one straight line per row from a source to a target location</label>
+                                        <value>line</value>
+                                    </data>
+                                    <data>
+                                        <label>Hexagon bins: points counted in hexagonal cells</label>
+                                        <value>hexagon</value>
+                                    </data>
+                                    <data>
+                                        <label>Grid bins: points counted in square cells</label>
+                                        <value>grid</value>
+                                    </data>
+                                    <data>
+                                        <label>Heatmap: density of points as a continuous surface</label>
+                                        <value>heatmap</value>
+                                    </data>
+                                    <data>
+                                        <label>Clusters: nearby points merged into circles sized by their count</label>
+                                        <value>cluster</value>
+                                    </data>
+                                </data>
+                            </test_param>
+                            <cases>
+                                <cases>
+                                    <value>point</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Latitude field</label>
+                                            <help>Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lat</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Longitude field</label>
+                                            <help>Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lng</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Point radius</label>
+                                            <help>Radius of each point in pixels, from 1 to 50.</help>
+                                            <name>radius</name>
+                                            <type>integer</type>
+                                            <min>1</min>
+                                            <max>50</max>
+                                            <value>10</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Size by field</label>
+                                            <help>Field whose values scale the point radius. Leave empty for equal sizes.</help>
+                                            <name>size_field</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                                <cases>
+                                    <value>arc</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Source latitude field</label>
+                                            <help>Field holding the latitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lat0</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Source longitude field</label>
+                                            <help>Field holding the longitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lng0</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Target latitude field</label>
+                                            <help>Field holding the latitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lat1</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Target longitude field</label>
+                                            <help>Field holding the longitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lng1</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Line width</label>
+                                            <help>Width of each line in pixels, from 0.5 to 10.</help>
+                                            <name>thickness</name>
+                                            <type>float</type>
+                                            <min>0.5</min>
+                                            <max>10</max>
+                                            <value>2</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Width by field</label>
+                                            <help>Field whose values scale the line width. Leave empty for equal widths.</help>
+                                            <name>size_field</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                                <cases>
+                                    <value>line</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Source latitude field</label>
+                                            <help>Field holding the latitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lat0</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Source longitude field</label>
+                                            <help>Field holding the longitude where each row starts, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lng0</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Target latitude field</label>
+                                            <help>Field holding the latitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lat1</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Target longitude field</label>
+                                            <help>Field holding the longitude where each row ends, in decimal degrees. Leave all four empty to use the first two pairs Kepler detects from names such as lat and lng.</help>
+                                            <name>lng1</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Line width</label>
+                                            <help>Width of each line in pixels, from 0.5 to 10.</help>
+                                            <name>thickness</name>
+                                            <type>float</type>
+                                            <min>0.5</min>
+                                            <max>10</max>
+                                            <value>2</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Width by field</label>
+                                            <help>Field whose values scale the line width. Leave empty for equal widths.</help>
+                                            <name>size_field</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                                <cases>
+                                    <value>hexagon</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Latitude field</label>
+                                            <help>Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lat</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Longitude field</label>
+                                            <help>Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lng</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Cell size</label>
+                                            <help>Width of each hexagon in kilometers, from 0.01 to 100. Pick a size that groups several points per hexagon at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
+                                            <name>world_unit_size</name>
+                                            <type>float</type>
+                                            <min>0.01</min>
+                                            <max>100</max>
+                                            <value>1</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Show in 3D</label>
+                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
+                                            <name>enable_3d</name>
+                                            <type>boolean</type>
+                                            <value>false</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height by field</label>
+                                            <help>Field whose values, aggregated per hexagon, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <name>size_field</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                                <cases>
+                                    <value>grid</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Latitude field</label>
+                                            <help>Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lat</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Longitude field</label>
+                                            <help>Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lng</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Cell size</label>
+                                            <help>Width of each grid cell in kilometers, from 0.01 to 100. Pick a size that groups several points per grid cell at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
+                                            <name>world_unit_size</name>
+                                            <type>float</type>
+                                            <min>0.01</min>
+                                            <max>100</max>
+                                            <value>1</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Show in 3D</label>
+                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
+                                            <name>enable_3d</name>
+                                            <type>boolean</type>
+                                            <value>false</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height by field</label>
+                                            <help>Field whose values, aggregated per grid cell, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <name>size_field</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                                <cases>
+                                    <value>heatmap</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Latitude field</label>
+                                            <help>Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lat</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Longitude field</label>
+                                            <help>Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lng</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Radius</label>
+                                            <help>Radius over which each point adds to the density, in pixels, from 5 to 100.</help>
+                                            <name>radius</name>
+                                            <type>integer</type>
+                                            <min>5</min>
+                                            <max>100</max>
+                                            <value>20</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Weight by field</label>
+                                            <help>Field whose values weight each point. Leave empty to weight all points equally.</help>
+                                            <name>weight_field</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                                <cases>
+                                    <value>cluster</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Latitude field</label>
+                                            <help>Field holding latitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lat</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Longitude field</label>
+                                            <help>Field holding longitudes in decimal degrees. Leave latitude and longitude empty to use the pair Kepler detects from names such as lat and lng.</help>
+                                            <name>lng</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Cluster radius</label>
+                                            <help>Distance in pixels within which points are merged into one cluster, from 10 to 200.</help>
+                                            <name>cluster_radius</name>
+                                            <type>integer</type>
+                                            <min>10</min>
+                                            <max>200</max>
+                                            <value>40</value>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                            </cases>
                         </inputs>
                     </inputs>
                 </cases>
                 <cases>
-                    <value>arc</value>
+                    <value>geometry</value>
                     <inputs>
                         <inputs>
-                            <label>Source latitude field</label>
-                            <help>Name of the column holding the latitude where each row starts, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lat0</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Source longitude field</label>
-                            <help>Name of the column holding the longitude where each row starts, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lng0</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Target latitude field</label>
-                            <help>Name of the column holding the latitude where each row ends, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lat1</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Target longitude field</label>
-                            <help>Name of the column holding the longitude where each row ends, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lng1</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Line width</label>
-                            <help>Width of each line in pixels, from 0.5 to 10.</help>
-                            <name>thickness</name>
-                            <type>float</type>
-                            <min>0.5</min>
-                            <max>10</max>
-                            <value>2</value>
-                        </inputs>
-                        <inputs>
-                            <label>Width by field</label>
-                            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its numeric values scale the line width. Leave empty for equal widths.</help>
-                            <name>size_field</name>
-                            <type>text</type>
-                        </inputs>
-                    </inputs>
-                </cases>
-                <cases>
-                    <value>line</value>
-                    <inputs>
-                        <inputs>
-                            <label>Source latitude field</label>
-                            <help>Name of the column holding the latitude where each row starts, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lat0</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Source longitude field</label>
-                            <help>Name of the column holding the longitude where each row starts, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lng0</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Target latitude field</label>
-                            <help>Name of the column holding the latitude where each row ends, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lat1</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Target longitude field</label>
-                            <help>Name of the column holding the longitude where each row ends, in decimal degrees. Leave all four source and target fields empty to use the first two latitude and longitude pairs Kepler detects from the column names.</help>
-                            <name>lng1</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Line width</label>
-                            <help>Width of each line in pixels, from 0.5 to 10.</help>
-                            <name>thickness</name>
-                            <type>float</type>
-                            <min>0.5</min>
-                            <max>10</max>
-                            <value>2</value>
-                        </inputs>
-                        <inputs>
-                            <label>Width by field</label>
-                            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its numeric values scale the line width. Leave empty for equal widths.</help>
-                            <name>size_field</name>
-                            <type>text</type>
-                        </inputs>
-                    </inputs>
-                </cases>
-                <cases>
-                    <value>hexagon</value>
-                    <inputs>
-                        <inputs>
-                            <label>Latitude field</label>
-                            <help>Name of the column holding latitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lat</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Longitude field</label>
-                            <help>Name of the column holding longitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lng</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Cell size</label>
-                            <help>Width of each hexagon in kilometers, from 0.01 to 100. Pick a size that groups several points per hexagon at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
-                            <name>world_unit_size</name>
-                            <type>float</type>
-                            <min>0.01</min>
-                            <max>100</max>
-                            <value>1</value>
-                        </inputs>
-                        <inputs>
-                            <label>Show in 3D</label>
-                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
-                            <name>enable_3d</name>
-                            <type>boolean</type>
-                            <value>false</value>
-                        </inputs>
-                        <inputs>
-                            <label>Height by field</label>
-                            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its numeric values, aggregated per hexagon, set the column heights in 3D. Leave empty to use the number of points.</help>
-                            <name>size_field</name>
-                            <type>text</type>
-                        </inputs>
-                    </inputs>
-                </cases>
-                <cases>
-                    <value>grid</value>
-                    <inputs>
-                        <inputs>
-                            <label>Latitude field</label>
-                            <help>Name of the column holding latitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lat</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Longitude field</label>
-                            <help>Name of the column holding longitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lng</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Cell size</label>
-                            <help>Width of each grid cell in kilometers, from 0.01 to 100. Pick a size that groups several points per grid cell at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
-                            <name>world_unit_size</name>
-                            <type>float</type>
-                            <min>0.01</min>
-                            <max>100</max>
-                            <value>1</value>
-                        </inputs>
-                        <inputs>
-                            <label>Show in 3D</label>
-                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
-                            <name>enable_3d</name>
-                            <type>boolean</type>
-                            <value>false</value>
-                        </inputs>
-                        <inputs>
-                            <label>Height by field</label>
-                            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its numeric values, aggregated per grid cell, set the column heights in 3D. Leave empty to use the number of points.</help>
-                            <name>size_field</name>
-                            <type>text</type>
-                        </inputs>
-                    </inputs>
-                </cases>
-                <cases>
-                    <value>heatmap</value>
-                    <inputs>
-                        <inputs>
-                            <label>Latitude field</label>
-                            <help>Name of the column holding latitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lat</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Longitude field</label>
-                            <help>Name of the column holding longitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lng</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Radius</label>
-                            <help>Radius over which each point adds to the density, in pixels, from 5 to 100.</help>
-                            <name>radius</name>
-                            <type>integer</type>
-                            <min>5</min>
-                            <max>100</max>
-                            <value>20</value>
-                        </inputs>
-                        <inputs>
-                            <label>Weight by field</label>
-                            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its numeric values weight each point. Leave empty to weight all points equally.</help>
-                            <name>weight_field</name>
-                            <type>text</type>
-                        </inputs>
-                    </inputs>
-                </cases>
-                <cases>
-                    <value>cluster</value>
-                    <inputs>
-                        <inputs>
-                            <label>Latitude field</label>
-                            <help>Name of the column holding latitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lat</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Longitude field</label>
-                            <help>Name of the column holding longitudes in decimal degrees. Leave the latitude and longitude fields empty to use the pair Kepler detects from column names such as lat and lng or latitude and longitude.</help>
-                            <name>lng</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Cluster radius</label>
-                            <help>Distance in pixels within which points are merged into one cluster, from 10 to 200.</help>
-                            <name>cluster_radius</name>
-                            <type>integer</type>
-                            <min>10</min>
-                            <max>200</max>
-                            <value>40</value>
-                        </inputs>
-                    </inputs>
-                </cases>
-                <cases>
-                    <value>geojson</value>
-                    <inputs>
-                        <inputs>
-                            <label>Geometry field</label>
-                            <help>Name of the column holding GeoJSON geometries. Leave empty for GeoJSON datasets, whose feature geometries Kepler reads itself, and for GeoCSV datasets to use the first geometry column Kepler detects.</help>
-                            <name>geojson</name>
-                            <type>text</type>
-                        </inputs>
-                        <inputs>
-                            <label>Line width</label>
-                            <help>Width of lines and polygon outlines in pixels, from 0.1 to 10.</help>
-                            <name>thickness</name>
-                            <type>float</type>
-                            <min>0.1</min>
-                            <max>10</max>
-                            <value>0.5</value>
-                        </inputs>
-                        <inputs>
-                            <label>Show in 3D</label>
-                            <help>Raise polygons by the height field. Tilt the map to see the heights.</help>
-                            <name>enable_3d</name>
-                            <type>boolean</type>
-                            <value>false</value>
-                        </inputs>
-                        <inputs>
-                            <label>Height by field</label>
-                            <help>Name of a column in a GeoCSV dataset, or of a feature property in a GeoJSON dataset, spelled exactly as in the data (for example value). Its numeric values set the height of each polygon in 3D.</help>
-                            <name>height_field</name>
-                            <type>text</type>
+                            <label>Layer type</label>
+                            <help>How the geometries of the dataset are drawn.</help>
+                            <name>layer</name>
+                            <type>conditional</type>
+                            <test_param>
+                                <name>type</name>
+                                <type>select</type>
+                                <value>geojson</value>
+                                <data>
+                                    <data>
+                                        <label>GeoJSON: points, lines and polygons from GeoJSON geometries</label>
+                                        <value>geojson</value>
+                                    </data>
+                                </data>
+                            </test_param>
+                            <cases>
+                                <cases>
+                                    <value>geojson</value>
+                                    <inputs>
+                                        <inputs>
+                                            <label>Line width</label>
+                                            <help>Width of lines and polygon outlines in pixels, from 0.1 to 10.</help>
+                                            <name>thickness</name>
+                                            <type>float</type>
+                                            <min>0.1</min>
+                                            <max>10</max>
+                                            <value>0.5</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Show in 3D</label>
+                                            <help>Raise polygons by the height field. Tilt the map to see the heights.</help>
+                                            <name>enable_3d</name>
+                                            <type>boolean</type>
+                                            <value>false</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height by field</label>
+                                            <help>Field whose values set the height of each polygon in 3D.</help>
+                                            <name>height_field</name>
+                                            <type>data_field</type>
+                                            <is_number>true</is_number>
+                                            <optional>true</optional>
+                                        </inputs>
+                                    </inputs>
+                                </cases>
+                            </cases>
                         </inputs>
                     </inputs>
                 </cases>

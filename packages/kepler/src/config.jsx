@@ -68,11 +68,12 @@ function buildMapState(view) {
 }
 
 function buildLayer(track, index, dataId, fields, pairs) {
-    const layer = track.layer || {};
+    const geometry = track.position?.encoding === "geometry";
+    const layer = track.position?.layer || {};
     const type = layer.type;
     let result = null;
     if (CHANNELS[type]) {
-        const columns = buildColumns(type, layer, fields, pairs);
+        const columns = geometry ? buildGeometryColumns(fields) : buildColumns(type, layer, fields, pairs);
         const values = Object.values(columns);
         if (values.length > 0 && values.every(Boolean)) {
             const color = toRgb(track.color);
@@ -98,11 +99,13 @@ function buildLayer(track, index, dataId, fields, pairs) {
     return result;
 }
 
+function buildGeometryColumns(fields) {
+    const geojson = fields.find((field) => field.type === "geojson")?.name;
+    return geojson ? { geojson } : {};
+}
+
 function buildColumns(type, layer, fields, pairs) {
-    if (type === "geojson") {
-        const geojson = fieldName(layer.geojson, fields) || fields.find((field) => field.type === "geojson")?.name;
-        return geojson ? { geojson } : {};
-    } else if (type === "arc" || type === "line") {
+    if (type === "arc" || type === "line") {
         const source = pickPair(layer.lat0, layer.lng0, fields, pairs[0]);
         const target = pickPair(layer.lat1, layer.lng1, fields, pairs[1]);
         return { lat0: source.lat, lng0: source.lng, lat1: target.lat, lng1: target.lng };
