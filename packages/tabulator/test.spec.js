@@ -104,7 +104,7 @@ function mockMetadata(lines, fixture, columnTypes) {
         metadata_columns: header.length,
         metadata_column_types: columnTypes,
         metadata_column_names: fixture.hasHeader ? header : [],
-        metadata_data_lines: lines.length,
+        metadata_data_lines: lines.length - (fixture.hasHeader ? 1 : 0),
         metadata_delimiter: fixture.delimiter,
     };
 }

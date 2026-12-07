@@ -47,7 +47,7 @@ export function installTestFetch() {
             metadata_columns: header.length,
             metadata_column_types: columnTypes,
             metadata_column_names: header,
-            metadata_data_lines: lines.length,
+            metadata_data_lines: lines.length - 1,
         });
     };
 }

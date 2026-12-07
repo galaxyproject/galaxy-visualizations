@@ -4,6 +4,7 @@ import { describeDataset } from "./describeDataset.js";
 describe("describeDataset", () => {
     it("returns hasHeader=true when column_names matches columns (tsv/csv)", () => {
         const result = describeDataset({
+            extension: "tsv",
             metadata_columns: 3,
             metadata_column_names: ["SampleID", "Tissue", "Score"],
             metadata_column_types: ["str", "str", "float"],
@@ -12,7 +13,20 @@ describe("describeDataset", () => {
         expect(result.dataStartOffset).toBe(1);
         expect(result.columnCount).toBe(3);
         expect(result.columnTitles).toEqual(["SampleID", "Tissue", "Score"]);
-        expect(result.totalDataRows).toBe(99);
+        expect(result.totalDataRows).toBe(100);
+    });
+
+    it("titles tabular columns from tool-set column_names without skipping the first row", () => {
+        const result = describeDataset({
+            extension: "tabular",
+            metadata_columns: 3,
+            metadata_column_names: ["GeneID", "Base mean", "P-adj"],
+            metadata_column_types: ["str", "float", "float"],
+            metadata_data_lines: 100,
+        });
+        expect(result.dataStartOffset).toBe(0);
+        expect(result.columnTitles).toEqual(["GeneID", "Base mean", "P-adj"]);
+        expect(result.totalDataRows).toBe(100);
     });
 
     it("falls back to column_types as titles for plain tabular", () => {
@@ -106,6 +120,7 @@ describe("describeDataset", () => {
 
     it("coerces a numeric-string metadata_columns", () => {
         const result = describeDataset({
+            extension: "csv",
             metadata_columns: "3",
             metadata_column_names: ["a", "b", "c"],
             metadata_column_types: ["str", "str", "float"],
