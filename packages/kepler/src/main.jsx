@@ -27,6 +27,7 @@ async function attachDevelopmentData() {
 }
 
 // Prevent overflow
+document.body.style.margin = "0";
 appElement.style.overflow = "hidden";
 
 // Responsive wrapper component
