@@ -54,18 +54,14 @@ function buildTooltip(text, dataId, fields) {
 function buildMapState(view) {
     let result;
     if (view?.mode === "custom") {
+        const pitch = view.pitch || 0;
+        result = { pitch, bearing: 0, dragRotate: pitch > 0 };
         if (typeof view.latitude === "number" && typeof view.longitude === "number") {
-            const pitch = view.pitch || 0;
-            result = {
-                latitude: view.latitude,
-                longitude: view.longitude,
-                zoom: view.zoom,
-                pitch,
-                bearing: 0,
-                dragRotate: pitch > 0,
-            };
-        } else {
-            console.warn("[kepler] Fitting the view to the data: a custom view needs a latitude and a longitude.");
+            result = { ...result, latitude: view.latitude, longitude: view.longitude, zoom: view.zoom };
+        } else if (typeof view.latitude === "number" || typeof view.longitude === "number") {
+            console.warn(
+                "[kepler] Fitting the view to the data: a custom center needs both a latitude and a longitude.",
+            );
         }
     }
     return result;

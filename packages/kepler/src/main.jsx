@@ -86,7 +86,7 @@ async function render() {
             config,
             options: {
                 autoCreateLayers: config.config.visState.layers.length === 0,
-                centerMap: !config.config.mapState,
+                centerMap: config.config.mapState?.latitude === undefined,
                 readOnly: incoming.visualization_embedded === true || settings.read_only === true,
             },
         };

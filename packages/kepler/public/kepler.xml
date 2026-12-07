@@ -59,7 +59,7 @@
         </input>
         <input>
             <label>Starting view</label>
-            <help>Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt.</help>
+            <help>Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt, or tilts the map while still fitting the data when the center is left empty.</help>
             <name>view</name>
             <type>conditional</type>
             <test_param>
@@ -86,7 +86,7 @@
                     <inputs>
                         <inputs>
                             <label>Center latitude</label>
-                            <help>Latitude of the map center in decimal degrees, from -85 to 85.</help>
+                            <help>Latitude of the map center in decimal degrees, from -85 to 85. Leave latitude and longitude empty to fit the view to the data.</help>
                             <name>latitude</name>
                             <type>float</type>
                             <min>-85</min>
@@ -94,7 +94,7 @@
                         </inputs>
                         <inputs>
                             <label>Center longitude</label>
-                            <help>Longitude of the map center in decimal degrees, from -180 to 180.</help>
+                            <help>Longitude of the map center in decimal degrees, from -180 to 180. Leave latitude and longitude empty to fit the view to the data.</help>
                             <name>longitude</name>
                             <type>float</type>
                             <min>-180</min>
@@ -102,7 +102,7 @@
                         </inputs>
                         <inputs>
                             <label>Zoom</label>
-                            <help>Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood.</help>
+                            <help>Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood. Applies only with a center; without one the zoom fits the data.</help>
                             <name>zoom</name>
                             <type>float</type>
                             <min>0</min>
