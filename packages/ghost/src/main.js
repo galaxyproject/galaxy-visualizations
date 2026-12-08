@@ -2,7 +2,7 @@ import "./main.css";
 import runtime from "./sandbox.js?raw";
 
 const SANDBOX = "allow-scripts allow-downloads allow-popups";
-const TEST_DATA = "https://raw.githubusercontent.com/caporaso-lab/q2view-visualizations/main/uu-fasttree-empire.qzv";
+const TEST_DATA = "https://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.qzv";
 
 const appElement = document.getElementById("app");
 
