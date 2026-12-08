@@ -6,53 +6,49 @@ import { dirname, join } from "node:path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /* Each entry exercises a specific Galaxy metadata shape:
- *  - tsv_with_header:        column_names = first row, tab delimiter (the GTEx fixture)
- *  - csv_with_header:        small fixture, header detected, comma delimiter
- *  - csv_with_quotes:        commas embedded in quoted cells, server-side
- *                            csv.reader splits them correctly
- *  - tabular_no_header:      plain tabular per Galaxy's contract (no
- *                            column_names); row 1 is data and strings in
- *                            numeric columns appear as empty cells exactly as
- *                            Galaxy's dataset-column provider returns them
- *  - tabular_with_comments:  no header, # comments stripped server-side, the
- *                            fixture omits them from the mocked stream */
+ *  - tsv_with_header:            column_names = first row, which stays a row (the GTEx fixture)
+ *  - csv_with_header:            same, comma delimiter
+ *  - csv_with_quotes:            commas embedded in quoted cells, split server-side
+ *  - tabular_no_header:          plain tabular, no column_names, columns numbered
+ *  - tabular_with_comments:      # lines are rows, as in Galaxy's preview
+ *  - tabular_with_column_names:  column_names set by a tool (DESeq2), no header row in the file
+ *  - sra_manifest:               data_line_offset = 1 hides the header row */
 const TESTS = {
     tsv_with_header: {
         file: "tsv_with_header.tsv",
-        extension: "tsv",
         delimiter: "\t",
-        columnTypes: (cols) => cols.map((_, i) => (i < 2 ? "str" : "float")),
         hasHeader: true,
     },
     csv_with_header: {
         file: "csv_with_header.csv",
-        extension: "csv",
         delimiter: ",",
-        columnTypes: () => ["str", "str", "float"],
         hasHeader: true,
     },
     csv_with_quotes: {
         file: "csv_with_quotes.csv",
-        extension: "csv",
         delimiter: ",",
-        columnTypes: () => ["str", "str", "float"],
         hasHeader: true,
         quoted: true,
     },
     tabular_no_header: {
         file: "tabular_no_header.tabular",
-        extension: "tabular",
         delimiter: "\t",
-        columnTypes: (cols) => cols.map((_, i) => (i < 2 ? "str" : "float")),
-        hasHeader: false,
     },
     tabular_with_comments: {
         file: "tabular_with_comments.tabular",
-        extension: "tabular",
         delimiter: "\t",
-        columnTypes: () => ["str", "str", "float"],
-        hasHeader: false,
-        stripPrefix: "#",
+        columns: 3,
+    },
+    tabular_with_column_names: {
+        file: "tabular_with_column_names.tabular",
+        delimiter: "\t",
+        columnNames: ["GeneID", "Base mean", "log2(FC)", "lfcSE", "P-value", "P-adj"],
+    },
+    sra_manifest: {
+        file: "sra_manifest.tabular",
+        delimiter: "\t",
+        hasHeader: true,
+        dataLineOffset: 1,
     },
 };
 
@@ -84,27 +80,39 @@ function splitLine(line, fixture) {
     return cells;
 }
 
-function coerceCell(value, type) {
-    if (value === undefined || value === null || value === "") return null;
-    if (type === "int") {
-        const n = parseInt(value, 10);
-        return Number.isNaN(n) ? null : n;
+function mockGalaxy(fixture, url) {
+    const content = readFileSync(join(__dirname, "test-data", fixture.file), "utf8");
+    const lines = content.replace(/\n$/, "").split("\n");
+    const columns = fixture.columns ?? splitLine(lines[0], fixture).length;
+    const isComment = (line) => !line || line.startsWith("#");
+    const columnNames = fixture.hasHeader ? splitLine(lines[0], fixture) : (fixture.columnNames ?? []);
+    if (url.pathname.endsWith("/display")) {
+        return {
+            ck_data: `${lines[0]}\n`,
+            offset: lines[0].length + 1,
+            data_line_offset: fixture.dataLineOffset ?? 0,
+            column_names: Array.from({ length: columns }, (_, i) => columnNames[i] ?? null),
+        };
     }
-    if (type === "float") {
-        const n = parseFloat(value);
-        return Number.isNaN(n) ? null : n;
+    if (url.searchParams.has("data_type")) {
+        const offset = parseInt(url.searchParams.get("offset") || "0", 10);
+        const limit = parseInt(url.searchParams.get("limit") || "50", 10);
+        const keepComments = url.searchParams.get("comment_char") === "";
+        const rows = lines
+            .filter((line) => line && (keepComments || !line.startsWith("#")))
+            .slice(offset, offset + limit)
+            .map((line) => {
+                const cells = splitLine(line, fixture);
+                return Array.from({ length: columns }, (_, i) => cells[i] ?? null);
+            });
+        return { data: rows };
     }
-    return value;
-}
-
-function mockMetadata(lines, fixture, columnTypes) {
-    const header = splitLine(lines[0], fixture);
     return {
-        extension: fixture.extension,
-        metadata_columns: header.length,
-        metadata_column_types: columnTypes,
-        metadata_column_names: fixture.hasHeader ? header : [],
-        metadata_data_lines: lines.length - (fixture.hasHeader ? 1 : 0),
+        metadata_columns: columns,
+        metadata_column_types: Array(columns).fill("str"),
+        metadata_column_names: columnNames,
+        metadata_data_lines: fixture.hasHeader ? lines.length - 1 : lines.filter((l) => !isComment(l)).length,
+        metadata_comment_lines: fixture.hasHeader ? 1 : lines.filter(isComment).length,
         metadata_delimiter: fixture.delimiter,
     };
 }
@@ -112,35 +120,16 @@ function mockMetadata(lines, fixture, columnTypes) {
 test("basic", async ({ page }) => {
     await page.route("**/api/datasets/**", async (route) => {
         const url = new URL(route.request().url());
-        const match = url.pathname.match(/\/api\/datasets\/([^/]+)$/);
-        const name = match?.[1];
-        const fixture = name ? TESTS[name] : null;
+        const match = url.pathname.match(/\/api\/datasets\/([^/]+)(\/display)?$/);
+        const fixture = match ? TESTS[match[1]] : null;
         if (!fixture) {
             return route.continue();
         }
-        const content = readFileSync(join(__dirname, "test-data", fixture.file), "utf8");
-        const allLines = content.replace(/\n$/, "").split("\n");
-        const lines = fixture.stripPrefix ? allLines.filter((l) => !l.startsWith(fixture.stripPrefix)) : allLines;
-        const header = splitLine(lines[0], fixture);
-        const columnTypes = fixture.columnTypes(header);
-        if (url.searchParams.has("data_type")) {
-            const offset = parseInt(url.searchParams.get("offset") || "0", 10);
-            const limit = parseInt(url.searchParams.get("limit") || "50", 10);
-            const rows = lines
-                .slice(offset, offset + limit)
-                .map((line) => splitLine(line, fixture).map((v, i) => coerceCell(v, columnTypes[i])));
-            await route.fulfill({
-                status: 200,
-                contentType: "application/json",
-                body: JSON.stringify({ data: rows }),
-            });
-        } else {
-            await route.fulfill({
-                status: 200,
-                contentType: "application/json",
-                body: JSON.stringify(mockMetadata(lines, fixture, columnTypes)),
-            });
-        }
+        await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify(mockGalaxy(fixture, url)),
+        });
     });
     for (const name of Object.keys(TESTS)) {
         await page.goto(`/?dataset_id=${name}`);

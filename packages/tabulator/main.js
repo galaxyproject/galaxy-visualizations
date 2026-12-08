@@ -43,6 +43,7 @@ let hasCompleted = false;
 
 /* Build the data request url. Modify the API route if necessary. */
 const metaUrl = `${root}api/datasets/${datasetId}`;
+const chunkUrl = `${metaUrl}/display?offset=0&ck_size=1`;
 
 /* Build and attach message element */
 const messageElement = document.createElement("div");
@@ -63,7 +64,11 @@ async function create() {
         return;
     }
     if (dataset.metadata_columns > 0) {
-        render(describeDataset(dataset));
+        const chunk = await getData(chunkUrl);
+        if (!chunk) {
+            return;
+        }
+        render(describeDataset(dataset, chunk));
         hideMessage();
     } else {
         showMessage("No columns found in dataset.");
@@ -73,7 +78,8 @@ async function create() {
 async function getContent(descriptor, params) {
     if (!hasCompleted) {
         const offset = (params.page - 1) * params.size;
-        const base = `${root}api/datasets/${datasetId}?data_type=raw_data&provider=dataset-column`;
+        const columnTypes = Array(descriptor.columnCount).fill("str").join(",");
+        const base = `${metaUrl}?data_type=raw_data&provider=dataset-column&column_types=${columnTypes}&comment_char=`;
         const url = `${base}&offset=${descriptor.dataStartOffset + offset}&limit=${LIMIT}`;
         console.debug(`[tabulator] ${url}`);
         const { data } = await getData(url);
@@ -97,9 +103,9 @@ async function getData(url) {
 }
 
 async function render(descriptor) {
-    const last_page = Math.ceil(descriptor.totalDataRows / LIMIT);
-    const tabulatorColumns = descriptor.columnTitles.map((col, index) => ({
-        title: `${index + 1}: ${col}`,
+    const last_page = Math.ceil(descriptor.totalRows / LIMIT);
+    const tabulatorColumns = descriptor.columnTitles.map((title, index) => ({
+        title,
         field: String(index),
         headerSort: false,
     }));
