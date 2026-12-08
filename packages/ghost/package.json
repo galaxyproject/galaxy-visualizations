@@ -1,8 +1,12 @@
 {
     "name": "@galaxyproject/ghost",
-    "private": false,
     "version": "0.0.4",
+    "description": "View QIIME 2 visualizations (.qzv) in a sandboxed frame.",
+    "keywords": [
+        "galaxy-browser-plugin"
+    ],
     "type": "module",
+    "license": "MIT",
     "files": [
         "static"
     ],
@@ -13,8 +17,11 @@
         "prettier": "prettier --write 'package.json' '*.js' 'src/*.js' 'public/*.js'"
     },
     "devDependencies": {
-        "jszip": "^3.10.1",
-        "prettier": "^3.6.2",
-        "vite": "^7.0.4"
+        "jszip": "^3.10.2",
+        "prettier": "^3.10.2",
+        "vite": "^8.4.2"
+    },
+    "allowScripts": {
+        "fsevents": false
     }
 }
