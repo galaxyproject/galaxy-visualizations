@@ -44,7 +44,11 @@ export function installTestFetch() {
         if (u.searchParams.has("data_type")) {
             const offset = parseInt(u.searchParams.get("offset") || "0", 10);
             const limit = parseInt(u.searchParams.get("limit") || String(FALLBACK_LIMIT), 10);
-            const rows = lines.slice(offset, offset + limit).map((line) => line.split(TEST_DELIMITER));
+            const columnCount = parseInt(u.searchParams.get("column_count") || String(header.length), 10);
+            const rows = lines.slice(offset, offset + limit).map((line) => {
+                const cells = line.split(TEST_DELIMITER);
+                return Array.from({ length: columnCount }, (_, i) => cells[i] ?? null);
+            });
             return jsonResponse({ data: rows });
         }
         return jsonResponse({
@@ -52,8 +56,6 @@ export function installTestFetch() {
             metadata_columns: header.length,
             metadata_column_types: header.map((_, i) => (i < 2 ? "str" : "float")),
             metadata_column_names: header,
-            metadata_data_lines: lines.length - 1,
-            metadata_comment_lines: 1,
         });
     };
 }

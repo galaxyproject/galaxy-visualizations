@@ -5,10 +5,13 @@ import { dirname, join } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+const LIMIT = 50;
+const MAX_REQUEST_TARGET = 4094 - "GET  HTTP/1.1".length;
+
 /* Each entry exercises a specific Galaxy metadata shape:
  *  - tsv_with_header:            column_names = first row, which stays a row (the GTEx fixture)
  *  - csv_with_header:            same, comma delimiter
- *  - csv_with_quotes:            commas embedded in quoted cells, split server-side
+ *  - csv_with_quotes:            Galaxy's provider splits at every comma, quoted or not
  *  - tabular_no_header:          plain tabular, no column_names, columns numbered
  *  - tabular_with_comments:      # lines are rows, as in Galaxy's preview
  *  - tabular_with_column_names:  column_names set by a tool (DESeq2), no header row in the file
@@ -28,7 +31,6 @@ const TESTS = {
         file: "csv_with_quotes.csv",
         delimiter: ",",
         hasHeader: true,
-        quoted: true,
     },
     tabular_no_header: {
         file: "tabular_no_header.tabular",
@@ -52,88 +54,145 @@ const TESTS = {
     },
 };
 
-function splitLine(line, fixture) {
-    if (!fixture.quoted) {
-        return line.split(fixture.delimiter);
-    }
-    const cells = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (inQuotes) {
-            if (ch === '"' && line[i + 1] === '"') {
-                cur += '"';
-                i++;
-            } else if (ch === '"') inQuotes = false;
-            else cur += ch;
-        } else if (ch === '"' && cur === "") {
-            inQuotes = true;
-        } else if (ch === fixture.delimiter) {
-            cells.push(cur);
-            cur = "";
-        } else {
-            cur += ch;
-        }
-    }
-    cells.push(cur);
-    return cells;
+function generatedFixture(rows, columns) {
+    const lines = Array.from({ length: rows }, (_, r) =>
+        Array.from({ length: columns }, (_, c) => (c === 0 ? `row${r + 1}` : `r${r + 1}c${c + 1}`)).join("\t"),
+    );
+    return { lines, delimiter: "\t", columns };
+}
+
+function jsonResponse(body) {
+    return { status: 200, contentType: "application/json", body: JSON.stringify(body) };
 }
 
 function mockGalaxy(fixture, url) {
-    const content = readFileSync(join(__dirname, "test-data", fixture.file), "utf8");
-    const lines = content.replace(/\n$/, "").split("\n");
-    const columns = fixture.columns ?? splitLine(lines[0], fixture).length;
-    const isComment = (line) => !line || line.startsWith("#");
-    const columnNames = fixture.hasHeader ? splitLine(lines[0], fixture) : (fixture.columnNames ?? []);
+    const lines =
+        fixture.lines ??
+        readFileSync(join(__dirname, "test-data", fixture.file), "utf8")
+            .replace(/\n$/, "")
+            .split("\n");
+    const columns = fixture.columns ?? lines[0].split(fixture.delimiter).length;
+    const columnNames = fixture.hasHeader ? lines[0].split(fixture.delimiter) : (fixture.columnNames ?? []);
     if (url.pathname.endsWith("/display")) {
-        return {
+        if (fixture.chunk) {
+            return fixture.chunk;
+        }
+        return jsonResponse({
             ck_data: `${lines[0]}\n`,
             offset: lines[0].length + 1,
             data_line_offset: fixture.dataLineOffset ?? 0,
             column_names: Array.from({ length: columns }, (_, i) => columnNames[i] ?? null),
-        };
+        });
     }
     if (url.searchParams.has("data_type")) {
         const offset = parseInt(url.searchParams.get("offset") || "0", 10);
-        const limit = parseInt(url.searchParams.get("limit") || "50", 10);
-        const keepComments = url.searchParams.get("comment_char") === "";
+        const limit = parseInt(url.searchParams.get("limit") || "0", 10);
+        const columnTypes = url.searchParams.get("column_types");
+        const columnCount =
+            parseInt(url.searchParams.get("column_count"), 10) ||
+            (columnTypes ? columnTypes.split(",").length : columns);
+        const commentChar = url.searchParams.get("comment_char") ?? "#";
         const rows = lines
-            .filter((line) => line && (keepComments || !line.startsWith("#")))
-            .slice(offset, offset + limit)
+            .filter((line) => line && !(commentChar && line.startsWith(commentChar)))
+            .slice(offset, limit ? offset + limit : undefined)
             .map((line) => {
-                const cells = splitLine(line, fixture);
-                return Array.from({ length: columns }, (_, i) => cells[i] ?? null);
+                const cells = line.split(fixture.delimiter);
+                return Array.from({ length: columnCount }, (_, i) => cells[i] ?? null);
             });
-        return { data: rows };
+        return jsonResponse({ data: rows });
     }
-    return {
+    return jsonResponse({
         metadata_columns: columns,
         metadata_column_types: Array(columns).fill("str"),
         metadata_column_names: columnNames,
-        metadata_data_lines: fixture.hasHeader ? lines.length - 1 : lines.filter((l) => !isComment(l)).length,
-        metadata_comment_lines: fixture.hasHeader ? 1 : lines.filter(isComment).length,
         metadata_delimiter: fixture.delimiter,
-    };
+        ...(fixture.dataLines !== undefined && { metadata_data_lines: fixture.dataLines }),
+    });
 }
 
-test("basic", async ({ page }) => {
+async function routeGalaxy(page, fixtures, requests = []) {
     await page.route("**/api/datasets/**", async (route) => {
         const url = new URL(route.request().url());
         const match = url.pathname.match(/\/api\/datasets\/([^/]+)(\/display)?$/);
-        const fixture = match ? TESTS[match[1]] : null;
+        const fixture = match ? fixtures[match[1]] : null;
         if (!fixture) {
             return route.continue();
         }
-        await route.fulfill({
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify(mockGalaxy(fixture, url)),
-        });
+        requests.push(url);
+        if (`${url.pathname}${url.search}`.length > MAX_REQUEST_TARGET) {
+            return route.fulfill({ status: 400, contentType: "text/plain", body: "Bad Request" });
+        }
+        await route.fulfill(mockGalaxy(fixture, url));
     });
+    return requests;
+}
+
+function dataOffsets(requests) {
+    return requests
+        .filter((url) => url.searchParams.has("data_type"))
+        .map((url) => Number(url.searchParams.get("offset")));
+}
+
+test("basic", async ({ page }) => {
+    await routeGalaxy(page, TESTS);
     for (const name of Object.keys(TESTS)) {
         await page.goto(`/?dataset_id=${name}`);
         await page.waitForSelector("#table .tabulator-row");
         await expect(page).toHaveScreenshot(`${name}.png`, { threshold: 0 });
     }
 });
+
+for (const { rows, dataLines } of [
+    { rows: 20 },
+    { rows: LIMIT },
+    { rows: 120 },
+    { rows: 3 * LIMIT },
+    { rows: 120, dataLines: 10 },
+]) {
+    const label = dataLines === undefined ? "" : ` when metadata reports ${dataLines} data lines`;
+    test(`loads all ${rows} rows and stops at the first short page${label}`, async ({ page }) => {
+        const requests = await routeGalaxy(page, { paged: { ...generatedFixture(rows, 2), dataLines } });
+        await page.goto("/?dataset_id=paged");
+        await page.waitForSelector("#table .tabulator-row");
+        const holder = page.locator("#table .tabulator-tableholder");
+        const scrollToEnd = () => holder.evaluate((element) => (element.scrollTop = element.scrollHeight));
+        const expected = Array.from({ length: Math.floor(rows / LIMIT) + 1 }, (_, i) => i * LIMIT);
+        await expect
+            .poll(async () => {
+                await scrollToEnd();
+                return dataOffsets(requests);
+            })
+            .toEqual(expected);
+        await scrollToEnd();
+        await expect(page.locator("#table .tabulator-row").last()).toContainText(`row${rows}`);
+        await page.waitForTimeout(500);
+        await scrollToEnd();
+        await page.waitForTimeout(500);
+        expect(dataOffsets(requests)).toEqual(expected);
+    });
+}
+
+test("loads a dataset with 1500 columns within Galaxy's request line limit", async ({ page }) => {
+    const requests = await routeGalaxy(page, { wide: generatedFixture(3, 1500) });
+    await page.goto("/?dataset_id=wide");
+    await expect(page.locator("#table .tabulator-row").first()).toContainText("row1", { timeout: 30_000 });
+    await expect(page.locator("#table .tabulator-row")).toHaveCount(3);
+    const dataRequests = requests.filter((url) => url.searchParams.has("data_type"));
+    expect(dataRequests[0].searchParams.get("column_count")).toBe("1500");
+    for (const url of requests) {
+        expect(`${url.pathname}${url.search}`.length).toBeLessThanOrEqual(MAX_REQUEST_TARGET);
+    }
+});
+
+for (const [kind, chunk] of [
+    ["fails", { status: 500, contentType: "application/json", body: '{"err_msg": "Internal Server Error"}' }],
+    ["is not JSON", { status: 200, contentType: "text/html", body: "<html><body>Proxy error</body></html>" }],
+]) {
+    test(`falls back to metadata when the display chunk request ${kind}`, async ({ page }) => {
+        await routeGalaxy(page, { fallback: { ...TESTS.tabular_with_column_names, chunk } });
+        await page.goto("/?dataset_id=fallback");
+        await expect(page.locator("#table .tabulator-row")).toHaveCount(3);
+        await expect(page.locator("#table .tabulator-col-title").first()).toHaveText("1: GeneID");
+        await expect(page.locator("#message")).toBeHidden();
+    });
+}
