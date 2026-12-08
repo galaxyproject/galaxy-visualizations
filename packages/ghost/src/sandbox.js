@@ -31,32 +31,25 @@
         xml: "application/xml",
     };
     const ATTRIBUTES = {
-        AUDIO: ["src"],
-        EMBED: ["src"],
-        IFRAME: ["src"],
-        IMG: ["src", "srcset"],
-        INPUT: ["src"],
-        LINK: ["href"],
-        OBJECT: ["data"],
-        SCRIPT: ["src"],
-        SOURCE: ["src", "srcset"],
-        TRACK: ["src"],
-        VIDEO: ["src", "poster"],
+        AUDIO: "src",
+        EMBED: "src",
+        IFRAME: "src",
+        IMG: "src",
+        LINK: "href",
+        OBJECT: "data",
+        SCRIPT: "src",
+        SOURCE: "src",
+        VIDEO: "src",
     };
     const PROPERTIES = [
         ["HTMLEmbedElement", "src"],
         ["HTMLIFrameElement", "src"],
         ["HTMLImageElement", "src"],
-        ["HTMLImageElement", "srcset"],
-        ["HTMLInputElement", "src"],
         ["HTMLLinkElement", "href"],
         ["HTMLMediaElement", "src"],
         ["HTMLObjectElement", "data"],
         ["HTMLScriptElement", "src"],
         ["HTMLSourceElement", "src"],
-        ["HTMLSourceElement", "srcset"],
-        ["HTMLTrackElement", "src"],
-        ["HTMLVideoElement", "poster"],
     ];
 
     const decoder = new TextDecoder();
@@ -125,32 +118,17 @@
         return result;
     }
 
-    function mapAttribute(name, value, base) {
-        let result = map(value, base);
-        if (name === "srcset") {
-            result = value
-                .split(",")
-                .map((candidate) => {
-                    const [url, ...descriptors] = candidate.trim().split(/\s+/);
-                    return [map(url, base), ...descriptors].join(" ");
-                })
-                .join(", ");
-        }
-        return result;
-    }
-
     function rewriteTree(root, base) {
         for (const element of root.querySelectorAll("*")) {
-            for (const name of ATTRIBUTES[element.tagName] || []) {
-                const value = element.getAttribute(name);
-                if (value) {
-                    const path = element.tagName === "IFRAME" ? locate(value, base) : null;
-                    if (path !== null && isHtml(path)) {
-                        element.removeAttribute("src");
-                        element.setAttribute("srcdoc", boot({ path, depth: CONFIG.depth + 1 }));
-                    } else {
-                        element.setAttribute(name, mapAttribute(name, value, base));
-                    }
+            const name = ATTRIBUTES[element.tagName];
+            const value = name && element.getAttribute(name);
+            if (value) {
+                const path = element.tagName === "IFRAME" ? locate(value, base) : null;
+                if (path !== null && isHtml(path)) {
+                    element.removeAttribute("src");
+                    element.setAttribute("srcdoc", boot({ path, depth: CONFIG.depth + 1 }));
+                } else {
+                    element.setAttribute(name, map(value, base));
                 }
             }
             if (element.hasAttribute("style")) {
@@ -158,9 +136,6 @@
             }
             if (element.tagName === "STYLE") {
                 element.textContent = rewriteCss(element.textContent, base);
-            }
-            if (element.tagName === "TEMPLATE") {
-                rewriteTree(element.content, base);
             }
         }
     }
@@ -193,22 +168,12 @@
             return xhrOpen.call(this, method, map(String(url), base()), ...rest);
         };
 
-        const NativeWorker = window.Worker;
-        if (NativeWorker) {
-            window.Worker = function (url, options) {
-                return new NativeWorker(map(String(url), base()), options);
-            };
-            window.Worker.prototype = NativeWorker.prototype;
-        }
-
-        function assign(element, name, value) {
-            let result = mapAttribute(name, String(value), base());
-            if (element.tagName === "IFRAME" && name === "src") {
-                const path = locate(String(value), base());
-                if (path !== null && isHtml(path)) {
-                    element.srcdoc = boot({ path, depth: CONFIG.depth + 1 });
-                    result = null;
-                }
+        function assign(element, value) {
+            let result = map(String(value), base());
+            const path = element.tagName === "IFRAME" ? locate(String(value), base()) : null;
+            if (path !== null && isHtml(path)) {
+                element.srcdoc = boot({ path, depth: CONFIG.depth + 1 });
+                result = null;
             }
             return result;
         }
@@ -220,7 +185,7 @@
                 Object.defineProperty(prototype, name, {
                     ...descriptor,
                     set(value) {
-                        const mapped = assign(this, name, value);
+                        const mapped = assign(this, value);
                         if (mapped !== null) {
                             descriptor.set.call(this, mapped);
                         }
@@ -231,79 +196,53 @@
 
         const setAttribute = Element.prototype.setAttribute;
         Element.prototype.setAttribute = function (name, value) {
-            const key = String(name).toLowerCase();
-            if ((ATTRIBUTES[this.tagName] || []).includes(key)) {
-                const mapped = assign(this, key, value);
-                if (mapped !== null) {
-                    setAttribute.call(this, name, mapped);
-                }
-            } else {
-                setAttribute.call(this, name, value);
+            const mapped = ATTRIBUTES[this.tagName] === String(name).toLowerCase() ? assign(this, value) : value;
+            if (mapped !== null) {
+                setAttribute.call(this, name, mapped);
             }
         };
 
         const template = document.createElement("template");
         const innerHTML = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
-        const outerHTML = Object.getOwnPropertyDescriptor(Element.prototype, "outerHTML");
-        function rewriteFragment(html) {
-            innerHTML.set.call(template, String(html));
-            rewriteTree(template.content, base());
-            return innerHTML.get.call(template);
-        }
-        for (const [name, descriptor] of [
-            ["innerHTML", innerHTML],
-            ["outerHTML", outerHTML],
-        ]) {
-            Object.defineProperty(Element.prototype, name, {
-                ...descriptor,
-                set(value) {
-                    descriptor.set.call(this, rewriteFragment(value));
-                },
-            });
-        }
-        const insertAdjacentHTML = Element.prototype.insertAdjacentHTML;
-        Element.prototype.insertAdjacentHTML = function (position, html) {
-            return insertAdjacentHTML.call(this, position, rewriteFragment(html));
-        };
+        Object.defineProperty(Element.prototype, "innerHTML", {
+            ...innerHTML,
+            set(value) {
+                innerHTML.set.call(template, String(value));
+                rewriteTree(template.content, base());
+                innerHTML.set.call(this, innerHTML.get.call(template));
+            },
+        });
 
-        const proxies = new WeakMap();
         const contentWindow = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "contentWindow");
         Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
             ...contentWindow,
             get() {
                 const frame = this;
                 const target = contentWindow.get.call(frame);
-                let result = target;
-                if (target) {
-                    if (proxies.get(frame)?.target !== target) {
-                        const navigate = (url) => {
-                            const path = locate(String(url), base());
-                            if (path !== null && isHtml(path)) {
-                                frame.srcdoc = boot({ path, depth: CONFIG.depth + 1 });
-                            } else {
-                                target.location.replace(map(String(url), base()));
-                            }
-                        };
-                        const location = { assign: navigate, replace: navigate };
-                        const proxy = new Proxy(target, {
-                            get(object, key) {
-                                const value = key === "location" ? location : Reflect.get(object, key);
-                                return typeof value === "function" && key !== "location" ? value.bind(object) : value;
-                            },
-                            set(object, key, value) {
-                                if (key === "location") {
-                                    navigate(value);
-                                } else {
-                                    Reflect.set(object, key, value);
-                                }
-                                return true;
-                            },
-                        });
-                        proxies.set(frame, { target, proxy });
+                const navigate = (url) => {
+                    const mapped = assign(frame, url);
+                    if (mapped !== null) {
+                        target.location.replace(mapped);
                     }
-                    result = proxies.get(frame).proxy;
-                }
-                return result;
+                };
+                const location = { assign: navigate, replace: navigate };
+                return (
+                    target &&
+                    new Proxy(target, {
+                        get(object, key) {
+                            const value = key === "location" ? location : Reflect.get(object, key);
+                            return typeof value === "function" && key !== "location" ? value.bind(object) : value;
+                        },
+                        set(object, key, value) {
+                            if (key === "location") {
+                                navigate(value);
+                            } else {
+                                Reflect.set(object, key, value);
+                            }
+                            return true;
+                        },
+                    })
+                );
             },
         });
     }
