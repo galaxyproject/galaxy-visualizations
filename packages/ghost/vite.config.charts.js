@@ -9,13 +9,24 @@ const env = {
 Object.keys(env).forEach((key) => {
     if (process.env[key]) {
         env[key] = process.env[key];
-    } else {
-        console.log(`${key} not available. Please provide as environment variable.`);
     }
+});
+
+const proxyGalaxy = () => ({
+    changeOrigin: true,
+    rewrite: (path) => {
+        if (env.GALAXY_KEY) {
+            const separator = path.includes("?") ? "&" : "?";
+            return `${path}${separator}key=${env.GALAXY_KEY}`;
+        }
+        return path;
+    },
+    target: env.GALAXY_ROOT,
 });
 
 // https://vitejs.dev/config/
 export const viteConfigCharts = defineConfig({
+    base: "./",
     build: {
         outDir: "./static",
         emptyOutDir: true,
@@ -39,18 +50,7 @@ export const viteConfigCharts = defineConfig({
     },
     server: {
         proxy: {
-            "/api": {
-                changeOrigin: true,
-                rewrite: (path) => {
-                    if (env.GALAXY_KEY) {
-                        const separator = path.includes("?") ? "&" : "?";
-                        return `${path}${separator}key=${env.GALAXY_KEY}`;
-                    } else {
-                        return path;
-                    }
-                },
-                target: env.GALAXY_ROOT,
-            },
+            "/api": proxyGalaxy(),
         },
     },
 });
