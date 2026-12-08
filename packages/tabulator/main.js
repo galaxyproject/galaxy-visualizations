@@ -39,10 +39,9 @@ if (datasetId === TEST_DATASET_ID) {
     installTestFetch();
 }
 
-let hasCompleted = false;
-
 /* Build the data request url. Modify the API route if necessary. */
 const metaUrl = `${root}api/datasets/${datasetId}`;
+const chunkUrl = `${metaUrl}/display?offset=0&ck_size=1`;
 
 /* Build and attach message element */
 const messageElement = document.createElement("div");
@@ -63,7 +62,7 @@ async function create() {
         return;
     }
     if (dataset.metadata_columns > 0) {
-        render(describeDataset(dataset));
+        render(describeDataset(dataset, await getData(chunkUrl)));
         hideMessage();
     } else {
         showMessage("No columns found in dataset.");
@@ -71,35 +70,29 @@ async function create() {
 }
 
 async function getContent(descriptor, params) {
-    if (!hasCompleted) {
-        const offset = (params.page - 1) * params.size;
-        const base = `${root}api/datasets/${datasetId}?data_type=raw_data&provider=dataset-column`;
-        const url = `${base}&offset=${descriptor.dataStartOffset + offset}&limit=${LIMIT}`;
-        console.debug(`[tabulator] ${url}`);
-        const { data } = await getData(url);
-        hasCompleted = data.length === 0;
-        return data.map((row) =>
-            Object.fromEntries(Array.from({ length: descriptor.columnCount }, (_, i) => [i, row[i] ?? ""])),
-        );
-    } else {
-        return [];
-    }
+    const offset = (params.page - 1) * params.size;
+    const base = `${metaUrl}?data_type=raw_data&provider=dataset-column&column_count=${descriptor.columnCount}&column_types=str&comment_char=`;
+    const url = `${base}&offset=${descriptor.dataStartOffset + offset}&limit=${LIMIT}`;
+    console.debug(`[tabulator] ${url}`);
+    const { data } = await getData(url);
+    return data.map((row) =>
+        Object.fromEntries(Array.from({ length: descriptor.columnCount }, (_, i) => [i, row[i] ?? ""])),
+    );
 }
 
 async function getData(url) {
     try {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status} fetching ${url}`);
-        return response.json();
+        return await response.json();
     } catch (e) {
         showMessage("Failed to retrieve data.", e);
     }
 }
 
 async function render(descriptor) {
-    const last_page = Math.ceil(descriptor.totalDataRows / LIMIT);
-    const tabulatorColumns = descriptor.columnTitles.map((col, index) => ({
-        title: `${index + 1}: ${col}`,
+    const tabulatorColumns = descriptor.columnTitles.map((title, index) => ({
+        title,
         field: String(index),
         headerSort: false,
     }));
@@ -120,7 +113,10 @@ async function render(descriptor) {
                 return { data: [] };
             }
         },
-        ajaxResponse: (_, __, response) => ({ data: response.data, last_page }),
+        ajaxResponse: (_, params, response) => ({
+            data: response.data,
+            last_page: response.data.length < LIMIT ? params.page : params.page + 1,
+        }),
     });
 }
 

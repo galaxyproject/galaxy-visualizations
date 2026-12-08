@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/tabulator",
-    "version": "0.0.13",
+    "version": "0.0.14",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -19,12 +19,12 @@
         "test:update": "npx playwright test --update-snapshots"
     },
     "devDependencies": {
-        "@playwright/test": "^1.64.1",
+        "@playwright/test": "^1.65.2",
         "happy-dom": "^21.0.4",
-        "prettier": "^3.7.4",
-        "tabulator-tables": "^6.4.0",
-        "vite": "^8.0.10",
-        "vitest": "^4.0.16"
+        "prettier": "^3.10.2",
+        "tabulator-tables": "^6.7.1",
+        "vite": "^8.4.1",
+        "vitest": "^5.1.2"
     },
     "allowScripts": {
         "fsevents": false

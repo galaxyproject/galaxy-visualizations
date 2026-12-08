@@ -32,43 +32,30 @@ export function installTestFetch() {
         }
         const lines = await loadLines();
         const header = lines[0].split(TEST_DELIMITER);
-        const columnTypes = header.map((_, i) => (i < 2 ? "str" : "float"));
         const u = new URL(url, window.location.origin);
+        if (u.pathname.endsWith("/display")) {
+            return jsonResponse({
+                ck_data: `${lines[0]}\n`,
+                offset: lines[0].length + 1,
+                data_line_offset: 0,
+                column_names: header,
+            });
+        }
         if (u.searchParams.has("data_type")) {
             const offset = parseInt(u.searchParams.get("offset") || "0", 10);
             const limit = parseInt(u.searchParams.get("limit") || String(FALLBACK_LIMIT), 10);
-            const rows = lines
-                .slice(offset, offset + limit)
-                .map((line) => coerceCells(line.split(TEST_DELIMITER), columnTypes));
+            const columnCount = parseInt(u.searchParams.get("column_count") || String(header.length), 10);
+            const rows = lines.slice(offset, offset + limit).map((line) => {
+                const cells = line.split(TEST_DELIMITER);
+                return Array.from({ length: columnCount }, (_, i) => cells[i] ?? null);
+            });
             return jsonResponse({ data: rows });
         }
         return jsonResponse({
             extension: TEST_DATA_EXTENSION,
             metadata_columns: header.length,
-            metadata_column_types: columnTypes,
+            metadata_column_types: header.map((_, i) => (i < 2 ? "str" : "float")),
             metadata_column_names: header,
-            metadata_data_lines: lines.length,
         });
     };
-}
-
-/* Mimics what Galaxy's dataset-column provider returns: cells parsed to the
- * declared column type; values that can't be coerced come back as null. */
-function coerceCells(cells, columnTypes) {
-    return columnTypes.map((type, i) => coerceCell(cells[i], type));
-}
-
-function coerceCell(value, type) {
-    if (value === undefined || value === null || value === "") {
-        return null;
-    }
-    if (type === "int") {
-        const n = parseInt(value, 10);
-        return Number.isNaN(n) ? null : n;
-    }
-    if (type === "float") {
-        const n = parseFloat(value);
-        return Number.isNaN(n) ? null : n;
-    }
-    return value;
 }
