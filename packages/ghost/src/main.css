@@ -1,15 +1,22 @@
-:root {
-    --message-background: rgba(255, 255, 255, 0.9);
-    --message-color: rgba(0, 0, 0, 0.9);
+html,
+body,
+#app {
+    height: 100%;
+    margin: 0;
+}
+
+#app > iframe {
+    border: none;
+    display: block;
+    height: 100%;
+    width: 100%;
 }
 
 #message {
-    background: var(--message-background);
+    background: rgba(255, 255, 255, 0.9);
     border-radius: 4px;
-    color: var(--message-color);
-    display: none;
+    color: rgba(0, 0, 0, 0.9);
     font-family: sans-serif;
-    font-weight: 100;
     font-size: 0.85rem;
     left: 1rem;
     padding: 0.7rem;
@@ -18,8 +25,4 @@
     top: 1rem;
     word-break: break-all;
     z-index: 9999;
-}
-
-body {
-    margin: 0;
 }

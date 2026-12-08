@@ -29,22 +29,20 @@ These archives often contain JavaScript, and data assets for rich, client-side e
 
 When you open a `.qzv` dataset with GHost:
 
-1. The file is fetched and unzipped in your browser.
-2. The `index.html` is located and assets load through a **service worker** at a dedicated scope.
-3. The service worker serves only the files from the archive, blocking all other same-origin requests
-   (for example, API calls) to prevent malicious content from interacting with Galaxy.
+1. The file is fetched from Galaxy and handed to a sandboxed frame.
+2. The frame unzips the archive in your browser and locates its `index.html`.
+3. Every page of the archive runs in its own sandboxed frame and loads its scripts, styles and data from the archive.
 
 ## Key Features
 
-- **Secure Sandbox**: Blocks access to Galaxy APIs from within the visualization.
+- **Secure Sandbox**: The archive runs without access to Galaxy, your session or the page around it.
 - **Dynamic Asset Loading**: No need to pre-extract archives on the server.
 - **Format Agnostic**: Works with any ZIP that contains a self-contained HTML visualization.
 
 ## Security Notes
 
-- Only GET requests within the visualization's virtual scope are served.
-- All other same-origin requests are blocked with a `403 Forbidden` response.
-- Cross-origin requests are unaffected but subject to normal browser CORS rules.
+- The frames are sandboxed without `allow-same-origin`, so the archive cannot read Galaxy's page, cookies or storage, or call the Galaxy API as you.
+- Requests to other sites are possible and subject to normal browser CORS rules.
 
 ## When to Use GHost
 
