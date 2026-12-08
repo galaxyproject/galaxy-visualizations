@@ -155,6 +155,7 @@
 
     function install() {
         const base = () => document.baseURI;
+        Object.defineProperty(window, "frameElement", { configurable: true, get: () => null });
 
         const nativeFetch = window.fetch;
         window.fetch = function (input, init) {
@@ -265,6 +266,9 @@
                         const page = boot({ path, depth: CONFIG.depth });
                         location.replace(`data:text/html;charset=utf-8,${encodeURIComponent(page)}`);
                     } else {
+                        if (anchor.getAttribute("download") === "") {
+                            anchor.setAttribute("download", path.split("/").pop());
+                        }
                         anchor.href = blob(path);
                     }
                 }
