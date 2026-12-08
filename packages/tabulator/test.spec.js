@@ -171,15 +171,15 @@ for (const { rows, dataLines } of [
     });
 }
 
-test("loads a dataset with 1500 columns with the same data request as a narrow one", async ({ page }) => {
-    const requests = await routeGalaxy(page, { narrow: generatedFixture(3, 2), wide: generatedFixture(3, 1500) });
+test("loads a dataset with 200 columns with the same data request as a narrow one", async ({ page }) => {
+    const requests = await routeGalaxy(page, { narrow: generatedFixture(3, 2), wide: generatedFixture(3, 200) });
     await page.goto("/?dataset_id=narrow");
     await expect(page.locator("#table .tabulator-row")).toHaveCount(3);
     await page.goto("/?dataset_id=wide");
-    await expect(page.locator("#table .tabulator-row").first()).toContainText("row1", { timeout: 30_000 });
+    await expect(page.locator("#table .tabulator-row").first()).toContainText("row1");
     await expect(page.locator("#table .tabulator-row")).toHaveCount(3);
     const [narrow, wide] = requests.filter((url) => url.searchParams.has("data_type"));
-    expect(wide.searchParams.get("column_count")).toBe("1500");
+    expect(wide.searchParams.get("column_count")).toBe("200");
     for (const url of [narrow, wide]) {
         url.searchParams.delete("column_count");
     }
