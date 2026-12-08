@@ -1,6 +1,4 @@
-/* Galaxy shows a tabular dataset line for line, with column names from
- * metadata above it. The first display chunk carries the names Galaxy's own
- * preview uses and the number of leading lines it hides (data_line_offset). */
+/* Numbers the columns, names them as Galaxy's preview does, and skips the leading lines Galaxy hides with data_line_offset. */
 export function describeDataset(dataset, chunk = {}) {
     const columnTypes = dataset.metadata_column_types || [];
     const columnCount = Number(dataset.metadata_columns) || columnTypes.length;

@@ -6,7 +6,6 @@ import { dirname, join } from "node:path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const LIMIT = 50;
-const MAX_REQUEST_TARGET = 4094 - "GET  HTTP/1.1".length;
 
 /* Each entry exercises a specific Galaxy metadata shape:
  *  - tsv_with_header:            column_names = first row, which stays a row (the GTEx fixture)
@@ -85,6 +84,9 @@ function mockGalaxy(fixture, url) {
         });
     }
     if (url.searchParams.has("data_type")) {
+        if (fixture.provider) {
+            return fixture.provider;
+        }
         const offset = parseInt(url.searchParams.get("offset") || "0", 10);
         const limit = parseInt(url.searchParams.get("limit") || "0", 10);
         const columnTypes = url.searchParams.get("column_types");
@@ -119,9 +121,6 @@ async function routeGalaxy(page, fixtures, requests = []) {
             return route.continue();
         }
         requests.push(url);
-        if (`${url.pathname}${url.search}`.length > MAX_REQUEST_TARGET) {
-            return route.fulfill({ status: 400, contentType: "text/plain", body: "Bad Request" });
-        }
         await route.fulfill(mockGalaxy(fixture, url));
     });
     return requests;
@@ -172,16 +171,19 @@ for (const { rows, dataLines } of [
     });
 }
 
-test("loads a dataset with 1500 columns within Galaxy's request line limit", async ({ page }) => {
-    const requests = await routeGalaxy(page, { wide: generatedFixture(3, 1500) });
+test("loads a dataset with 1500 columns with the same data request as a narrow one", async ({ page }) => {
+    const requests = await routeGalaxy(page, { narrow: generatedFixture(3, 2), wide: generatedFixture(3, 1500) });
+    await page.goto("/?dataset_id=narrow");
+    await expect(page.locator("#table .tabulator-row")).toHaveCount(3);
     await page.goto("/?dataset_id=wide");
     await expect(page.locator("#table .tabulator-row").first()).toContainText("row1", { timeout: 30_000 });
     await expect(page.locator("#table .tabulator-row")).toHaveCount(3);
-    const dataRequests = requests.filter((url) => url.searchParams.has("data_type"));
-    expect(dataRequests[0].searchParams.get("column_count")).toBe("1500");
-    for (const url of requests) {
-        expect(`${url.pathname}${url.search}`.length).toBeLessThanOrEqual(MAX_REQUEST_TARGET);
+    const [narrow, wide] = requests.filter((url) => url.searchParams.has("data_type"));
+    expect(wide.searchParams.get("column_count")).toBe("1500");
+    for (const url of [narrow, wide]) {
+        url.searchParams.delete("column_count");
     }
+    expect(wide.search).toBe(narrow.search);
 });
 
 for (const [kind, chunk] of [
@@ -196,3 +198,12 @@ for (const [kind, chunk] of [
         await expect(page.locator("#message")).toBeHidden();
     });
 }
+
+test("stops loading and shows the original error when a data request fails", async ({ page }) => {
+    const provider = { status: 500, contentType: "application/json", body: '{"err_msg": "Internal Server Error"}' };
+    const requests = await routeGalaxy(page, { failing: { ...TESTS.tabular_no_header, provider } });
+    await page.goto("/?dataset_id=failing");
+    await expect(page.locator("#message")).toHaveText(/^Failed to retrieve data\.: Error: HTTP 500 fetching /);
+    await page.waitForTimeout(500);
+    expect(dataOffsets(requests)).toEqual([0]);
+});
