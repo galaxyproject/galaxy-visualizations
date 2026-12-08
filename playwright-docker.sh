@@ -6,6 +6,7 @@ package_dir=$(pwd)
 package=$(basename "$package_dir")
 version=$(node -p 'require(process.argv[1]).packages["node_modules/@playwright/test"].version' "$package_dir/package-lock.json")
 image="mcr.microsoft.com/playwright:v$version-noble"
+platform="linux/amd64"
 volume="playwright-$package-$(cksum < "$package_dir/package-lock.json" | cut -d' ' -f1)"
 network="none"
 if [ -n "${PLAYWRIGHT_ALLOW_NETWORK:-}" ]; then
@@ -13,7 +14,7 @@ if [ -n "${PLAYWRIGHT_ALLOW_NETWORK:-}" ]; then
 fi
 
 run() {
-    docker run --rm --ipc=host --platform linux/amd64 \
+    docker run --rm --ipc=host --platform "$platform" \
         -v "$repo_dir":/work \
         -v "$volume:/work/packages/$package/node_modules" \
         -w "/work/packages/$package" \
@@ -22,5 +23,6 @@ run() {
         "$@"
 }
 
+docker pull --platform "$platform" "$image"
 run "$image" sh -c '[ -d node_modules/@playwright/test ] || npm ci --no-audit --no-fund'
 run --network "$network" "$image" npx playwright test "$@"
