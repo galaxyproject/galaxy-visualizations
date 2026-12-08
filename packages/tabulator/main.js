@@ -61,8 +61,9 @@ async function create() {
     if (!dataset) {
         return;
     }
-    if (dataset.metadata_columns > 0) {
-        render(describeDataset(dataset, await getData(chunkUrl)));
+    const descriptor = describeDataset(dataset, await getData(chunkUrl));
+    if (descriptor.columnCount > 0) {
+        render(descriptor);
         hideMessage();
     } else {
         showMessage("No columns found in dataset.");
@@ -72,10 +73,10 @@ async function create() {
 async function getContent(descriptor, params) {
     const offset = (params.page - 1) * params.size;
     const base = `${metaUrl}?data_type=raw_data&provider=dataset-column&column_count=${descriptor.columnCount}&column_types=str&comment_char=`;
-    const url = `${base}&offset=${descriptor.dataStartOffset + offset}&limit=${LIMIT}`;
+    const url = `${base}&offset=${descriptor.dataStartOffset + offset}&limit=${params.size}`;
     console.debug(`[tabulator] ${url}`);
-    const { data } = await getData(url);
-    return data.map((row) =>
+    const rows = (await getData(url))?.data ?? [];
+    return rows.map((row) =>
         Object.fromEntries(Array.from({ length: descriptor.columnCount }, (_, i) => [i, row[i] ?? ""])),
     );
 }
@@ -90,7 +91,7 @@ async function getData(url) {
     }
 }
 
-async function render(descriptor) {
+function render(descriptor) {
     const tabulatorColumns = descriptor.columnTitles.map((title, index) => ({
         title,
         field: String(index),
@@ -104,25 +105,17 @@ async function render(descriptor) {
         progressiveLoadScrollMargin: 0,
         paginationSize: LIMIT,
         ajaxURL: "unused-but-required",
-        ajaxRequestFunc: async (_, __, params) => {
-            try {
-                const data = await getContent(descriptor, params);
-                return { data };
-            } catch (e) {
-                showMessage("Failed to retrieve scroll data", e);
-                return { data: [] };
-            }
-        },
+        ajaxRequestFunc: async (_, __, params) => ({ data: await getContent(descriptor, params) }),
         ajaxResponse: (_, params, response) => ({
             data: response.data,
-            last_page: response.data.length < LIMIT ? params.page : params.page + 1,
+            last_page: response.data.length < params.size ? params.page : params.page + 1,
         }),
     });
 }
 
 function showMessage(title, details = null) {
     details = details ? `: ${details}` : "";
-    messageElement.innerHTML = `${title}${details}`;
+    messageElement.textContent = `${title}${details}`;
     messageElement.style.display = "inline";
     console.debug(`${title}${details}`);
 }
