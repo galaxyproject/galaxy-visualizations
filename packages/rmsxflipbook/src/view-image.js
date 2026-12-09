@@ -83,9 +83,7 @@ function paintOverlay(context, element, root) {
     context.restore();
 }
 
-export async function saveViewImage({ plugin, viewport, region, overlay, mode }) {
-    const root = region.getBoundingClientRect();
-    const scale = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+async function renderViewTile({ plugin, viewport, region, overlay, mode }, root, scale) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(root.width * scale);
     canvas.height = Math.round(root.height * scale);
@@ -131,6 +129,49 @@ export async function saveViewImage({ plugin, viewport, region, overlay, mode })
     const current = region.getBoundingClientRect();
     if (Math.abs(current.width - root.width) > 1 || Math.abs(current.height - root.height) > 1) {
         throw new Error("The view was resized while saving. Please save the image again");
+    }
+    return canvas;
+}
+
+export async function saveViewImage(options) {
+    const { region, overlay, mode, layoutAnalysis } = options;
+    const root = region.getBoundingClientRect();
+    const scale = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    let canvas;
+    if (mode === "analysis" && overlay.scrollHeight > overlay.clientHeight) {
+        // Keep the live viewport dimensions: Molstar places its structures at
+        // the screen coordinates of the plot columns. Render each scroll
+        // position with its corresponding 3D layout before composing the PNG.
+        const originalTop = overlay.scrollTop;
+        const height = overlay.scrollHeight;
+        const step = overlay.clientHeight;
+        if (!step) throw new Error("The analysis has no visible image area");
+        canvas = document.createElement("canvas");
+        canvas.width = Math.round(root.width * scale);
+        canvas.height = Math.round(height * scale);
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("The analysis is too large to export as a single PNG");
+        try {
+            for (let top = 0; top < height; top += step) {
+                overlay.scrollTop = Math.min(top, height - step);
+                layoutAnalysis();
+                const tile = await renderViewTile(options, root, scale);
+                if (overlay.scrollHeight !== height || overlay.clientHeight !== step) {
+                    throw new Error("The analysis layout changed while saving. Please save the image again");
+                }
+                // The browser clamps the last scroll. Copy only rows that
+                // have not already been drawn, rounding in output pixels.
+                const outputY = Math.round(top * scale);
+                const sourceY = outputY - Math.round(overlay.scrollTop * scale);
+                const rows = Math.min(canvas.height - outputY, tile.height - sourceY);
+                context.drawImage(tile, 0, sourceY, tile.width, rows, 0, outputY, tile.width, rows);
+            }
+        } finally {
+            overlay.scrollTop = originalTop;
+            layoutAnalysis();
+        }
+    } else {
+        canvas = await renderViewTile(options, root, scale);
     }
     const blob = await new Promise((resolve, reject) =>
         canvas.toBlob((value) => (value ? resolve(value) : reject(new Error("PNG encoding failed"))), "image/png"),

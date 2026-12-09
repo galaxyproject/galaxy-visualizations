@@ -443,8 +443,10 @@ test("renders nine real multi-chain protease timepoints in one row", async ({ pa
         await spacingNumber.fill(spacing);
         await expect(page.locator("#status")).toContainText(/Loading|Rendering/, { timeout: 5000 });
         await expect(page.locator("#status")).toContainText("9/9 slices visible", { timeout: 90000 });
-        await page.waitForTimeout(700);
-        expectNineClustersInOneRow(await renderedProteinClusters(page));
+        // The status can update before software WebGL paints the new spacing.
+        await expect(async () => {
+            expectNineClustersInOneRow(await renderedProteinClusters(page));
+        }).toPass({ timeout: 20000 });
     }
     for (const spacing of ["0.34", "0.31", "0.38", "0.3"]) {
         await spacingNumber.fill(spacing);
