@@ -1,0 +1,6 @@
+{
+    "ck_data": "SampleID\tTissue\tRBPJL\tENSG00000261012\tFAM83C\tF9\tF2\tABCA12\n",
+    "offset": 58,
+    "data_line_offset": 0,
+    "column_names": ["SampleID", "Tissue", "RBPJL", "ENSG00000261012", "FAM83C", "F9", "F2", "ABCA12"]
+}

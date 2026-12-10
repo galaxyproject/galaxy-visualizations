@@ -1,0 +1,6 @@
+{
+    "extension": "tsv",
+    "metadata_columns": 8,
+    "metadata_column_types": ["str", "str", "float", "float", "float", "float", "float", "float"],
+    "metadata_column_names": ["SampleID", "Tissue", "RBPJL", "ENSG00000261012", "FAM83C", "F9", "F2", "ABCA12"]
+}

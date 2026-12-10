@@ -2,7 +2,6 @@ import "./main.css";
 import { TabulatorFull as Tabulator } from "tabulator-tables";
 import "tabulator-tables/dist/css/tabulator_simple.css";
 import { describeDataset } from "./describeDataset.js";
-import { installTestFetch, TEST_DATASET_ID } from "./test-fetch.js";
 
 // Thresholds
 const DELAY = 100;
@@ -18,7 +17,7 @@ if (import.meta.env.DEV) {
     const dataIncoming = {
         root: "/",
         visualization_config: {
-            dataset_id: pageUrl.searchParams.get("dataset_id") || process.env.dataset_id || TEST_DATASET_ID,
+            dataset_id: pageUrl.searchParams.get("dataset_id") || process.env.dataset_id || "__test__",
         },
     };
     // Attach config to the data-incoming attribute
@@ -34,10 +33,6 @@ const incoming = JSON.parse(appElement.dataset.incoming || "{}");
  */
 const datasetId = incoming.visualization_config.dataset_id;
 const root = incoming.root;
-
-if (datasetId === TEST_DATASET_ID) {
-    installTestFetch();
-}
 
 /* Build the data request url. Modify the API route if necessary. */
 const metaUrl = `${root}api/datasets/${datasetId}`;
