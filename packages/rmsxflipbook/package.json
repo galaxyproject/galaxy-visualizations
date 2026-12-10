@@ -25,8 +25,7 @@
         "prettier": "prettier --write 'package.json' 'src/**/*.js' 'test.spec.js'",
         "fixture": "node scripts/make-fixture.mjs",
         "test": "npm run test:e2e",
-        "test:e2e": "../../playwright-docker.sh",
-        "test:update": "playwright test --update-snapshots"
+        "test:e2e": "../../playwright-docker.sh"
     },
     "devDependencies": {
         "@playwright/test": "^1.65.2",

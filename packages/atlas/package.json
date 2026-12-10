@@ -14,8 +14,7 @@
         "preview": "vite preview",
         "prettier": "prettier --write 'package.json' 'src/**/*.{js,jsx}' 'test.spec.js'",
         "test": "npm run test:e2e",
-        "test:e2e": "../../playwright-docker.sh",
-        "test:update": "npx playwright test --update-snapshots"
+        "test:e2e": "../../playwright-docker.sh"
     },
     "devDependencies": {
         "@duckdb/duckdb-wasm": "^1.30.0",
