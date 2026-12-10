@@ -5,6 +5,7 @@ import "locuszoom/dist/locuszoom.css";
 import LocusZoom from "locuszoom/esm";
 import LzTabixSource from "locuszoom/esm/ext/lz-tabix-source";
 import { makeGWASParser } from "locuszoom/esm/ext/lz-parsers";
+import { regionError } from "./region";
 
 LocusZoom.use(LzTabixSource);
 
@@ -143,7 +144,6 @@ window.nowrap = false;
 window.mode = false;
 
 const COLOR = "#E30A17";
-const MAX_RANGE = 10000000;
 const SIZE = 40;
 
 const props = defineProps({
@@ -189,15 +189,10 @@ function render() {
         errorMessage.value = "Please select a Tabix file.";
         return;
     }
-    if (endIn - startIn > MAX_RANGE) {
-        errorMessage.value = "We cannot output more than 10Mb at a time!";
+    errorMessage.value = regionError(startIn, endIn);
+    if (errorMessage.value) {
         return;
     }
-    if (endIn <= startIn) {
-        errorMessage.value = "Invalid input: End position must be bigger than start position!";
-        return;
-    }
-    errorMessage.value = "";
     const gwasParser = makeGWASParser({
         chrom_col,
         pos_col,
