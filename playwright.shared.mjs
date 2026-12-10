@@ -39,7 +39,7 @@ export function visualizationConfig({ port = DEFAULT_PORT, timeout = DEFAULT_TIM
         webServer: {
             command: process.env.PLAYWRIGHT_WEB_SERVER_COMMAND || devCommand,
             url: `http://localhost:${resolvedPort}`,
-            reuseExistingServer: !process.env.CI,
+            reuseExistingServer: false,
             timeout: DEFAULT_TIMEOUT,
         },
     };
