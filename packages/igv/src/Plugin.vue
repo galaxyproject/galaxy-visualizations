@@ -164,7 +164,7 @@ function getGenome() {
                 return {
                     id: genome.name,
                     fastaURL: getDatasetUrl(genome.id),
-                    indexUrl: getIndexUrl(genome.id, genome.extension),
+                    indexURL: getIndexUrl(genome.id, genome.extension),
                 };
             } else if (genome.extension === "twobit") {
                 return {
@@ -320,9 +320,10 @@ async function locusSearch() {
                 try {
                     loading.value = true;
                     await igvBrowser.search(target);
-                    loading.value = false;
                 } catch {
                     console.warn("[igv] Locus search failed:", target);
+                } finally {
+                    loading.value = false;
                 }
             } else {
                 console.warn("[igv] Invalid locus ignored:", target);
