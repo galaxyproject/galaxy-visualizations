@@ -29,6 +29,7 @@ function render() {
     const stageParameters = { ext: "pdb", defaultRepresentation: true };
     try {
         stage.loadFile(props.datasetUrl, stageParameters).then(function (component) {
+            component.removeAllRepresentations();
             component.addRepresentation(props.settings.mode, representationParameters);
         });
     } catch (e) {
