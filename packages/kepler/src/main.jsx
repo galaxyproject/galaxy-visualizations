@@ -110,7 +110,11 @@ async function render() {
         rootElement.render(<KeplerApp store={storeFactory([applyAfterFit(viewport)])} payload={payload} />);
     } catch (err) {
         console.error(err);
-        appElement.innerHTML = `<div><h3>Failed loading dataset!</h3><p>${err.message}</p></div>`;
+        const title = document.createElement("h3");
+        title.textContent = "Failed loading dataset!";
+        const message = document.createElement("p");
+        message.textContent = err.message;
+        appElement.replaceChildren(title, message);
     }
 }
 
