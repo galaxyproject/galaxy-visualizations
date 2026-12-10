@@ -172,6 +172,29 @@ jobs:
                     echo '```'
                   } | tee -a "$GITHUB_STEP_SUMMARY"
 
+            - name: Collect rendered snapshots
+              if: failure()
+              working-directory: packages/${{ matrix.package }}
+              run: |
+                  set -euo pipefail
+                  target="$RUNNER_TEMP/snapshots/packages/${{ matrix.package }}/test-data"
+                  if [ -d test-results ]; then
+                    find test-results -name '*-actual.png' | while read -r file; do
+                      mkdir -p "$target"
+                      cp "$file" "$target/$(basename "$file" -actual.png).png"
+                      echo "- packages/${{ matrix.package }}/test-data/$(basename "$file" -actual.png).png" >> "$GITHUB_STEP_SUMMARY"
+                    done
+                  fi
+
+            - name: Upload rendered snapshots
+              if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: snapshots-${{ matrix.package }}
+                  path: ${{ runner.temp }}/snapshots/
+                  retention-days: 7
+                  if-no-files-found: ignore
+
             - name: Upload Playwright report
               if: failure()
               uses: actions/upload-artifact@v4
