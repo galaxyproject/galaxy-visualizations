@@ -1,10 +1,11 @@
 <script setup>
-import { onMounted, onBeforeUnmount, watch, ref } from "vue";
+import { onMounted, onBeforeUnmount, watch, ref, useId } from "vue";
 
 import "locuszoom/dist/locuszoom.css";
 import LocusZoom from "locuszoom/esm";
 import LzTabixSource from "locuszoom/esm/ext/lz-tabix-source";
 import { makeGWASParser } from "locuszoom/esm/ext/lz-parsers";
+import { regionError } from "./region";
 
 LocusZoom.use(LzTabixSource);
 
@@ -64,40 +65,21 @@ TabixUrlSource.prototype._performRequest = function (options) {
                                         if (req.readyState == 4) {
                                             if (timeout) clearTimeout(timeout);
                                             if (req.status == 200 || req.status == 206) {
-                                                if (req.response) {
-                                                    var bl = req.response.byteLength;
-                                                    if (
-                                                        length &&
-                                                        length != bl &&
-                                                        (!truncatedLength || bl != truncatedLength)
-                                                    ) {
-                                                        console.warn(
-                                                            `Byte length mismatch (expected ${length}, got ${bl}), retrying...`,
-                                                        );
-                                                        return thisB.fetch(callback, {
-                                                            attempt: attempt + 1,
-                                                            truncatedLength: bl,
-                                                        });
-                                                    } else {
-                                                        return callback(req.response);
-                                                    }
-                                                } else if (req.mozResponseArrayBuffer) {
-                                                    return callback(req.mozResponseArrayBuffer);
+                                                var bl = req.response.byteLength;
+                                                if (
+                                                    length &&
+                                                    length != bl &&
+                                                    (!truncatedLength || bl != truncatedLength)
+                                                ) {
+                                                    console.warn(
+                                                        `Byte length mismatch (expected ${length}, got ${bl}), retrying...`,
+                                                    );
+                                                    return thisB.fetch(callback, {
+                                                        attempt: attempt + 1,
+                                                        truncatedLength: bl,
+                                                    });
                                                 } else {
-                                                    var r = req.responseText;
-                                                    if (
-                                                        length &&
-                                                        length != r.length &&
-                                                        (!truncatedLength || r.length != truncatedLength)
-                                                    ) {
-                                                        console.warn(`Text length mismatch, retrying...`);
-                                                        return thisB.fetch(callback, {
-                                                            attempt: attempt + 1,
-                                                            truncatedLength: r.length,
-                                                        });
-                                                    } else {
-                                                        return callback(bstringToBuffer(req.responseText));
-                                                    }
+                                                    return callback(req.response);
                                                 }
                                             } else {
                                                 console.warn(`HTTP ${req.status} on attempt ${attempt}, retrying...`);
@@ -142,8 +124,9 @@ TabixUrlSource.prototype._performRequest = function (options) {
 window.nowrap = false;
 window.mode = false;
 
+const plotId = `lz-plot-${useId()}`;
+
 const COLOR = "#E30A17";
-const MAX_RANGE = 10000000;
 const SIZE = 40;
 
 const props = defineProps({
@@ -189,15 +172,10 @@ function render() {
         errorMessage.value = "Please select a Tabix file.";
         return;
     }
-    if (endIn - startIn > MAX_RANGE) {
-        errorMessage.value = "We cannot output more than 10Mb at a time!";
+    errorMessage.value = regionError(startIn, endIn);
+    if (errorMessage.value) {
         return;
     }
-    if (endIn <= startIn) {
-        errorMessage.value = "Invalid input: End position must be bigger than start position!";
-        return;
-    }
-    errorMessage.value = "";
     const gwasParser = makeGWASParser({
         chrom_col,
         pos_col,
@@ -241,7 +219,7 @@ function render() {
     const panel = LocusZoom.Layouts.get("panel", "association", {
         data_layers: [data_layer],
     });
-    currentPlot = LocusZoom.populate("#lz-plot", data_sources, {
+    currentPlot = LocusZoom.populate(`#${plotId}`, data_sources, {
         state: { chr: chrIn, start: startIn, end: endIn },
         responsive_resize: true,
         panels: [panel],
@@ -249,7 +227,7 @@ function render() {
     });
 
     // manually set size of svg container
-    document.querySelector("#lz-plot_svg").style.height = "calc(100vh - 50px)";
+    currentPlot.svg.node().style.height = "calc(100vh - 50px)";
 }
 
 onMounted(() => {
@@ -275,7 +253,7 @@ watch(
         class="absolute mt-1 p-3 border bg-red-100 text-red-700 text-sm rounded opacity-95 w-[100%]">
         {{ errorMessage }}
     </div>
-    <div id="lz-plot" class="h-full"></div>
+    <div :id="plotId" class="h-full"></div>
 </template>
 
 <style>

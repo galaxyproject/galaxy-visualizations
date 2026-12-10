@@ -1,6 +1,6 @@
 <script setup>
 import * as ngl from "ngl";
-import { onMounted } from "vue";
+import { onBeforeUnmount, onMounted } from "vue";
 import { ref, watch } from "vue";
 import { NAlert } from "naive-ui";
 
@@ -14,9 +14,15 @@ const errorMessage = ref("");
 
 let stage = null;
 
+function onResize() {
+    stage?.handleResize();
+}
+
 function render() {
     // clear container
+    stage?.dispose();
     viewport.value.innerHTML = "";
+    errorMessage.value = "";
 
     // build stage
     stage = new ngl.Stage(viewport.value, { backgroundColor: props.settings.backcolor });
@@ -27,13 +33,15 @@ function render() {
         opacity: props.settings.opacity,
     };
     const stageParameters = { ext: "pdb", defaultRepresentation: true };
-    try {
-        stage.loadFile(props.datasetUrl, stageParameters).then(function (component) {
+    stage
+        .loadFile(props.datasetUrl, stageParameters)
+        .then(function (component) {
+            component.removeAllRepresentations();
             component.addRepresentation(props.settings.mode, representationParameters);
+        })
+        .catch(function (e) {
+            errorMessage.value = `Failed to render visualization: ${String(e)}`;
         });
-    } catch (e) {
-        errorMessage.value = `Failed to render visualization: ${String(e)}`;
-    }
     stage.setQuality(props.settings.quality);
     const spin = String(props.settings.spin).toLowerCase() == "true";
     if (spin) {
@@ -46,9 +54,12 @@ onMounted(() => {
     render();
 
     // re-renders the molecule view when window is resized
-    window.onresize = function () {
-        stage.handleResize();
-    };
+    window.addEventListener("resize", onResize);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener("resize", onResize);
+    stage?.dispose();
 });
 
 watch(

@@ -16,8 +16,19 @@ const props = defineProps({
 });
 
 const viewport = ref(null);
+const errorMessage = ref("");
 
 async function render() {
+    try {
+        errorMessage.value = "";
+        await draw();
+    } catch (e) {
+        errorMessage.value = `Failed to render: ${e.message || e}`;
+        console.error(e);
+    }
+}
+
+async function draw() {
     const columnsList = await store.fetchColumns(props.datasetId, props.tracks, ["observation"]);
     if (columnsList.length > 0 && Object.keys(columnsList[0]).length > 0) {
         const group_keys = [];
@@ -88,5 +99,10 @@ watch(
 </script>
 
 <template>
-    <svg class="h-screen w-screen" ref="viewport" />
+    <div class="h-screen w-screen relative">
+        <div v-if="errorMessage" class="absolute bg-sky-100 border border-sky-200 m-1 p-2 rounded text-sky-800 text-sm">
+            {{ errorMessage }}
+        </div>
+        <svg class="h-screen w-screen" ref="viewport" />
+    </div>
 </template>

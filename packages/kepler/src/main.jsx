@@ -4,10 +4,10 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import storeFactory from "./store";
 import { KeplerGl } from "@kepler.gl/components";
-import { addDataToMap, wrapTo } from "@kepler.gl/actions";
+import { ActionTypes, addDataToMap, updateMap, wrapTo } from "@kepler.gl/actions";
 import { findPointFieldPairs } from "@kepler.gl/table";
 import loadDataset from "./load";
-import { buildKeplerConfig, parseInputs } from "./config";
+import { buildKeplerConfig, buildViewport, fitsData, parseInputs } from "./config";
 
 // Get target DOM element
 const appElement = document.querySelector("#app");
@@ -62,6 +62,20 @@ function KeplerApp({ store, payload }) {
     );
 }
 
+function applyAfterFit(viewport) {
+    let pending = Object.keys(viewport).length > 0;
+    return ({ dispatch }) =>
+        (next) =>
+        (action) => {
+            const result = next(action);
+            if (pending && action.type === ActionTypes.FIT_BOUNDS) {
+                pending = false;
+                dispatch(wrapTo("map", updateMap(viewport)));
+            }
+            return result;
+        };
+}
+
 // Main async render logic
 async function render() {
     try {
@@ -82,20 +96,25 @@ async function render() {
             settings,
             tracks,
         });
+        const viewport = buildViewport(settings.view);
         const payload = {
             datasets: [dataset],
             config,
             options: {
                 autoCreateLayers: config.config.visState.layers.length === 0,
-                centerMap: config.config.mapState?.latitude === undefined,
+                centerMap: fitsData(viewport),
                 readOnly: incoming.visualization_embedded === true || settings.read_only === true,
             },
         };
         const rootElement = createRoot(appElement);
-        rootElement.render(<KeplerApp store={storeFactory()} payload={payload} />);
+        rootElement.render(<KeplerApp store={storeFactory([applyAfterFit(viewport)])} payload={payload} />);
     } catch (err) {
         console.error(err);
-        appElement.innerHTML = `<div><h3>Failed loading dataset!</h3><p>${err.message}</p></div>`;
+        const title = document.createElement("h3");
+        title.textContent = "Failed loading dataset!";
+        const message = document.createElement("p");
+        message.textContent = err.message;
+        appElement.replaceChildren(title, message);
     }
 }
 

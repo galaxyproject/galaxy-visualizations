@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/kepler",
-    "version": "0.0.6",
+    "version": "0.0.7",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -12,7 +12,8 @@
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",
-        "prettier": "prettier --write 'package.json' '*.js' 'src/**/*.jsx'"
+        "prettier": "prettier --write 'package.json' '*.js' 'src/**/*.js' 'src/**/*.jsx'",
+        "test": "vitest run"
     },
     "devDependencies": {
         "@kepler.gl/actions": "^3.2.6",
@@ -21,15 +22,17 @@
         "@kepler.gl/processors": "^3.2.6",
         "@kepler.gl/reducers": "^3.2.6",
         "@kepler.gl/table": "^3.2.6",
-        "galaxy-charts": "^0.1.21",
+        "galaxy-charts": "^0.1.22",
         "galaxy-charts-xml-parser": "^1.0.3",
+        "happy-dom": "^21.0.4",
         "prettier": "^3.10.2",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
         "react-redux": "^8.1.3",
         "redux": "^4.2.1",
         "redux-thunk": "^2.4.2",
-        "vite": "^8.4.1"
+        "vite": "^8.4.2",
+        "vitest": "^5.1.2"
     },
     "allowScripts": {
         "@danmarshall/deckgl-typings": false,

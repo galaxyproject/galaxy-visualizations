@@ -24,7 +24,7 @@ export class LastQueue<T extends (arg: any, signal?: AbortSignal) => Promise<R>,
     private queues = new Map<string | number, QueuedAction<T, R>>();
     private pending = new Map<string | number, boolean>();
     private lastRun = new Map<string | number, number>();
-    private timeoutIds = new Map<string | number, NodeJS.Timeout>();
+    private timeoutIds = new Map<string | number, ReturnType<typeof setTimeout>>();
 
     constructor(throttle = 1000, rejectSkipped = false) {
         this.throttle = throttle;

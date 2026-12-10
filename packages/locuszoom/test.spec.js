@@ -35,7 +35,7 @@ test("Run plot", async ({ page }) => {
     // Test variables
     const URL = "/";
     const CHR_INPUT = "raya560ne.2.1.2"; // a chromosome
-    const POINT = "#lz-plot_association_associationpvalues_-RAYA560NE21261284_TC"; // a point in the plot
+    const POINT = '[id$="_association_associationpvalues_-RAYA560NE21261284_TC"]'; // a point in the plot
     const POINT_LOCATOR = page.locator(POINT);
     const PHENO_STAT = "×phenRAYA560NE.2.1.2:61284_T/"; // stats' table for the point
     const PHENO_STAT_TO_CLICK = page.getByText(PHENO_STAT);

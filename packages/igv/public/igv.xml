@@ -29,7 +29,7 @@
     <settings>
         <input>
             <label>Locus</label>
-            <help>Select a gene locus e.g. chr1:1-100.</help>
+            <help>Select a gene locus, a range such as chr1:1-100 or a single position such as chr1:50.</help>
             <name>locus</name>
             <type>text</type>
             <deferred>true</deferred>

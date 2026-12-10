@@ -1,22 +1,25 @@
 import { useColumnsStore } from "galaxy-charts";
 import { schemeColors } from "@/colorSchemes";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
+import { columnsWarning } from "@/columnsWarning";
 
 const MARGIN = 30;
 const XGAP = 0.1;
 const YGAP = 0.3;
+
+const KEYS = ["labels", "values"];
 
 const columnsStore = useColumnsStore();
 
 export default async function (datasetId, settings, tracks) {
     const [dataStartOffset, columnsList] = await Promise.all([
         fetchDataStartOffset(datasetId),
-        columnsStore.fetchColumns(datasetId, tracks, ["labels", "values"]),
+        columnsStore.fetchColumns(datasetId, tracks, KEYS),
     ]);
     sliceColumns(columnsList, dataStartOffset);
     const count = columnsList.length;
     if (count === 0) {
-        return { data: [], layout: {}, config: { responsive: true } };
+        return { data: [], layout: {}, config: { responsive: true }, warning: columnsWarning(tracks, KEYS) };
     }
     const columns = Math.ceil(Math.sqrt(count));
     const rows = Math.ceil(count / columns);
@@ -71,5 +74,5 @@ export default async function (datasetId, settings, tracks) {
             yref: "paper",
         });
     });
-    return { data, layout, config };
+    return { data, layout, config, warning: columnsWarning(tracks, KEYS) };
 }

@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/heatmap",
-    "version": "0.0.19",
+    "version": "0.0.20",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -20,21 +20,21 @@
     },
     "devDependencies": {
         "@heroicons/vue": "^2.2.0",
-        "@tailwindcss/vite": "^4.1.18",
-        "@types/node": "^25.6.0",
-        "@vitejs/plugin-vue": "^6.0.3",
-        "@vitest/ui": "^4.1.12",
-        "d3": "^7.9.0",
-        "galaxy-charts": "^0.1.15",
+        "@tailwindcss/vite": "^4.3.5",
+        "@types/node": "^26.6.12",
+        "@vitejs/plugin-vue": "^6.1.1",
+        "@vitest/ui": "^5.1.2",
+        "d3": "^7.9.2",
+        "galaxy-charts": "^0.1.22",
         "galaxy-charts-xml-parser": "^1.0.3",
         "happy-dom": "^21.0.4",
-        "naive-ui": "^2.40.1",
-        "prettier": "^3.7.4",
-        "tailwindcss": "^4.1.18",
-        "typescript": "^6.0.3",
-        "vite": "^8.0.10",
-        "vitest": "^4.1.12",
-        "vue": "^3.5.26"
+        "naive-ui": "^2.45.3",
+        "prettier": "^3.10.2",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.2",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.47"
     },
     "allowScripts": {
         "fsevents": false

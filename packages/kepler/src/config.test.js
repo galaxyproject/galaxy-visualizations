@@ -1,0 +1,64 @@
+import { readFileSync } from "node:fs";
+import { KEPLER_COLOR_PALETTES } from "@kepler.gl/constants";
+import { buildKeplerConfig, buildViewport, fitsData } from "./config";
+
+const xml = new DOMParser().parseFromString(readFileSync("public/kepler.xml", "utf8"), "text/xml");
+
+function mapState(view) {
+    return buildKeplerConfig({ dataId: "data", fields: [], pairs: [], settings: { view }, tracks: [] }).config.mapState;
+}
+
+describe("view", () => {
+    it("fits the data by default", () => {
+        expect(buildViewport({ mode: "fit" })).toEqual({});
+        expect(fitsData(buildViewport({ mode: "fit" }))).toBe(true);
+        expect(mapState({ mode: "fit" })).toBeUndefined();
+    });
+
+    it("starts at a given center and zoom without fitting", () => {
+        const view = { mode: "custom", latitude: 52.5, longitude: 13.4, zoom: 10, pitch: 45 };
+        expect(fitsData(buildViewport(view))).toBe(false);
+        expect(mapState(view)).toEqual({
+            latitude: 52.5,
+            longitude: 13.4,
+            zoom: 10,
+            pitch: 45,
+            bearing: 0,
+            dragRotate: true,
+        });
+    });
+
+    it("keeps a zoom given without a center", () => {
+        const viewport = buildViewport({ mode: "custom", zoom: 8, pitch: 0 });
+        expect(viewport).toEqual({ zoom: 8 });
+        expect(fitsData(viewport)).toBe(true);
+    });
+
+    it("keeps a center given without a zoom", () => {
+        const viewport = buildViewport({ mode: "custom", latitude: 52.5, longitude: 13.4 });
+        expect(viewport).toEqual({ latitude: 52.5, longitude: 13.4 });
+        expect(fitsData(viewport)).toBe(true);
+    });
+
+    it("ignores half a center", () => {
+        vi.spyOn(console, "warn").mockImplementation(() => {});
+        expect(buildViewport({ mode: "custom", latitude: 52.5, zoom: 8 })).toEqual({ zoom: 8 });
+    });
+});
+
+describe("color_range", () => {
+    it("offers Kepler palettes and marks those Kepler flags as color-blind safe", () => {
+        const registry = new Map(KEPLER_COLOR_PALETTES.map((palette) => [palette.name, palette]));
+        const input = [...xml.querySelectorAll("input")].find(
+            (node) => node.querySelector("name").textContent === "color_range",
+        );
+        const options = [...input.querySelectorAll("data > data")];
+        expect(options.length).toBeGreaterThan(0);
+        for (const option of options) {
+            const value = option.querySelector("value").textContent;
+            const label = option.querySelector("label").textContent;
+            expect(registry.has(value), value).toBe(true);
+            expect(label.includes("color-blind safe"), label).toBe(registry.get(value).colorBlindSafe);
+        }
+    });
+});

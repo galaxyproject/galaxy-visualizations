@@ -1,7 +1,10 @@
 import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
+import { columnsWarning } from "@/columnsWarning";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
+
+const KEYS = ["label", "x", "y"];
 
 const columnsStore = useColumnsStore();
 
@@ -44,7 +47,7 @@ export default async function (datasetId, settings, tracks) {
     const names = { down: "down", none: "not significant", up: "up" };
     const [dataStartOffset, columnsList] = await Promise.all([
         fetchDataStartOffset(datasetId),
-        columnsStore.fetchColumns(datasetId, tracks, ["label", "x", "y"]),
+        columnsStore.fetchColumns(datasetId, tracks, KEYS),
     ]);
     sliceColumns(columnsList, dataStartOffset);
     const panels = columnsList.length;
@@ -121,5 +124,5 @@ export default async function (datasetId, settings, tracks) {
             yaxis: `y${suffix}`,
         });
     });
-    return { data, layout, config: { responsive: true } };
+    return { data, layout, config: { responsive: true }, warning: columnsWarning(tracks, KEYS) };
 }

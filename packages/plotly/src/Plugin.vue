@@ -11,6 +11,8 @@ import plotlyPie from "@/variants/pie";
 import plotlySurface from "@/variants/surface";
 import plotlyVolcano from "@/variants/volcano";
 
+defineOptions({ inheritAttrs: false });
+
 const props = defineProps({
     datasetId: String,
     root: String,
@@ -26,7 +28,10 @@ const emit = defineEmits<{
 const message = ref();
 const viewport = ref(null);
 
+let renderCount = 0;
+
 async function render() {
+    const current = ++renderCount;
     let wrapper = null;
     switch (props.specs?.variant) {
         case "box":
@@ -54,18 +59,19 @@ async function render() {
             wrapper = plotlyBasics;
     }
     try {
-        message.value = "";
         const { data, layout, config, warning } = await wrapper(props.datasetId, props.settings, props.tracks);
-        if (warning) {
-            message.value = warning;
-        }
-        if (data?.length === 0) {
-            emit("update", { collapse: false });
-        } else {
-            Plotly.newPlot(viewport.value, data, layout, { ...config, showSendToCloud: false });
+        if (current === renderCount) {
+            message.value = warning || "";
+            if (data?.length === 0) {
+                emit("update", { collapse: false });
+            } else {
+                Plotly.newPlot(viewport.value, data, layout, { ...config, showSendToCloud: false });
+            }
         }
     } catch (e) {
-        message.value = `Failed to render: ${e}`;
+        if (current === renderCount) {
+            message.value = `Failed to render: ${e}`;
+        }
         console.error(e);
     }
 }

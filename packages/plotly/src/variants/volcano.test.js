@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fetchColumns = vi.fn();
-vi.mock("galaxy-charts", () => ({ useColumnsStore: () => ({ fetchColumns }) }));
+vi.mock("galaxy-charts", () => ({ useColumnsStore: () => ({ fetchColumns, missingColumns: () => [] }) }));
 vi.mock("@/describeDataset", () => ({ fetchDataStartOffset: async () => 0, sliceColumns: () => {} }));
 
 const { classifyPoints, topLabels, default: plotlyVolcano } = await import("@/variants/volcano");

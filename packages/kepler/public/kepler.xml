@@ -59,7 +59,7 @@
         </input>
         <input>
             <label>Starting view</label>
-            <help>Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt, or tilts the map while still fitting the data when the center is left empty.</help>
+            <help>Where the map starts. Fit to data shows all features of the dataset. Custom starts at a given center, zoom and tilt; a center or zoom left empty is taken from the data.</help>
             <name>view</name>
             <type>conditional</type>
             <test_param>
@@ -86,7 +86,7 @@
                     <inputs>
                         <inputs>
                             <label>Center latitude</label>
-                            <help>Latitude of the map center in decimal degrees, from -85 to 85. Leave latitude and longitude empty to fit the view to the data.</help>
+                            <help>Latitude of the map center in decimal degrees, from -85 to 85. Leave latitude and longitude empty to center the map on the data.</help>
                             <name>latitude</name>
                             <type>float</type>
                             <min>-85</min>
@@ -94,7 +94,7 @@
                         </inputs>
                         <inputs>
                             <label>Center longitude</label>
-                            <help>Longitude of the map center in decimal degrees, from -180 to 180. Leave latitude and longitude empty to fit the view to the data.</help>
+                            <help>Longitude of the map center in decimal degrees, from -180 to 180. Leave latitude and longitude empty to center the map on the data.</help>
                             <name>longitude</name>
                             <type>float</type>
                             <min>-180</min>
@@ -102,12 +102,11 @@
                         </inputs>
                         <inputs>
                             <label>Zoom</label>
-                            <help>Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood. Applies only with a center; without one the zoom fits the data.</help>
+                            <help>Zoom level from 0 for the whole world to 20 for single buildings; about 4 shows a country, 10 a city and 14 a neighborhood. Leave empty to fit the zoom to the data.</help>
                             <name>zoom</name>
                             <type>float</type>
                             <min>0</min>
                             <max>20</max>
-                            <value>4</value>
                         </inputs>
                         <inputs>
                             <label>Tilt</label>
@@ -203,11 +202,11 @@
             <value>Global Warming</value>
             <data>
                 <data>
-                    <label>Global Warming (sequential)</label>
+                    <label>Global Warming (sequential, color-blind safe)</label>
                     <value>Global Warming</value>
                 </data>
                 <data>
-                    <label>Viridis (sequential)</label>
+                    <label>Viridis (sequential, color-blind safe)</label>
                     <value>Viridis</value>
                 </data>
                 <data>
@@ -215,23 +214,23 @@
                     <value>Cividis</value>
                 </data>
                 <data>
-                    <label>Magma (sequential)</label>
+                    <label>Magma (sequential, color-blind safe)</label>
                     <value>Magma</value>
                 </data>
                 <data>
-                    <label>Yellow, orange and red (sequential)</label>
+                    <label>Yellow, orange and red (sequential, color-blind safe)</label>
                     <value>YlOrRd</value>
                 </data>
                 <data>
-                    <label>Blues (sequential)</label>
+                    <label>Blues (sequential, color-blind safe)</label>
                     <value>Blues</value>
                 </data>
                 <data>
-                    <label>Greens (sequential)</label>
+                    <label>Greens (sequential, color-blind safe)</label>
                     <value>Greens</value>
                 </data>
                 <data>
-                    <label>Red and blue (diverging)</label>
+                    <label>Red and blue (diverging, color-blind safe)</label>
                     <value>RdBu</value>
                 </data>
                 <data>

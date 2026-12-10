@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import COLOR_SCHEMES from "@/colors.json";
 
 const fetchColumns = vi.fn();
-vi.mock("galaxy-charts", () => ({ useColumnsStore: () => ({ fetchColumns }) }));
+vi.mock("galaxy-charts", () => ({ useColumnsStore: () => ({ fetchColumns, missingColumns: () => [] }) }));
 vi.mock("@/describeDataset", () => ({ fetchDataStartOffset: async () => 0, sliceColumns: () => {} }));
 
 const { groupColors, groupPoints, default: plotlyGroups } = await import("@/variants/groups");
