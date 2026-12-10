@@ -17,11 +17,10 @@
         "preview": "vite preview",
         "test": "npm run test:unit && npm run test:e2e",
         "test:unit": "npm run build && node --test tests/*.test.mjs",
-        "test:e2e": "../../playwright-docker.sh",
-        "test:update": "npx playwright test --update-snapshots"
+        "test:e2e": "../../playwright-docker.sh"
     },
     "devDependencies": {
-        "@playwright/test": "^1.64.1",
+        "@playwright/test": "^1.65.2",
         "prettier": "^3.5.3",
         "varri-js": "^1.0.2",
         "vite": "^6.2.2",

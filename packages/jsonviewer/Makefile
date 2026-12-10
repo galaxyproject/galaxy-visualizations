@@ -8,7 +8,7 @@ GALAXY_ROOT ?= http://127.0.0.1:8080
 GALAXY_DATASET_ID ?=
 GALAXY_KEY ?=
 
-.PHONY: help deps deps-update test test-e2e test-e2e-update build check dev
+.PHONY: help deps deps-update test test-e2e build check dev
 
 help:
 	@printf "%s\n" \
@@ -19,7 +19,6 @@ help:
 		"  make deps-update      Bump package dependencies to latest releases" \
 		"  make test             Run Playwright e2e tests" \
 		"  make test-e2e         Run only the Playwright e2e tests" \
-		"  make test-e2e-update  Regenerate Playwright snapshot baselines" \
 		"  make build            Build the production bundle" \
 		"  make check            Run tests and then build" \
 		"  make dev              Start the Vite dev server" \
@@ -42,9 +41,6 @@ test:
 
 test-e2e:
 	npx playwright test
-
-test-e2e-update:
-	npx playwright test --update-snapshots
 
 build:
 	npm run build

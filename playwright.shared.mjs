@@ -11,22 +11,9 @@ const DEFAULT_TIMEOUT = 120_000;
  *
  * `command` is a function of the resolved port, for packages whose dev server is not vite.
  *
- * Screenshots only match in the pinned Playwright image, so outside it the config refuses to
- * load; packages without screenshot comparisons pass `screenshots: false` to run anywhere.
+ * Screenshots are compared only in the pinned Playwright image, where CI runs them.
  */
-export function visualizationConfig({
-    port = DEFAULT_PORT,
-    timeout = DEFAULT_TIMEOUT,
-    command,
-    use = {},
-    screenshots = true,
-} = {}) {
-    if (screenshots && !process.env.PLAYWRIGHT_DOCKER) {
-        throw new Error(
-            "This package compares screenshots, which only match in the pinned Playwright image. " +
-                "Run `npm run test:e2e` (add `-- --update-snapshots` to regenerate them).",
-        );
-    }
+export function visualizationConfig({ port = DEFAULT_PORT, timeout = DEFAULT_TIMEOUT, command, use = {} } = {}) {
     const resolvedPort = Number(process.env.PLAYWRIGHT_PORT || port);
     const devCommand = command ? command(resolvedPort) : `npm run dev -- --port ${resolvedPort} --strictPort`;
     return {
@@ -35,13 +22,11 @@ export function visualizationConfig({
         testMatch: ["**/*.spec.{js,ts}"],
         testIgnore: ["src/**", "**/*.test.{js,ts}"],
         timeout,
+        ignoreSnapshots: !process.env.PLAYWRIGHT_DOCKER,
         snapshotPathTemplate: "{testDir}/test-data/{arg}.png",
         use: {
             // Specs navigate relatively, so the port only has to be right in one place.
             baseURL: `http://localhost:${resolvedPort}`,
-            // Headless everywhere: a headed local run and a headless CI run are two
-            // different renderers, which screenshot baselines cannot straddle.
-            headless: true,
             ...use,
             launchOptions: {
                 executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
@@ -51,7 +36,7 @@ export function visualizationConfig({
         webServer: {
             command: process.env.PLAYWRIGHT_WEB_SERVER_COMMAND || devCommand,
             url: `http://localhost:${resolvedPort}`,
-            reuseExistingServer: !process.env.CI,
+            reuseExistingServer: false,
             timeout: DEFAULT_TIMEOUT,
         },
     };
