@@ -65,40 +65,21 @@ TabixUrlSource.prototype._performRequest = function (options) {
                                         if (req.readyState == 4) {
                                             if (timeout) clearTimeout(timeout);
                                             if (req.status == 200 || req.status == 206) {
-                                                if (req.response) {
-                                                    var bl = req.response.byteLength;
-                                                    if (
-                                                        length &&
-                                                        length != bl &&
-                                                        (!truncatedLength || bl != truncatedLength)
-                                                    ) {
-                                                        console.warn(
-                                                            `Byte length mismatch (expected ${length}, got ${bl}), retrying...`,
-                                                        );
-                                                        return thisB.fetch(callback, {
-                                                            attempt: attempt + 1,
-                                                            truncatedLength: bl,
-                                                        });
-                                                    } else {
-                                                        return callback(req.response);
-                                                    }
-                                                } else if (req.mozResponseArrayBuffer) {
-                                                    return callback(req.mozResponseArrayBuffer);
+                                                var bl = req.response.byteLength;
+                                                if (
+                                                    length &&
+                                                    length != bl &&
+                                                    (!truncatedLength || bl != truncatedLength)
+                                                ) {
+                                                    console.warn(
+                                                        `Byte length mismatch (expected ${length}, got ${bl}), retrying...`,
+                                                    );
+                                                    return thisB.fetch(callback, {
+                                                        attempt: attempt + 1,
+                                                        truncatedLength: bl,
+                                                    });
                                                 } else {
-                                                    var r = req.responseText;
-                                                    if (
-                                                        length &&
-                                                        length != r.length &&
-                                                        (!truncatedLength || r.length != truncatedLength)
-                                                    ) {
-                                                        console.warn(`Text length mismatch, retrying...`);
-                                                        return thisB.fetch(callback, {
-                                                            attempt: attempt + 1,
-                                                            truncatedLength: r.length,
-                                                        });
-                                                    } else {
-                                                        return callback(bstringToBuffer(req.responseText));
-                                                    }
+                                                    return callback(req.response);
                                                 }
                                             } else {
                                                 console.warn(`HTTP ${req.status} on attempt ${attempt}, retrying...`);
