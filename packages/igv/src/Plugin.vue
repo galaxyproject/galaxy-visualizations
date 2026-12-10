@@ -3,6 +3,7 @@ import { onMounted, onBeforeUnmount, type Ref, ref, watch } from "vue";
 
 import igv from "igv";
 import { LastQueue } from "./lastQueue";
+import { locusValid } from "./locus";
 import { GalaxyApi, getOptions, optionValue } from "galaxy-charts";
 import CONFIG from "./config.yml";
 
@@ -330,23 +331,6 @@ async function locusSearch() {
     } else {
         message.value = "Failed to search.";
         console.error("[igv] Browser not available.");
-    }
-}
-
-function locusValid(locus: string): boolean {
-    const chrPattern = /^[\w.-]+$/;
-    const rangePattern = /^([\w.-]+):(\d{1,3}(?:,\d{3})*|\d+)-(\d{1,3}(?:,\d{3})*|\d+)$/;
-    if (chrPattern.test(locus)) {
-        return true;
-    } else {
-        const match = locus.match(rangePattern);
-        if (match) {
-            const start = parseInt(match[2].replace(/,/g, ""), 10);
-            const end = parseInt(match[3].replace(/,/g, ""), 10);
-            return Number.isInteger(start) && Number.isInteger(end) && start < end;
-        } else {
-            return false;
-        }
     }
 }
 
