@@ -147,10 +147,6 @@
                     <value>element</value>
                 </data>
                 <data>
-                    <label>Picking</label>
-                    <value>picking</value>
-                </data>
-                <data>
                     <label>Random</label>
                     <value>random</value>
                 </data>
@@ -177,10 +173,6 @@
                 <data>
                     <label>Chain Id</label>
                     <value>chainid</value>
-                </data>
-                <data>
-                    <label>Polymer</label>
-                    <value>polymer</value>
                 </data>
                 <data>
                     <label>Model Index</label>
