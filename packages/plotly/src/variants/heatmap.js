@@ -1,5 +1,5 @@
 import { GalaxyApi } from "galaxy-charts";
-import { describeDataset } from "@/describeDataset";
+import { describeDataset, fetchChunk } from "@/describeDataset";
 
 function formatLabels(labels, lng = 9) {
     return labels.map((x, i) => {
@@ -18,19 +18,21 @@ export default async function (datasetId) {
         data_type: "raw_data",
         provider: "dataset-column",
     }).toString();
-    const { data: metaData } = await GalaxyApi().GET(`/api/datasets/${datasetId}`);
-    const { data: rawData } = await GalaxyApi().GET(`/api/datasets/${datasetId}?${params}`);
+    const [{ data: metaData }, { data: rawData }, chunk] = await Promise.all([
+        GalaxyApi().GET(`/api/datasets/${datasetId}`),
+        GalaxyApi().GET(`/api/datasets/${datasetId}?${params}`),
+        fetchChunk(datasetId),
+    ]);
 
-    const { columnCount, columnNames, hasHeader } = describeDataset(metaData);
+    const { columnCount, columnNames, dataStartOffset } = describeDataset(metaData, chunk);
 
-    // tsv/csv: row 1 is the header; skip it from data and use column_names
-    // for the x-axis. tabular: keep all rows as data and label columns by
-    // their integer index (Galaxy doesn't track names for tabular).
-    // First column is always treated as row labels for the y-axis.
-    const dataRows = hasHeader ? rawData.data.slice(1) : rawData.data;
-    const xLabels = hasHeader
-        ? columnNames.slice(1)
-        : Array.from({ length: Math.max(0, columnCount - 1) }, (_, i) => i + 1);
+    // Label columns with column_names when Galaxy has them, otherwise by
+    // their integer index. First column is always treated as row labels.
+    const dataRows = rawData.data.slice(dataStartOffset);
+    const xLabels =
+        columnNames.length > 0
+            ? columnNames.slice(1)
+            : Array.from({ length: Math.max(0, columnCount - 1) }, (_, i) => i + 1);
     const yLabels = dataRows.map((row) => row[0]);
     const zMatrix = dataRows.map((row) => row.slice(1).map((val) => parseFloat(val)));
 
