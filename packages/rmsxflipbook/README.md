@@ -33,13 +33,12 @@ the linked selection guides and molecular residue markers. The current slice,
 rotation and spacing stay in place. Selecting a plot again restores the guides;
 dragging a molecular lane or using a control preserves the current selection.
 
-**Save image** downloads a PNG of the visible Structures, Heatmap or Analysis
-view without the control sidebar. Analysis images include the plots, labels,
-legends and visible molecular lanes with the current rotation and selection.
-Clear the selection first for a figure without red guides. The export captures
-the current viewport and scroll position; it does not include content below the
-visible area. It uses bundled Molstar rendering and browser canvas APIs, without
-uploading data or asking for screen-capture permission.
+**Save image** downloads a PNG without the control sidebar. In Analysis it
+includes every chain’s plots and structural slices, followed by the full
+assembly when present. Saving works from any scroll position and preserves
+your rotation, selection and place in the report. Clear the selection before
+saving to omit the red guides. Structures and Heatmap export the visible view.
+All rendering happens in the browser.
 
 ## Default Example
 

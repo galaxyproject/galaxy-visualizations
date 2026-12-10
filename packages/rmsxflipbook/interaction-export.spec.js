@@ -187,13 +187,39 @@ test("saves a clean multi-chain Analysis PNG with all molecular lanes and plots 
     });
     await page.screenshot({ path: testInfo.outputPath("protease-analysis-screen.png") });
     expect(errors).toEqual([]);
-    // A scrolled narrow viewport exports what is visible at that scroll position.
-    await page.setViewportSize({ width: 552, height: 993 });
-    await page.getByTestId("rmsx-analysis-assembly-lane").scrollIntoViewIfNeeded();
-    const narrowAnchors = await regionsInView(page, ".assembly-lane .analysis-slice-anchor");
-    const narrow = await saveImage(page, testInfo, "protease-analysis-narrow.png");
-    const narrowImage = await exportRegions(page, narrow, narrowAnchors);
-    narrowImage.regions.forEach((region) => expect(region.colored).toBeGreaterThan(10));
+    // Scrolling should affect neither the exported content nor the user's position.
+    for (const viewport of [
+        { width: 1100, height: 776 },
+        { width: 552, height: 993 },
+    ]) {
+        await page.setViewportSize(viewport);
+        const panel = page.getByTestId("rmsx-analysis-view");
+        await page.getByTestId("rmsx-analysis-assembly-lane").scrollIntoViewIfNeeded();
+        const { top, height, visible } = await panel.evaluate((e) => ({
+            top: e.scrollTop,
+            height: e.scrollHeight,
+            visible: e.clientHeight,
+        }));
+        expect(height).toBeGreaterThan(visible);
+        expect(top).toBeGreaterThan(0);
+        const boxes = await regionsInView(page, ".analysis-slice-anchor, .analysis-chart");
+        const narrow = await saveImage(page, testInfo, `all-lanes-${viewport.width}.png`);
+        const png = await exportRegions(
+            page,
+            narrow,
+            boxes.map((box) => ({ ...box, y: box.y + top })),
+        );
+        expect(png.height).toBe(height);
+        expect(boxes).toHaveLength(33); // 27 molecular slices and six plot canvases.
+        png.regions.forEach((region) => expect(region.colored + region.dark).toBeGreaterThan(15));
+        const anchorBoxes = (await regionsInView(page, ".analysis-slice-anchor")).map((box) => ({
+            ...box,
+            y: box.y + top,
+        }));
+        const molecules = await exportRegions(page, narrow, anchorBoxes);
+        molecules.regions.forEach((region) => expect(region.colored).toBeGreaterThan(15));
+        expect(await panel.evaluate((e) => e.scrollTop)).toBe(top);
+    }
 });
 
 test("saves Structures immediately after spacing changes and Heatmap without a molecular canvas", async ({

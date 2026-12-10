@@ -118,7 +118,7 @@ import { saveViewImage } from "./view-image";
           <h1>RMSX Flipbook</h1>
           <div class="control-row primary-row">
             <button id="resetViewButton" type="button" data-testid="molstar-reset">Reset View</button>
-            <button id="saveImageButton" type="button" data-testid="save-image" title="Save the visible view as a PNG, including Analysis plots and structures, without controls" disabled>Save image</button>
+            <button id="saveImageButton" type="button" data-testid="save-image" title="Save a PNG without controls. Analysis includes all chains and the assembly, even below the visible area." disabled>Save image</button>
           </div>
           <div class="view-tabs" role="tablist" aria-label="Viewer mode" data-testid="viewer-mode-tabs">
             <button id="structuresTab" class="active" type="button" role="tab" aria-selected="true" aria-controls="molstarViewport" data-testid="structures-tab">Structures</button>
@@ -3622,6 +3622,7 @@ import { saveViewImage } from "./view-image";
                     plugin: viewer.plugin,
                     viewport: elements.viewport,
                     region: elements.viewerRegion,
+                    layoutAnalysis: updateAnalysisLayout,
                     overlay:
                         state.activeView === "analysis"
                             ? elements.analysisView
