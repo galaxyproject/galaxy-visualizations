@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onBeforeUnmount, watch, ref } from "vue";
+import { onMounted, onBeforeUnmount, watch, ref, useId } from "vue";
 
 import "locuszoom/dist/locuszoom.css";
 import LocusZoom from "locuszoom/esm";
@@ -124,6 +124,8 @@ TabixUrlSource.prototype._performRequest = function (options) {
 window.nowrap = false;
 window.mode = false;
 
+const plotId = `lz-plot-${useId()}`;
+
 const COLOR = "#E30A17";
 const SIZE = 40;
 
@@ -217,7 +219,7 @@ function render() {
     const panel = LocusZoom.Layouts.get("panel", "association", {
         data_layers: [data_layer],
     });
-    currentPlot = LocusZoom.populate("#lz-plot", data_sources, {
+    currentPlot = LocusZoom.populate(`#${plotId}`, data_sources, {
         state: { chr: chrIn, start: startIn, end: endIn },
         responsive_resize: true,
         panels: [panel],
@@ -225,7 +227,7 @@ function render() {
     });
 
     // manually set size of svg container
-    document.querySelector("#lz-plot_svg").style.height = "calc(100vh - 50px)";
+    currentPlot.svg.node().style.height = "calc(100vh - 50px)";
 }
 
 onMounted(() => {
@@ -251,7 +253,7 @@ watch(
         class="absolute mt-1 p-3 border bg-red-100 text-red-700 text-sm rounded opacity-95 w-[100%]">
         {{ errorMessage }}
     </div>
-    <div id="lz-plot" class="h-full"></div>
+    <div :id="plotId" class="h-full"></div>
 </template>
 
 <style>
