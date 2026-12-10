@@ -11,6 +11,8 @@ import plotlyPie from "@/variants/pie";
 import plotlySurface from "@/variants/surface";
 import plotlyVolcano from "@/variants/volcano";
 
+defineOptions({ inheritAttrs: false });
+
 const props = defineProps({
     datasetId: String,
     root: String,
