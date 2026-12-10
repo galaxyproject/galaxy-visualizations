@@ -14,6 +14,10 @@ const errorMessage = ref("");
 
 let stage = null;
 
+function onResize() {
+    stage?.handleResize();
+}
+
 function render() {
     // clear container
     stage?.dispose();
@@ -50,12 +54,11 @@ onMounted(() => {
     render();
 
     // re-renders the molecule view when window is resized
-    window.onresize = function () {
-        stage.handleResize();
-    };
+    window.addEventListener("resize", onResize);
 });
 
 onBeforeUnmount(() => {
+    window.removeEventListener("resize", onResize);
     stage?.dispose();
 });
 
