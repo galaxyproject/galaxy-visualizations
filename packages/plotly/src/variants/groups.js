@@ -1,8 +1,11 @@
 import { useColumnsStore } from "galaxy-charts";
 import { schemeColors } from "@/colorSchemes";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
+import { columnsWarning } from "@/columnsWarning";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
+
+const KEYS = ["group", "x", "y"];
 
 const columnsStore = useColumnsStore();
 const collator = new Intl.Collator(undefined, { numeric: true });
@@ -33,7 +36,7 @@ export function groupColors(keys, scheme) {
 export default async function (datasetId, settings, tracks) {
     const [dataStartOffset, columnsList] = await Promise.all([
         fetchDataStartOffset(datasetId),
-        columnsStore.fetchColumns(datasetId, tracks, ["group", "x", "y"]),
+        columnsStore.fetchColumns(datasetId, tracks, KEYS),
     ]);
     sliceColumns(columnsList, dataStartOffset);
     const panels = columnsList.map((columns, index) =>
@@ -81,5 +84,5 @@ export default async function (datasetId, settings, tracks) {
             title: { text: settings.y_axis_label },
         };
     });
-    return { data, layout, config: { responsive: true } };
+    return { data, layout, config: { responsive: true }, warning: columnsWarning(tracks, KEYS) };
 }

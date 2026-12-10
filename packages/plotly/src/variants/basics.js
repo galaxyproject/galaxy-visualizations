@@ -1,5 +1,8 @@
 import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
+import { columnsWarning } from "@/columnsWarning";
+
+const KEYS = ["label", "x", "y"];
 
 const columnsStore = useColumnsStore();
 
@@ -20,7 +23,7 @@ export default async function (datasetId, settings, tracks) {
     const config = { responsive: true };
     const [dataStartOffset, columnsList] = await Promise.all([
         fetchDataStartOffset(datasetId),
-        columnsStore.fetchColumns(datasetId, tracks, ["label", "x", "y"]),
+        columnsStore.fetchColumns(datasetId, tracks, KEYS),
     ]);
     sliceColumns(columnsList, dataStartOffset);
     const data = [];
@@ -43,5 +46,5 @@ export default async function (datasetId, settings, tracks) {
             y: columns.y,
         });
     });
-    return { data, layout, config };
+    return { data, layout, config, warning: columnsWarning(tracks, KEYS) };
 }
