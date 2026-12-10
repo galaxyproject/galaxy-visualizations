@@ -51,18 +51,32 @@ function buildTooltip(text, dataId, fields) {
     return result;
 }
 
+export function buildViewport(view) {
+    let result = {};
+    if (view?.mode === "custom") {
+        if (typeof view.latitude === "number" && typeof view.longitude === "number") {
+            result = { latitude: view.latitude, longitude: view.longitude };
+        } else if (typeof view.latitude === "number" || typeof view.longitude === "number") {
+            console.warn(
+                "[kepler] Centering the view on the data: a custom center needs both a latitude and a longitude.",
+            );
+        }
+        if (typeof view.zoom === "number") {
+            result = { ...result, zoom: view.zoom };
+        }
+    }
+    return result;
+}
+
+export function fitsData(viewport) {
+    return viewport.latitude === undefined || viewport.zoom === undefined;
+}
+
 function buildMapState(view) {
     let result;
     if (view?.mode === "custom") {
         const pitch = view.pitch || 0;
-        result = { pitch, bearing: 0, dragRotate: pitch > 0 };
-        if (typeof view.latitude === "number" && typeof view.longitude === "number") {
-            result = { ...result, latitude: view.latitude, longitude: view.longitude, zoom: view.zoom };
-        } else if (typeof view.latitude === "number" || typeof view.longitude === "number") {
-            console.warn(
-                "[kepler] Fitting the view to the data: a custom center needs both a latitude and a longitude.",
-            );
-        }
+        result = { pitch, bearing: 0, dragRotate: pitch > 0, ...buildViewport(view) };
     }
     return result;
 }
