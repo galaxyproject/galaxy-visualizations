@@ -47,6 +47,8 @@ function createContainers(n) {
 }
 
 async function render() {
+    errorMessage.value = "";
+
     // collect source and track data
     let datasetId = null;
     let tracks = [];
@@ -78,11 +80,16 @@ async function render() {
     if (datasetId && tracks.length > 0) {
         const containers = createContainers(tracks.length);
         if (containers.length > 0) {
-            const columnsList = await store.fetchColumns(datasetId, tracks, ["x", "y", "z"]);
-            if (columnsList.length > 0 && Object.keys(columnsList[0]).length === 3) {
-                columnsList.forEach((trackData, index) => {
-                    new Heatmap(containers[index], props.settings, tracks[index], trackData);
-                });
+            try {
+                const columnsList = await store.fetchColumns(datasetId, tracks, ["x", "y", "z"]);
+                if (columnsList.length > 0 && Object.keys(columnsList[0]).length === 3) {
+                    columnsList.forEach((trackData, index) => {
+                        new Heatmap(containers[index], props.settings, tracks[index], trackData);
+                    });
+                }
+            } catch (e) {
+                errorMessage.value = `Failed to render: ${e.message || e}`;
+                console.error(e);
             }
         }
     }
