@@ -1,0 +1,7 @@
+{
+    "/api/datasets/__test__": "api.datasets.details.json",
+    "/api/datasets/__test__/display?offset=0&ck_size=1": "api.datasets.display.json",
+    "/api/datasets/__test__?data_type=raw_data&provider=dataset-column": "api.datasets.columns.matrix.json",
+    "/api/datasets/__test__?data_type=raw_data&provider=dataset-column&indeces=0%2C1": "api.datasets.columns.text.number.json",
+    "/api/datasets/__test__?data_type=raw_data&provider=dataset-column&indeces=1": "api.datasets.columns.number.json"
+}
