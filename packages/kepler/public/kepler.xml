@@ -487,12 +487,12 @@
                                         </inputs>
                                         <inputs>
                                             <label>Cell size</label>
-                                            <help>Width of each hexagon in kilometers, from 0.01 to 100. Pick a size that groups several points per hexagon at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
+                                            <help>Width of each hexagon in kilometers, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each hexagon: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.</help>
                                             <name>world_unit_size</name>
                                             <type>float</type>
                                             <min>0.01</min>
                                             <max>100</max>
-                                            <value>1</value>
+                                            <value>10</value>
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
@@ -541,12 +541,12 @@
                                         </inputs>
                                         <inputs>
                                             <label>Cell size</label>
-                                            <help>Width of each grid cell in kilometers, from 0.01 to 100. Pick a size that groups several points per grid cell at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
+                                            <help>Width of each grid cell in kilometers, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each grid cell: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.</help>
                                             <name>world_unit_size</name>
                                             <type>float</type>
                                             <min>0.01</min>
                                             <max>100</max>
-                                            <value>1</value>
+                                            <value>10</value>
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
