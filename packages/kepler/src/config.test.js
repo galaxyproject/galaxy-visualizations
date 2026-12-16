@@ -77,11 +77,11 @@ describe("3D layers", () => {
         expect(config.config.visState.layers[0].config.visConfig.elevationScale).toBe(50);
     });
 
-    it("offers a height scale of 50 for every 3D layer", () => {
+    it("offers Kepler's height scale of 5 for every 3D layer", () => {
         const scales = [...xml.querySelectorAll("inputs")].filter(
             (node) => node.querySelector(":scope > name")?.textContent === "elevation_scale",
         );
-        expect(scales.map((node) => node.querySelector(":scope > value").textContent)).toEqual(["50", "50", "50"]);
+        expect(scales.map((node) => node.querySelector(":scope > value").textContent)).toEqual(["5", "5", "5"]);
     });
 });
 
