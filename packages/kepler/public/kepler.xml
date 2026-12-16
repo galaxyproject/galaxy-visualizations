@@ -189,7 +189,7 @@
         </input>
         <input>
             <label>Color by field</label>
-            <help>Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers aggregate the values per cell or cluster. Leave empty to use the single color. Heatmap layers do not use it.</help>
+            <help>Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers color each cell or cluster by the average of a number field, or by the most common value of a text field. Leave empty to use the single color. Heatmap layers do not use it.</help>
             <name>color_field</name>
             <type>data_field</type>
             <optional>true</optional>
@@ -341,7 +341,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Point radius</label>
-                                            <help>Radius of each point in pixels, from 1 to 50.</help>
+                                            <help>Radius of each point in pixels, from 1 to 50. Ignored when the points are sized by a field, which sizes them from 0 to 50 pixels.</help>
                                             <name>radius</name>
                                             <type>integer</type>
                                             <min>1</min>
@@ -487,7 +487,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Cell size</label>
-                                            <help>Width of each hexagon in kilometers, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each hexagon: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.</help>
+                                            <help>Radius of each hexagon in kilometers, from its center to a corner, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each hexagon: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.</help>
                                             <name>world_unit_size</name>
                                             <type>float</type>
                                             <min>0.01</min>
@@ -496,14 +496,14 @@
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the aggregated height field. A map fitted to the data is tilted to show the heights.</help>
+                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the average of the height field. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
                                         </inputs>
                                         <inputs>
                                             <label>Height by field</label>
-                                            <help>Field whose values, aggregated per hexagon, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <help>Field whose values, averaged per hexagon, set the column heights in 3D. Leave empty to use the number of points.</help>
                                             <name>size_field</name>
                                             <type>data_field</type>
                                             <is_number>true</is_number>
@@ -550,14 +550,14 @@
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the aggregated height field. A map fitted to the data is tilted to show the heights.</help>
+                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the average of the height field. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
                                         </inputs>
                                         <inputs>
                                             <label>Height by field</label>
-                                            <help>Field whose values, aggregated per grid cell, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <help>Field whose values, averaged per grid cell, set the column heights in 3D. Leave empty to use the number of points.</help>
                                             <name>size_field</name>
                                             <type>data_field</type>
                                             <is_number>true</is_number>
@@ -595,7 +595,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Radius</label>
-                                            <help>Radius over which each point adds to the density, in pixels, from 5 to 100.</help>
+                                            <help>Radius over which each point adds to the density, from 5 to 100. Kepler grows it with the zoom: 2 pixels for the whole world, rising to this many pixels at the closest zoom, so about a third of it when a country fills the map.</help>
                                             <name>radius</name>
                                             <type>integer</type>
                                             <min>5</min>
