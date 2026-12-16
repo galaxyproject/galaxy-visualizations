@@ -139,7 +139,7 @@ function pickPair(lat, lng, fields, detected) {
 }
 
 function buildVisConfig(type, layer, color, opacity, colorRange) {
-    const visConfig = {};
+    const visConfig = type === "geojson" ? { filled: true } : {};
     if (colorRange) {
         visConfig.colorRange = colorRange;
         if (type === "geojson") {

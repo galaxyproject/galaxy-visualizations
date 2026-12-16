@@ -46,6 +46,16 @@ describe("view", () => {
     });
 });
 
+describe("geojson layer", () => {
+    it("fills polygons", () => {
+        const fields = [{ name: "_geojson", type: "geojson" }];
+        const tracks = [{ position: { encoding: "geometry", layer: { type: "geojson" } } }];
+        const [layer] = buildKeplerConfig({ dataId: "data", fields, pairs: [], settings: {}, tracks }).config.visState
+            .layers;
+        expect(layer.config.visConfig.filled).toBe(true);
+    });
+});
+
 describe("color_range", () => {
     it("offers Kepler palettes and marks those Kepler flags as color-blind safe", () => {
         const registry = new Map(KEPLER_COLOR_PALETTES.map((palette) => [palette.name, palette]));
