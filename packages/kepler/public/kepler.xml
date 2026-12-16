@@ -511,12 +511,12 @@
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
-                                            <help>Multiplier for the heights in 3D, from 0 to 100. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
+                                            <help>How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.</help>
                                             <name>elevation_scale</name>
                                             <type>float</type>
                                             <min>0</min>
                                             <max>100</max>
-                                            <value>5</value>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>
@@ -565,12 +565,12 @@
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
-                                            <help>Multiplier for the heights in 3D, from 0 to 100. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
+                                            <help>How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.</help>
                                             <name>elevation_scale</name>
                                             <type>float</type>
                                             <min>0</min>
                                             <max>100</max>
-                                            <value>5</value>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>
@@ -695,12 +695,12 @@
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
-                                            <help>Multiplier for the heights in 3D, from 0 to 100. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
+                                            <help>How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.</help>
                                             <name>elevation_scale</name>
                                             <type>float</type>
                                             <min>0</min>
                                             <max>100</max>
-                                            <value>5</value>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>
