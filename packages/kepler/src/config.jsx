@@ -12,6 +12,14 @@ const CHANNELS = {
     point: { color_field: "colorField", size_field: "sizeField" },
 };
 
+const EARTH_CIRCUMFERENCE = 40075016.686;
+const FIT_PITCH = 45;
+const HEIGHT_SHARE = 1 / 3;
+const MAX_LATITUDE = 75;
+const MAX_ELEVATION = 500;
+const TILE_SIZE = 512;
+const ZOOM_FACTOR_LEVEL = 8;
+
 const VIS_CONFIG = {
     cluster_radius: "clusterRadius",
     enable_3d: "enable3d",
@@ -28,7 +36,10 @@ export function parseInputs(plugin, config) {
 export function buildKeplerConfig({ dataId, fields, pairs, settings, tracks }) {
     const layers = tracks.map((track, index) => buildLayer(track, index, dataId, fields, pairs));
     const tooltip = buildTooltip(settings.tooltip_fields, dataId, fields);
-    const mapState = buildMapState(settings.view);
+    const mapState = buildMapState(
+        settings.view,
+        tracks.some((track) => track.position?.layer?.enable_3d === true),
+    );
     return {
         version: "v1",
         config: {
@@ -72,13 +83,27 @@ export function fitsData(viewport) {
     return viewport.latitude === undefined || viewport.zoom === undefined;
 }
 
-function buildMapState(view) {
+function buildMapState(view, tilted) {
     let result;
     if (view?.mode === "custom") {
         const pitch = view.pitch || 0;
         result = { pitch, bearing: 0, dragRotate: pitch > 0, ...buildViewport(view) };
+    } else if (tilted) {
+        result = { pitch: FIT_PITCH, bearing: 0, dragRotate: true };
     }
     return result;
+}
+
+export function elevationScale({ latitude, zoom, height }) {
+    const worldSize = TILE_SIZE * 2 ** zoom;
+    const center = Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
+    const edges = [1, -1].map((side) =>
+        Math.abs(2 * Math.atan(Math.exp(center + (side * Math.PI * height) / worldSize)) - Math.PI / 2),
+    );
+    const edge = Math.min(Math.max(...edges), (MAX_LATITUDE * Math.PI) / 180);
+    const metersPerPixel = (EARTH_CIRCUMFERENCE * Math.cos(edge)) / worldSize;
+    const zoomFactor = 2 ** Math.max(ZOOM_FACTOR_LEVEL - zoom, 0);
+    return (height * HEIGHT_SHARE * metersPerPixel) / (MAX_ELEVATION * zoomFactor);
 }
 
 function buildLayer(track, index, dataId, fields, pairs) {

@@ -4,10 +4,10 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import storeFactory from "./store";
 import { KeplerGl } from "@kepler.gl/components";
-import { ActionTypes, addDataToMap, updateMap, wrapTo } from "@kepler.gl/actions";
+import { ActionTypes, addDataToMap, layerVisConfigChange, updateMap, wrapTo } from "@kepler.gl/actions";
 import { findPointFieldPairs } from "@kepler.gl/table";
 import loadDataset from "./load";
-import { buildKeplerConfig, buildViewport, fitsData, parseInputs } from "./config";
+import { buildKeplerConfig, buildViewport, elevationScale, fitsData, parseInputs } from "./config";
 
 // Get target DOM element
 const appElement = document.querySelector("#app");
@@ -40,6 +40,14 @@ function restoreMapLayers(map, store) {
     }
 }
 
+function scaleHeights(store) {
+    const { mapState, visState } = store.getState().keplerGl.map;
+    const scale = elevationScale(mapState);
+    visState.layers
+        .filter((layer) => layer.config.visConfig.enable3d)
+        .forEach((layer) => store.dispatch(wrapTo("map", layerVisConfigChange(layer, { elevationScale: scale }))));
+}
+
 // Responsive wrapper component
 function KeplerApp({ store, payload }) {
     const [size, setSize] = useState({
@@ -67,7 +75,10 @@ function KeplerApp({ store, payload }) {
             if (map && !added.current) {
                 added.current = true;
                 map.on("idle", () => restoreMapLayers(map, store));
-                const add = () => store.dispatch(wrapTo("map", addDataToMap(payload)));
+                const add = () => {
+                    store.dispatch(wrapTo("map", addDataToMap(payload)));
+                    map.once("idle", () => scaleHeights(store));
+                };
                 if (map.loaded()) {
                     add();
                 } else {

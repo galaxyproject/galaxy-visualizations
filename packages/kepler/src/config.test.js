@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { KEPLER_COLOR_PALETTES } from "@kepler.gl/constants";
-import { buildKeplerConfig, buildViewport, fitsData } from "./config";
+import { buildKeplerConfig, buildViewport, elevationScale, fitsData } from "./config";
 
 const xml = new DOMParser().parseFromString(readFileSync("public/kepler.xml", "utf8"), "text/xml");
 
@@ -43,6 +43,36 @@ describe("view", () => {
     it("ignores half a center", () => {
         vi.spyOn(console, "warn").mockImplementation(() => {});
         expect(buildViewport({ mode: "custom", latitude: 52.5, zoom: 8 })).toEqual({ zoom: 8 });
+    });
+});
+
+describe("3D layers", () => {
+    const tracks = [{ position: { encoding: "columns", layer: { type: "hexagon", enable_3d: true } } }];
+
+    function tiltedState(view) {
+        return buildKeplerConfig({ dataId: "data", fields: [], pairs: [], settings: { view }, tracks }).config.mapState;
+    }
+
+    it("tilts a fitted view", () => {
+        expect(tiltedState({ mode: "fit" })).toEqual({ pitch: 45, bearing: 0, dragRotate: true });
+    });
+
+    it("keeps the tilt of a custom view", () => {
+        expect(tiltedState({ mode: "custom", pitch: 0 })).toEqual({ pitch: 0, bearing: 0, dragRotate: false });
+    });
+
+    it("scales the tallest feature to a third of the map height", () => {
+        const metersPerPixel = 40075016.686 / (512 * 2 ** 10);
+        expect(elevationScale({ latitude: 0, zoom: 10, height: 600 })).toBeCloseTo((200 * metersPerPixel) / 500, 0);
+        expect(elevationScale({ latitude: 0, zoom: 11, height: 600 })).toBeCloseTo((100 * metersPerPixel) / 500, 0);
+    });
+
+    it("scales world maps at the latitude cap", () => {
+        const metersPerPixel = (40075016.686 * Math.cos((75 * Math.PI) / 180)) / 512;
+        expect(elevationScale({ latitude: 0, zoom: 0, height: 700 })).toBeCloseTo(
+            ((700 / 3) * metersPerPixel) / (500 * 256),
+            1,
+        );
     });
 });
 
