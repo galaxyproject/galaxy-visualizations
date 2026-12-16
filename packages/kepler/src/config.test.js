@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { FIELD_OPTS, KEPLER_COLOR_PALETTES, LAYER_VIS_CONFIGS } from "@kepler.gl/constants";
-import { buildKeplerConfig, buildViewport, fitsData } from "./config";
+import { buildKeplerConfig, buildOptions, buildViewport, fitsData } from "./config";
 
 const xml = new DOMParser().parseFromString(readFileSync("public/kepler.xml", "utf8"), "text/xml");
 
@@ -153,6 +153,22 @@ describe("geojson layer", () => {
             .layers;
         expect(layer.config.columnMode).toBe("geojson");
         expect(layer.config.columns).toEqual({ geojson: "geolocation" });
+    });
+});
+
+describe("options", () => {
+    it("lets Kepler create layers only when no tracks are supplied", () => {
+        expect(buildOptions([], {}, {}, false).autoCreateLayers).toBe(true);
+        const unrenderable = [{ position: { encoding: "columns", layer: { type: "point" } } }];
+        const config = buildKeplerConfig({ dataId: "data", fields: [], pairs: [], settings: {}, tracks: unrenderable });
+        expect(config.config.visState.layers).toEqual([]);
+        expect(buildOptions(unrenderable, {}, {}, false).autoCreateLayers).toBe(false);
+    });
+
+    it("hides the side panel when embedded or asked to", () => {
+        expect(buildOptions([], {}, {}, true).readOnly).toBe(true);
+        expect(buildOptions([], {}, { read_only: true }, false).readOnly).toBe(true);
+        expect(buildOptions([], {}, { read_only: false }, false).readOnly).toBe(false);
     });
 });
 

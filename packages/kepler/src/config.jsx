@@ -80,6 +80,14 @@ export function fitsData(viewport) {
     return viewport.latitude === undefined || viewport.zoom === undefined;
 }
 
+export function buildOptions(tracks, viewport, settings, embedded) {
+    return {
+        autoCreateLayers: tracks.length === 0,
+        centerMap: fitsData(viewport),
+        readOnly: embedded || settings.read_only === true,
+    };
+}
+
 function buildMapState(view, tilted) {
     let result;
     if (view?.mode === "custom") {
