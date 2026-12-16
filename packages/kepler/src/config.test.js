@@ -145,6 +145,15 @@ describe("geojson layer", () => {
             .layers;
         expect(layer.config.visConfig.filled).toBe(true);
     });
+
+    it("reads point positions from the geometry column", () => {
+        const fields = [{ name: "geolocation", type: "geojson" }];
+        const tracks = [{ position: { encoding: "geometry", layer: { type: "point" } } }];
+        const [layer] = buildKeplerConfig({ dataId: "data", fields, pairs: [], settings: {}, tracks }).config.visState
+            .layers;
+        expect(layer.config.columnMode).toBe("geojson");
+        expect(layer.config.columns).toEqual({ geojson: "geolocation" });
+    });
 });
 
 describe("color_range", () => {

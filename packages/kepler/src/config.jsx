@@ -109,6 +109,7 @@ function buildLayer(track, index, dataId, fields, pairs) {
                     label: track.label || type,
                     ...(color ? { color } : {}),
                     columns,
+                    ...(geometry ? { columnMode: "geojson" } : {}),
                     isVisible: true,
                     visConfig: buildVisConfig(type, layer, color, track.opacity, buildColorRange(track.color_range)),
                 },
