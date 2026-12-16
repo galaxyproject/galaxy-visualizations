@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { KEPLER_COLOR_PALETTES } from "@kepler.gl/constants";
-import { buildKeplerConfig, buildViewport, elevationScale, fitsData } from "./config";
+import { buildKeplerConfig, buildViewport, fitsData } from "./config";
 
 const xml = new DOMParser().parseFromString(readFileSync("public/kepler.xml", "utf8"), "text/xml");
 
@@ -54,25 +54,34 @@ describe("3D layers", () => {
     }
 
     it("tilts a fitted view", () => {
-        expect(tiltedState({ mode: "fit" })).toEqual({ pitch: 45, bearing: 0, dragRotate: true });
+        expect(tiltedState({ mode: "fit" })).toEqual({ pitch: 50, bearing: 0, dragRotate: true });
     });
 
     it("keeps the tilt of a custom view", () => {
         expect(tiltedState({ mode: "custom", pitch: 0 })).toEqual({ pitch: 0, bearing: 0, dragRotate: false });
     });
 
-    it("scales the tallest feature to a third of the map height", () => {
-        const metersPerPixel = 40075016.686 / (512 * 2 ** 10);
-        expect(elevationScale({ latitude: 0, zoom: 10, height: 600 })).toBeCloseTo((200 * metersPerPixel) / 500, 0);
-        expect(elevationScale({ latitude: 0, zoom: 11, height: 600 })).toBeCloseTo((100 * metersPerPixel) / 500, 0);
+    it("passes the height scale to Kepler", () => {
+        const fields = [
+            { name: "lat", type: "real" },
+            { name: "lng", type: "real" },
+        ];
+        const layer = { type: "hexagon", lat: "lat", lng: "lng", enable_3d: true, elevation_scale: 50 };
+        const config = buildKeplerConfig({
+            dataId: "data",
+            fields,
+            pairs: [],
+            settings: {},
+            tracks: [{ position: { encoding: "columns", layer } }],
+        });
+        expect(config.config.visState.layers[0].config.visConfig.elevationScale).toBe(50);
     });
 
-    it("scales world maps at the latitude cap", () => {
-        const metersPerPixel = (40075016.686 * Math.cos((75 * Math.PI) / 180)) / 512;
-        expect(elevationScale({ latitude: 0, zoom: 0, height: 700 })).toBeCloseTo(
-            ((700 / 3) * metersPerPixel) / (500 * 256),
-            1,
+    it("offers a height scale of 50 for every 3D layer", () => {
+        const scales = [...xml.querySelectorAll("inputs")].filter(
+            (node) => node.querySelector(":scope > name")?.textContent === "elevation_scale",
         );
+        expect(scales.map((node) => node.querySelector(":scope > value").textContent)).toEqual(["50", "50", "50"]);
     });
 });
 

@@ -496,7 +496,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
+                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the aggregated height field. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
@@ -508,6 +508,15 @@
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height scale</label>
+                                            <help>Multiplier for the heights in 3D, from 0 to 1000. About 50 suits a country or continent, 5 a city and 0.5 a few streets.</help>
+                                            <name>elevation_scale</name>
+                                            <type>float</type>
+                                            <min>0</min>
+                                            <max>1000</max>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>
@@ -541,7 +550,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
+                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the aggregated height field. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
@@ -553,6 +562,15 @@
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height scale</label>
+                                            <help>Multiplier for the heights in 3D, from 0 to 1000. About 50 suits a country or continent, 5 a city and 0.5 a few streets.</help>
+                                            <name>elevation_scale</name>
+                                            <type>float</type>
+                                            <min>0</min>
+                                            <max>1000</max>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>
@@ -662,7 +680,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise polygons by the height field. Tilt the map to see the heights.</help>
+                                            <help>Raise polygons by the height field. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
@@ -674,6 +692,15 @@
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height scale</label>
+                                            <help>Multiplier for the heights in 3D, from 0 to 1000. About 50 suits a country or continent, 5 a city and 0.5 a few streets.</help>
+                                            <name>elevation_scale</name>
+                                            <type>float</type>
+                                            <min>0</min>
+                                            <max>1000</max>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>

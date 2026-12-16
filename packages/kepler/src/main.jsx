@@ -4,10 +4,10 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import storeFactory from "./store";
 import { KeplerGl } from "@kepler.gl/components";
-import { ActionTypes, addDataToMap, layerVisConfigChange, updateMap, wrapTo } from "@kepler.gl/actions";
+import { ActionTypes, addDataToMap, updateMap, wrapTo } from "@kepler.gl/actions";
 import { findPointFieldPairs } from "@kepler.gl/table";
 import loadDataset from "./load";
-import { buildKeplerConfig, buildViewport, elevationScale, fitsData, parseInputs } from "./config";
+import { buildKeplerConfig, buildViewport, fitsData, parseInputs } from "./config";
 
 // Get target DOM element
 const appElement = document.querySelector("#app");
@@ -30,24 +30,6 @@ async function attachDevelopmentData() {
 document.body.style.margin = "0";
 appElement.style.overflow = "hidden";
 
-function restoreMapLayers(map, store) {
-    const { layers } = store.getState().keplerGl.map.visState;
-    const missing = layers.some(
-        (layer) => layer.overlayType === "mapboxgl" && layer.config.isVisible && !map.getLayer(layer.id),
-    );
-    if (missing) {
-        map.fire("style.load");
-    }
-}
-
-function scaleHeights(store) {
-    const { mapState, visState } = store.getState().keplerGl.map;
-    const scale = elevationScale(mapState);
-    visState.layers
-        .filter((layer) => layer.config.visConfig.enable3d)
-        .forEach((layer) => store.dispatch(wrapTo("map", layerVisConfigChange(layer, { elevationScale: scale }))));
-}
-
 // Responsive wrapper component
 function KeplerApp({ store, payload }) {
     const [size, setSize] = useState({
@@ -69,25 +51,12 @@ function KeplerApp({ store, payload }) {
 
     const added = useRef(false);
 
-    const handleMap = useCallback(
-        (mapRef) => {
-            const map = mapRef?.getMap?.();
-            if (map && !added.current) {
-                added.current = true;
-                map.on("idle", () => restoreMapLayers(map, store));
-                const add = () => {
-                    store.dispatch(wrapTo("map", addDataToMap(payload)));
-                    map.once("idle", () => scaleHeights(store));
-                };
-                if (map.loaded()) {
-                    add();
-                } else {
-                    map.once("idle", add);
-                }
-            }
-        },
-        [store, payload],
-    );
+    const handleLoad = useCallback(() => {
+        if (!added.current) {
+            added.current = true;
+            store.dispatch(wrapTo("map", addDataToMap(payload)));
+        }
+    }, [store, payload]);
 
     return (
         <Provider store={store}>
@@ -97,7 +66,7 @@ function KeplerApp({ store, payload }) {
                     mapboxApiAccessToken={null}
                     width={size.width}
                     height={size.height}
-                    getMapboxRef={handleMap}
+                    bottomMapContainerProps={{ styleDiffing: false, onLoad: handleLoad }}
                 />
             </div>
         </Provider>
