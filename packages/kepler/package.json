@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/kepler",
-    "version": "0.0.7",
+    "version": "0.0.4",
     "keywords": [
         "galaxy-browser-plugin"
     ],
