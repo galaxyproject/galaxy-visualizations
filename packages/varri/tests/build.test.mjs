@@ -17,7 +17,20 @@ test("build output exists (run npm run build first)", () => {
 
 test("vendor assets are staged (run npm run build first)", () => {
     const vendorDir = path.join(STATIC_DIR, "vendor", "varri-js");
-    for (const file of ["index.html", "index.js", "style.css", "fornac/d3.js", "fornac/fornac.js", "fornac/fornac.css", "src/vaRRI.js", "LICENSE"]) {
+    for (const file of [
+        "index.html",
+        "style.css",
+        "src/main.js",
+        "src/core/index.js",
+        "src/core/vendor/d3.js",
+        "src/core/vendor/d3-runtime.js",
+        "src/core/vendor/D3-LICENSE.txt",
+        "src/core/canvas/graph/structure.css",
+        "src/core/canvas/graph/LICENSE.txt",
+        "src/ui/vendor/vue.esm-browser.prod.js",
+        "src/vaRRI.js",
+        "LICENSE",
+    ]) {
         assert.ok(fs.existsSync(path.join(vendorDir, file)), `missing vendored varri-js asset: ${file}`);
     }
 });
@@ -38,5 +51,3 @@ test("bundled index.js embeds the unmodified upstream viewer, relative to its ow
     assert.match(js, /import\.meta\.url/, "the vendored viewer must be located relative to import.meta.url");
     assert.match(js, /vendor\/varri-js\/index\.html/, "must embed the vendored upstream viewer's index.html");
 });
-
-

@@ -22,7 +22,7 @@
     "devDependencies": {
         "@playwright/test": "^1.65.2",
         "prettier": "^3.5.3",
-        "varri-js": "^1.0.2",
+        "varri-js": "^2.0.0",
         "vite": "^6.2.2",
         "vite-plugin-static-copy": "^3.1.4"
     },

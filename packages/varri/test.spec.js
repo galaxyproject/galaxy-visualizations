@@ -34,8 +34,11 @@ test("basic", async ({ page }) => {
 
     for (const name of Object.keys(TESTS)) {
         await page.goto(`?dataset_id=${name}`);
-        const drawing = page.frameLocator("#varri-viewer").locator("#rendering-canvas svg");
+        const viewer = page.frameLocator("#varri-viewer");
+        const drawing = viewer.locator("#rendering-canvas svg");
         await expect(drawing).toBeVisible({ timeout: 90000 });
+        await expect(viewer.getByRole("button", { name: "Store", exact: true })).toBeVisible();
+        await expect(viewer.locator("#viewControlsToggle")).toBeVisible();
         let previous;
         await expect
             .poll(
