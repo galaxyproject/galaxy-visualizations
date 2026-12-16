@@ -1,6 +1,6 @@
 import { createStore, combineReducers, applyMiddleware, compose } from "redux";
 import { INITIAL_UI_STATE, keplerGlReducer, enhanceReduxMiddleware } from "@kepler.gl/reducers";
-import thunk from "redux-thunk";
+import { thunk } from "redux-thunk";
 
 function storeFactory(middlewares = []) {
     // Use the Kepler reducer with the side panel hidden on start up

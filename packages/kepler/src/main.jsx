@@ -1,5 +1,5 @@
 // src/main.jsx
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import storeFactory from "./store";
@@ -49,25 +49,14 @@ function KeplerApp({ store, payload }) {
         return () => window.removeEventListener("resize", handleResize);
     }, []);
 
-    const added = useRef(false);
-
-    const handleLoad = useCallback(() => {
-        if (!added.current) {
-            added.current = true;
-            store.dispatch(wrapTo("map", addDataToMap(payload)));
-        }
+    useEffect(() => {
+        store.dispatch(wrapTo("map", addDataToMap(payload)));
     }, [store, payload]);
 
     return (
         <Provider store={store}>
             <div style={{ width: `${size.width}px`, height: `${size.height}px`, overflow: "hidden" }}>
-                <KeplerGl
-                    id="map"
-                    mapboxApiAccessToken={null}
-                    width={size.width}
-                    height={size.height}
-                    bottomMapContainerProps={{ styleDiffing: false, onLoad: handleLoad }}
-                />
+                <KeplerGl id="map" mapboxApiAccessToken={null} width={size.width} height={size.height} />
             </div>
         </Provider>
     );
