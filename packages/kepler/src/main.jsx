@@ -1,5 +1,5 @@
 // src/main.jsx
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import storeFactory from "./store";
@@ -30,6 +30,16 @@ async function attachDevelopmentData() {
 document.body.style.margin = "0";
 appElement.style.overflow = "hidden";
 
+function restoreMapLayers(map, store) {
+    const { layers } = store.getState().keplerGl.map.visState;
+    const missing = layers.some(
+        (layer) => layer.overlayType === "mapboxgl" && layer.config.isVisible && !map.getLayer(layer.id),
+    );
+    if (missing) {
+        map.fire("style.load");
+    }
+}
+
 // Responsive wrapper component
 function KeplerApp({ store, payload }) {
     const [size, setSize] = useState({
@@ -49,14 +59,35 @@ function KeplerApp({ store, payload }) {
         return () => window.removeEventListener("resize", handleResize);
     }, []);
 
-    useEffect(() => {
-        store.dispatch(wrapTo("map", addDataToMap(payload)));
-    }, [store, payload]);
+    const added = useRef(false);
+
+    const handleMap = useCallback(
+        (mapRef) => {
+            const map = mapRef?.getMap?.();
+            if (map && !added.current) {
+                added.current = true;
+                map.on("idle", () => restoreMapLayers(map, store));
+                const add = () => store.dispatch(wrapTo("map", addDataToMap(payload)));
+                if (map.loaded()) {
+                    add();
+                } else {
+                    map.once("idle", add);
+                }
+            }
+        },
+        [store, payload],
+    );
 
     return (
         <Provider store={store}>
             <div style={{ width: `${size.width}px`, height: `${size.height}px`, overflow: "hidden" }}>
-                <KeplerGl id="map" mapboxApiAccessToken={null} width={size.width} height={size.height} />
+                <KeplerGl
+                    id="map"
+                    mapboxApiAccessToken={null}
+                    width={size.width}
+                    height={size.height}
+                    getMapboxRef={handleMap}
+                />
             </div>
         </Provider>
     );
