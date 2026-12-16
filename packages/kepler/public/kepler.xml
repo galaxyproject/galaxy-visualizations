@@ -511,11 +511,11 @@
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
-                                            <help>Multiplier for the heights in 3D, from 0 to 1000. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
+                                            <help>Multiplier for the heights in 3D, from 0 to 100. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
                                             <name>elevation_scale</name>
                                             <type>float</type>
                                             <min>0</min>
-                                            <max>1000</max>
+                                            <max>100</max>
                                             <value>5</value>
                                         </inputs>
                                     </inputs>
@@ -565,11 +565,11 @@
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
-                                            <help>Multiplier for the heights in 3D, from 0 to 1000. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
+                                            <help>Multiplier for the heights in 3D, from 0 to 100. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
                                             <name>elevation_scale</name>
                                             <type>float</type>
                                             <min>0</min>
-                                            <max>1000</max>
+                                            <max>100</max>
                                             <value>5</value>
                                         </inputs>
                                     </inputs>
@@ -695,11 +695,11 @@
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
-                                            <help>Multiplier for the heights in 3D, from 0 to 1000. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
+                                            <help>Multiplier for the heights in 3D, from 0 to 100. About 0.5 suits a few streets, 5 a city and 50 a country or continent.</help>
                                             <name>elevation_scale</name>
                                             <type>float</type>
                                             <min>0</min>
-                                            <max>1000</max>
+                                            <max>100</max>
                                             <value>5</value>
                                         </inputs>
                                     </inputs>
