@@ -189,7 +189,7 @@
         </input>
         <input>
             <label>Color by field</label>
-            <help>Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers color each cell or cluster by the average of a number field, or by the most common value of a text field. Leave empty to use the single color. Heatmap layers do not use it.</help>
+            <help>Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers combine the values in each cell or cluster as chosen in Color aggregation. Leave empty to use the single color; hexagon, grid and cluster layers are then colored by the number of points. Heatmap layers do not use it.</help>
             <name>color_field</name>
             <type>data_field</type>
             <optional>true</optional>
@@ -495,19 +495,105 @@
                                             <value>10</value>
                                         </inputs>
                                         <inputs>
+                                            <label>Color aggregation</label>
+                                            <help>How the values of the color field are combined in each hexagon to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each hexagon is colored by the number of points in it.</help>
+                                            <name>color_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                                <data>
+                                                    <label>Count of values (number fields)</label>
+                                                    <value>count</value>
+                                                </data>
+                                                <data>
+                                                    <label>Most common value (text fields)</label>
+                                                    <value>mode</value>
+                                                </data>
+                                                <data>
+                                                    <label>Number of distinct values (text fields)</label>
+                                                    <value>countUnique</value>
+                                                </data>
+                                            </data>
+                                        </inputs>
+                                        <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the average of the height field. A map fitted to the data is tilted to show the heights.</help>
+                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the height field combined as chosen in Height aggregation. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
                                         </inputs>
                                         <inputs>
                                             <label>Height by field</label>
-                                            <help>Field whose values, averaged per hexagon, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <help>Number field whose values, combined per hexagon as chosen in Height aggregation, set the column heights in 3D. Leave empty to use the number of points.</help>
                                             <name>size_field</name>
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height aggregation</label>
+                                            <help>How the values of the height field are combined in each hexagon to set its height in 3D: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation or variance. The height field must hold numbers. Without a height field, the height is the number of points in each hexagon.</help>
+                                            <name>height_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                            </data>
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
@@ -549,19 +635,105 @@
                                             <value>10</value>
                                         </inputs>
                                         <inputs>
+                                            <label>Color aggregation</label>
+                                            <help>How the values of the color field are combined in each grid cell to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each grid cell is colored by the number of points in it.</help>
+                                            <name>color_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                                <data>
+                                                    <label>Count of values (number fields)</label>
+                                                    <value>count</value>
+                                                </data>
+                                                <data>
+                                                    <label>Most common value (text fields)</label>
+                                                    <value>mode</value>
+                                                </data>
+                                                <data>
+                                                    <label>Number of distinct values (text fields)</label>
+                                                    <value>countUnique</value>
+                                                </data>
+                                            </data>
+                                        </inputs>
+                                        <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the average of the height field. A map fitted to the data is tilted to show the heights.</help>
+                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the height field combined as chosen in Height aggregation. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
                                         </inputs>
                                         <inputs>
                                             <label>Height by field</label>
-                                            <help>Field whose values, averaged per grid cell, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <help>Number field whose values, combined per grid cell as chosen in Height aggregation, set the column heights in 3D. Leave empty to use the number of points.</help>
                                             <name>size_field</name>
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height aggregation</label>
+                                            <help>How the values of the height field are combined in each grid cell to set its height in 3D: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation or variance. The height field must hold numbers. Without a height field, the height is the number of points in each grid cell.</help>
+                                            <name>height_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                            </data>
                                         </inputs>
                                         <inputs>
                                             <label>Height scale</label>
@@ -639,6 +811,55 @@
                                             <min>10</min>
                                             <max>200</max>
                                             <value>40</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Color aggregation</label>
+                                            <help>How the values of the color field are combined in each cluster to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each cluster is colored by the number of points in it.</help>
+                                            <name>color_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                                <data>
+                                                    <label>Count of values (number fields)</label>
+                                                    <value>count</value>
+                                                </data>
+                                                <data>
+                                                    <label>Most common value (text fields)</label>
+                                                    <value>mode</value>
+                                                </data>
+                                                <data>
+                                                    <label>Number of distinct values (text fields)</label>
+                                                    <value>countUnique</value>
+                                                </data>
+                                            </data>
                                         </inputs>
                                     </inputs>
                                 </cases>

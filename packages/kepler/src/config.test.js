@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { KEPLER_COLOR_PALETTES } from "@kepler.gl/constants";
+import { FIELD_OPTS, KEPLER_COLOR_PALETTES, LAYER_VIS_CONFIGS } from "@kepler.gl/constants";
 import { buildKeplerConfig, buildViewport, fitsData } from "./config";
 
 const xml = new DOMParser().parseFromString(readFileSync("public/kepler.xml", "utf8"), "text/xml");
@@ -82,6 +82,58 @@ describe("3D layers", () => {
             (node) => node.querySelector(":scope > name")?.textContent === "elevation_scale",
         );
         expect(scales.map((node) => node.querySelector(":scope > value").textContent)).toEqual(["50", "50", "50"]);
+    });
+});
+
+describe("aggregation", () => {
+    function aggregationInputs(name) {
+        return [...xml.querySelectorAll("inputs")].filter(
+            (node) => node.querySelector(":scope > name")?.textContent === name,
+        );
+    }
+
+    function options(node) {
+        return [...node.querySelectorAll(":scope > data > data > value")].map((value) => value.textContent);
+    }
+
+    it("passes the color and height aggregation to Kepler", () => {
+        const fields = [
+            { name: "lat", type: "real" },
+            { name: "lng", type: "real" },
+        ];
+        const layer = { type: "grid", lat: "lat", lng: "lng", color_aggregation: "median", height_aggregation: "sum" };
+        const config = buildKeplerConfig({
+            dataId: "data",
+            fields,
+            pairs: [],
+            settings: {},
+            tracks: [{ position: { encoding: "columns", layer } }],
+        });
+        const visConfig = config.config.visState.layers[0].config.visConfig;
+        expect(visConfig.colorAggregation).toBe("median");
+        expect(visConfig.sizeAggregation).toBe("sum");
+    });
+
+    it("offers every Kepler method for color in hexagon, grid and cluster layers", () => {
+        const inputs = aggregationInputs("color_aggregation");
+        expect(inputs).toHaveLength(3);
+        inputs.forEach((node) => {
+            expect(node.querySelector(":scope > value").textContent).toBe(
+                LAYER_VIS_CONFIGS.colorAggregation.defaultValue,
+            );
+            expect(options(node).sort()).toEqual([...LAYER_VIS_CONFIGS.colorAggregation.options].sort());
+        });
+    });
+
+    it("offers every Kepler method for number fields as height in hexagon and grid layers", () => {
+        const inputs = aggregationInputs("height_aggregation");
+        expect(inputs).toHaveLength(2);
+        inputs.forEach((node) => {
+            expect(node.querySelector(":scope > value").textContent).toBe(
+                LAYER_VIS_CONFIGS.sizeAggregation.defaultValue,
+            );
+            expect(options(node).sort()).toEqual(Object.keys(FIELD_OPTS.real.scale.sizeAggr).sort());
+        });
     });
 });
 

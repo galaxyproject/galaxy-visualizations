@@ -16,8 +16,10 @@ const FIT_PITCH = 50;
 
 const VIS_CONFIG = {
     cluster_radius: "clusterRadius",
+    color_aggregation: "colorAggregation",
     elevation_scale: "elevationScale",
     enable_3d: "enable3d",
+    height_aggregation: "sizeAggregation",
     thickness: "thickness",
     world_unit_size: "worldUnitSize",
 };
