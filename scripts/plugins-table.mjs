@@ -87,11 +87,13 @@ const plugins = packageDirs
 const published = await Promise.all(plugins.map((plugin) => (plugin.private ? null : publishedVersion(plugin.npm))));
 
 const cards = plugins.map((plugin, index) => {
-    const logo = plugin.logo ? `<img src="${plugin.logo}" alt="" width="40" align="left">` : "";
+    const logo = plugin.logo ? `<img src="${plugin.logo}" alt="" width="40" align="right">` : "";
     const npm = encodeURIComponent(plugin.npm);
     const badges = published[index]
         ? `<a href="https://www.npmjs.com/package/${plugin.npm}"><img src="https://img.shields.io/npm/v/${plugin.npm}?label=${npm}" alt="${plugin.npm}"></a>` +
-          (isNewer(plugin.version, published[index]) ? ` <img src="${newerBadge}" alt="Newer version available">` : "")
+          (isNewer(plugin.version, published[index])
+              ? ` <a href="${plugin.folder}"><img src="${newerBadge}" alt="Newer version available"></a>`
+              : "")
         : "Not published";
     return `<td width="50%" valign="top">${logo}<a href="${plugin.folder}"><b>${escape(plugin.name)}</b></a><br>${escape(plugin.description) || "Not available"}<br><br>${badges}</td>`;
 });
