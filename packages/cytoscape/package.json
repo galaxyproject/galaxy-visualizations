@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/cytoscape",
-    "version": "0.0.10",
+    "version": "0.0.9",
     "type": "module",
     "author": "Alireza Heidari",
     "license": "MIT",
