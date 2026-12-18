@@ -12,9 +12,14 @@ const CHANNELS = {
     point: { color_field: "colorField", size_field: "sizeField" },
 };
 
+const FIT_PITCH = 50;
+
 const VIS_CONFIG = {
     cluster_radius: "clusterRadius",
+    color_aggregation: "colorAggregation",
+    elevation_scale: "elevationScale",
     enable_3d: "enable3d",
+    height_aggregation: "sizeAggregation",
     thickness: "thickness",
     world_unit_size: "worldUnitSize",
 };
@@ -28,7 +33,10 @@ export function parseInputs(plugin, config) {
 export function buildKeplerConfig({ dataId, fields, pairs, settings, tracks }) {
     const layers = tracks.map((track, index) => buildLayer(track, index, dataId, fields, pairs));
     const tooltip = buildTooltip(settings.tooltip_fields, dataId, fields);
-    const mapState = buildMapState(settings.view);
+    const mapState = buildMapState(
+        settings.view,
+        tracks.some((track) => track.position?.layer?.enable_3d === true),
+    );
     return {
         version: "v1",
         config: {
@@ -72,11 +80,21 @@ export function fitsData(viewport) {
     return viewport.latitude === undefined || viewport.zoom === undefined;
 }
 
-function buildMapState(view) {
+export function buildOptions(tracks, viewport, settings, embedded) {
+    return {
+        autoCreateLayers: tracks.length === 0,
+        centerMap: fitsData(viewport),
+        readOnly: embedded || settings.read_only === true,
+    };
+}
+
+function buildMapState(view, tilted) {
     let result;
     if (view?.mode === "custom") {
         const pitch = view.pitch || 0;
         result = { pitch, bearing: 0, dragRotate: pitch > 0, ...buildViewport(view) };
+    } else if (tilted) {
+        result = { pitch: FIT_PITCH, bearing: 0, dragRotate: true };
     }
     return result;
 }
@@ -99,6 +117,7 @@ function buildLayer(track, index, dataId, fields, pairs) {
                     label: track.label || type,
                     ...(color ? { color } : {}),
                     columns,
+                    ...(geometry ? { columnMode: "geojson" } : {}),
                     isVisible: true,
                     visConfig: buildVisConfig(type, layer, color, track.opacity, buildColorRange(track.color_range)),
                 },
@@ -139,7 +158,7 @@ function pickPair(lat, lng, fields, detected) {
 }
 
 function buildVisConfig(type, layer, color, opacity, colorRange) {
-    const visConfig = {};
+    const visConfig = type === "geojson" ? { filled: true } : {};
     if (colorRange) {
         visConfig.colorRange = colorRange;
         if (type === "geojson") {

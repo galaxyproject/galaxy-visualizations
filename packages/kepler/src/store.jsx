@@ -1,6 +1,6 @@
 import { createStore, combineReducers, applyMiddleware, compose } from "redux";
-import { keplerGlReducer, enhanceReduxMiddleware } from "@kepler.gl/reducers";
-import thunk from "redux-thunk";
+import { INITIAL_UI_STATE, keplerGlReducer, enhanceReduxMiddleware } from "@kepler.gl/reducers";
+import { thunk } from "redux-thunk";
 
 function storeFactory(middlewares = []) {
     // Use the Kepler reducer with the side panel hidden on start up
@@ -8,6 +8,10 @@ function storeFactory(middlewares = []) {
         uiState: {
             activeSidePanel: null,
             currentModal: null,
+            mapControls: {
+                ...INITIAL_UI_STATE.mapControls,
+                mapLegend: { ...INITIAL_UI_STATE.mapControls.mapLegend, active: true },
+            },
         },
     });
 

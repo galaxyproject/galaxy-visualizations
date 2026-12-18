@@ -189,7 +189,7 @@
         </input>
         <input>
             <label>Color by field</label>
-            <help>Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers aggregate the values per cell or cluster. Leave empty to use the single color. Heatmap layers do not use it.</help>
+            <help>Field whose values color the layer, on a color scale for numbers and with one color per value for text. Hexagon, grid and cluster layers combine the values in each cell or cluster as chosen in Color aggregation. Leave empty to use the single color; hexagon, grid and cluster layers are then colored by the number of points. Heatmap layers do not use it.</help>
             <name>color_field</name>
             <type>data_field</type>
             <optional>true</optional>
@@ -341,7 +341,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Point radius</label>
-                                            <help>Radius of each point in pixels, from 1 to 50.</help>
+                                            <help>Radius of each point in pixels, from 1 to 50. Ignored when the points are sized by a field, which sizes them from 0 to 50 pixels.</help>
                                             <name>radius</name>
                                             <type>integer</type>
                                             <min>1</min>
@@ -487,27 +487,122 @@
                                         </inputs>
                                         <inputs>
                                             <label>Cell size</label>
-                                            <help>Width of each hexagon in kilometers, from 0.01 to 100. Pick a size that groups several points per hexagon at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
+                                            <help>Radius of each hexagon in kilometers, from its center to a corner, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each hexagon: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.</help>
                                             <name>world_unit_size</name>
                                             <type>float</type>
                                             <min>0.01</min>
                                             <max>100</max>
-                                            <value>1</value>
+                                            <value>10</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Color aggregation</label>
+                                            <help>How the values of the color field are combined in each hexagon to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each hexagon is colored by the number of points in it.</help>
+                                            <name>color_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                                <data>
+                                                    <label>Count of values (number fields)</label>
+                                                    <value>count</value>
+                                                </data>
+                                                <data>
+                                                    <label>Most common value (text fields)</label>
+                                                    <value>mode</value>
+                                                </data>
+                                                <data>
+                                                    <label>Number of distinct values (text fields)</label>
+                                                    <value>countUnique</value>
+                                                </data>
+                                            </data>
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
+                                            <help>Raise each hexagon as a column whose height shows how many points fall into it, or the height field combined as chosen in Height aggregation. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
                                         </inputs>
                                         <inputs>
                                             <label>Height by field</label>
-                                            <help>Field whose values, aggregated per hexagon, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <help>Number field whose values, combined per hexagon as chosen in Height aggregation, set the column heights in 3D. Leave empty to use the number of points.</help>
                                             <name>size_field</name>
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height aggregation</label>
+                                            <help>How the values of the height field are combined in each hexagon to set its height in 3D: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation or variance. The height field must hold numbers. Without a height field, the height is the number of points in each hexagon.</help>
+                                            <name>height_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                            </data>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height scale</label>
+                                            <help>How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.</help>
+                                            <name>elevation_scale</name>
+                                            <type>float</type>
+                                            <min>0</min>
+                                            <max>100</max>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>
@@ -532,27 +627,122 @@
                                         </inputs>
                                         <inputs>
                                             <label>Cell size</label>
-                                            <help>Width of each grid cell in kilometers, from 0.01 to 100. Pick a size that groups several points per grid cell at the extent of the data, for example 0.1 for a city and 10 for a country.</help>
+                                            <help>Width of each grid cell in kilometers, from 0.01 to 100. Choose it by the area the data covers, so that several points fall into each grid cell: use 10 for a country, 50 to 100 for a continent, 1 for a city and 0.1 for a few streets.</help>
                                             <name>world_unit_size</name>
                                             <type>float</type>
                                             <min>0.01</min>
                                             <max>100</max>
-                                            <value>1</value>
+                                            <value>10</value>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Color aggregation</label>
+                                            <help>How the values of the color field are combined in each grid cell to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each grid cell is colored by the number of points in it.</help>
+                                            <name>color_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                                <data>
+                                                    <label>Count of values (number fields)</label>
+                                                    <value>count</value>
+                                                </data>
+                                                <data>
+                                                    <label>Most common value (text fields)</label>
+                                                    <value>mode</value>
+                                                </data>
+                                                <data>
+                                                    <label>Number of distinct values (text fields)</label>
+                                                    <value>countUnique</value>
+                                                </data>
+                                            </data>
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the aggregated height field. Tilt the map to see the heights.</help>
+                                            <help>Raise each grid cell as a column whose height shows how many points fall into it, or the height field combined as chosen in Height aggregation. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
                                         </inputs>
                                         <inputs>
                                             <label>Height by field</label>
-                                            <help>Field whose values, aggregated per grid cell, set the column heights in 3D. Leave empty to use the number of points.</help>
+                                            <help>Number field whose values, combined per grid cell as chosen in Height aggregation, set the column heights in 3D. Leave empty to use the number of points.</help>
                                             <name>size_field</name>
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height aggregation</label>
+                                            <help>How the values of the height field are combined in each grid cell to set its height in 3D: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation or variance. The height field must hold numbers. Without a height field, the height is the number of points in each grid cell.</help>
+                                            <name>height_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                            </data>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height scale</label>
+                                            <help>How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.</help>
+                                            <name>elevation_scale</name>
+                                            <type>float</type>
+                                            <min>0</min>
+                                            <max>100</max>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>
@@ -577,7 +767,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Radius</label>
-                                            <help>Radius over which each point adds to the density, in pixels, from 5 to 100.</help>
+                                            <help>Radius over which each point adds to the density, from 5 to 100. Kepler grows it with the zoom: 2 pixels for the whole world, rising to this many pixels at the closest zoom, so about a third of it when a country fills the map.</help>
                                             <name>radius</name>
                                             <type>integer</type>
                                             <min>5</min>
@@ -622,6 +812,55 @@
                                             <max>200</max>
                                             <value>40</value>
                                         </inputs>
+                                        <inputs>
+                                            <label>Color aggregation</label>
+                                            <help>How the values of the color field are combined in each cluster to color it. For a number field: average, which is Kepler's default, sum, median, minimum, maximum, standard deviation, variance or the count of values. For a text field: the most common value or the number of distinct values. Kepler replaces a method that does not suit the field with the first one that does. Without a color field, each cluster is colored by the number of points in it.</help>
+                                            <name>color_aggregation</name>
+                                            <type>select</type>
+                                            <value>average</value>
+                                            <data>
+                                                <data>
+                                                    <label>Average (Kepler's default)</label>
+                                                    <value>average</value>
+                                                </data>
+                                                <data>
+                                                    <label>Sum</label>
+                                                    <value>sum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Median</label>
+                                                    <value>median</value>
+                                                </data>
+                                                <data>
+                                                    <label>Minimum</label>
+                                                    <value>minimum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Maximum</label>
+                                                    <value>maximum</value>
+                                                </data>
+                                                <data>
+                                                    <label>Standard deviation</label>
+                                                    <value>stdev</value>
+                                                </data>
+                                                <data>
+                                                    <label>Variance</label>
+                                                    <value>variance</value>
+                                                </data>
+                                                <data>
+                                                    <label>Count of values (number fields)</label>
+                                                    <value>count</value>
+                                                </data>
+                                                <data>
+                                                    <label>Most common value (text fields)</label>
+                                                    <value>mode</value>
+                                                </data>
+                                                <data>
+                                                    <label>Number of distinct values (text fields)</label>
+                                                    <value>countUnique</value>
+                                                </data>
+                                            </data>
+                                        </inputs>
                                     </inputs>
                                 </cases>
                             </cases>
@@ -662,7 +901,7 @@
                                         </inputs>
                                         <inputs>
                                             <label>Show in 3D</label>
-                                            <help>Raise polygons by the height field. Tilt the map to see the heights.</help>
+                                            <help>Raise polygons by the height field. A map fitted to the data is tilted to show the heights.</help>
                                             <name>enable_3d</name>
                                             <type>boolean</type>
                                             <value>false</value>
@@ -674,6 +913,15 @@
                                             <type>data_field</type>
                                             <is_number>true</is_number>
                                             <optional>true</optional>
+                                        </inputs>
+                                        <inputs>
+                                            <label>Height scale</label>
+                                            <help>How tall the 3D heights are drawn, from 0 to 100. Choose it by how much of the map is shown, not by the data: the largest value always gets the tallest height. Use 50 for a country, continent or the world, 5 for a city and 0.5 for a few streets.</help>
+                                            <name>elevation_scale</name>
+                                            <type>float</type>
+                                            <min>0</min>
+                                            <max>100</max>
+                                            <value>50</value>
                                         </inputs>
                                     </inputs>
                                 </cases>

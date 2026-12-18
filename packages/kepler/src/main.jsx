@@ -7,7 +7,7 @@ import { KeplerGl } from "@kepler.gl/components";
 import { ActionTypes, addDataToMap, updateMap, wrapTo } from "@kepler.gl/actions";
 import { findPointFieldPairs } from "@kepler.gl/table";
 import loadDataset from "./load";
-import { buildKeplerConfig, buildViewport, fitsData, parseInputs } from "./config";
+import { buildKeplerConfig, buildOptions, buildViewport, parseInputs } from "./config";
 
 // Get target DOM element
 const appElement = document.querySelector("#app");
@@ -100,11 +100,7 @@ async function render() {
         const payload = {
             datasets: [dataset],
             config,
-            options: {
-                autoCreateLayers: config.config.visState.layers.length === 0,
-                centerMap: fitsData(viewport),
-                readOnly: incoming.visualization_embedded === true || settings.read_only === true,
-            },
+            options: buildOptions(tracks, viewport, settings, incoming.visualization_embedded === true),
         };
         const rootElement = createRoot(appElement);
         rootElement.render(<KeplerApp store={storeFactory([applyAfterFit(viewport)])} payload={payload} />);
