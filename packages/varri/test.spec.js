@@ -39,6 +39,7 @@ test("basic", async ({ page }) => {
         await expect(drawing).toBeVisible({ timeout: 90000 });
         await expect(viewer.getByRole("button", { name: "Store", exact: true })).toBeVisible();
         await expect(viewer.locator("#viewControlsToggle")).toBeVisible();
+        await expect(viewer.getByRole("button", { name: /^Video guide:/ })).toHaveCount(0);
         let previous;
         await expect
             .poll(
@@ -53,4 +54,11 @@ test("basic", async ({ page }) => {
             .toBe(true);
         await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
     }
+
+    const viewer = page.frameLocator("#varri-viewer");
+    const [help] = await Promise.all([
+        page.waitForEvent("popup"),
+        viewer.getByRole("link", { name: "Help and Documentation" }).click(),
+    ]);
+    await expect(help.getByRole("heading", { name: "JSON Session Files" })).toBeVisible();
 });

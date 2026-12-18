@@ -19,7 +19,14 @@ test("vendor assets are staged (run npm run build first)", () => {
     const vendorDir = path.join(STATIC_DIR, "vendor", "varri-js");
     for (const file of [
         "index.html",
+        "index.js",
         "style.css",
+        "README.html",
+        "README.md",
+        "docs/viewer-guide.md",
+        "docs/sharing-and-input.md",
+        "doc/vaRRI-UI-example.png",
+        "citation.html",
         "src/main.js",
         "src/core/index.js",
         "src/core/vendor/d3.js",
@@ -33,6 +40,9 @@ test("vendor assets are staged (run npm run build first)", () => {
     ]) {
         assert.ok(fs.existsSync(path.join(vendorDir, file)), `missing vendored varri-js asset: ${file}`);
     }
+    for (const directory of ["dist", "doc/demos"]) {
+        assert.ok(!fs.existsSync(path.join(vendorDir, directory)), `unneeded varri-js assets: ${directory}`);
+    }
 });
 
 test("varri.xml is a valid plugin configuration", () => {
@@ -42,7 +52,7 @@ test("varri.xml is a valid plugin configuration", () => {
     assert.match(xml, /<entry_point[^>]*src="index\.js"[^>]*css="index\.css"/);
 });
 
-test("bundled index.js embeds the unmodified upstream viewer, relative to its own module URL", () => {
+test("bundled index.js embeds the vendored viewer, relative to its own module URL", () => {
     // Galaxy's VisualizationFrame.vue injects only a single <script src="index.js">
     // into a blank iframe and never loads index.html, so index.js (built from
     // main.js) must locate its own vendored viewer at runtime - it cannot rely on

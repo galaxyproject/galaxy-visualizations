@@ -12,10 +12,9 @@ import "./main.css";
  * loading every other asset it needs itself.
  *
  * This plugin does NOT reimplement any part of the vaRRI UI. Instead, it
- * embeds the complete, unmodified upstream viewer
- * (https://backofenlab.github.io/vaRRI/) - the exact same HTML/JS/CSS
- * shipped in the `varri-js` npm package and vendored, unmodified, by
- * `vite-plugin-static-copy` (see vite.config.js) - in a nested <iframe>, and
+ * embeds the upstream viewer (https://backofenlab.github.io/vaRRI/) from the
+ * `varri-js` npm package in a nested <iframe>. The build omits optional video
+ * guides and unused library bundles (see vite.config.js). The plugin
  * drives it purely through the URL parameters it already supports for
  * sharing/embedding (see
  * "URL Parameters & Sharing" / "Embedding / Web Integration" in its README).
@@ -65,8 +64,7 @@ function showError(title, details) {
 }
 
 async function fetchDataset(datasetId) {
-    const url =
-        datasetId === TEST_DATASET_ID ? TEST_DATA_FILE : `${root}api/datasets/${datasetId}/display`;
+    const url = datasetId === TEST_DATASET_ID ? TEST_DATA_FILE : `${root}api/datasets/${datasetId}/display`;
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error(`Could not fetch dataset ${datasetId}: HTTP ${response.status}.`);

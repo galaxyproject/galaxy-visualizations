@@ -20,7 +20,7 @@
     <help format="markdown"><![CDATA[
 # vaRRI - Visual Annotation of RNA-RNA Interactions
 
-This visualization embeds the complete, unmodified [vaRRI viewer](https://backofenlab.github.io/vaRRI/)
+This visualization embeds the [vaRRI viewer](https://backofenlab.github.io/vaRRI/)
 in an iframe. It visualizes the base pairing of RNA-RNA interactions (RRIs) as 2D diagrams with
 additional annotation like coloring, region/subsequence highlights, point mutations, and probability
 profiles - see the upstream site for the full, always up-to-date list of settings and export options.
@@ -44,8 +44,8 @@ using upstream's own parameter names, forwarded through unchanged, e.g.:
 
 ## Features
 
-Everything the upstream [vaRRI viewer](https://backofenlab.github.io/vaRRI/) supports, unmodified:
-settings panel, region/subsequence/point-mutation editors, probability profiles, zoom/pan, and SVG/PNG export.
+The embedded viewer includes the settings panel, annotation editors, probability profiles,
+zoom/pan, SVG/PNG export, and written help. Video guides are available on the upstream site.
 
 Learn more at: [https://backofenlab.github.io/vaRRI/](https://backofenlab.github.io/vaRRI/)
     ]]></help>

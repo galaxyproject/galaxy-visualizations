@@ -23,23 +23,17 @@ convention used by the other packages in this repository (see e.g. `packages/ala
   `index.js`/`index.css`).
 - `public/logo.svg` — plugin icon.
 
-### Why the upstream viewer is vendored wholesale, and how
+### Which upstream assets are bundled
 
-This plugin does not reimplement any part of the [vaRRI](https://backofenlab.github.io/vaRRI/)
-UI (settings panel, highlight/mutation editors, SVG/PNG export, help, citation page, ...).
-Instead, `main.js` embeds the complete, unmodified upstream viewer in an `<iframe>`, and
-drives it purely through the URL parameters it already supports for sharing/embedding (see
-"URL Parameters & Sharing" in its README). This means no button/label duplication and no
-dependency on the vaRRI JS API to maintain here — if upstream adds, renames, or removes
-settings, this plugin keeps working unchanged; only a `varri-js` version bump is needed.
+`main.js` embeds the upstream [vaRRI](https://backofenlab.github.io/vaRRI/) viewer in an
+`<iframe>` and passes the dataset through its sharing URL parameters. It does not reimplement
+the editor or use the library API.
 
-The `vite-plugin-static-copy` plugin (configured in `vite.config.js`) copies the entire
-`varri-js` npm package from `node_modules/varri-js` into `static/vendor/varri-js/` at build
-time, unmodified — the same approach used by this repo's `polaris` and `vintent` packages to
-vendor `pyodide`. Unlike a custom `predev`/`prebuild` script, `vite-plugin-static-copy` also
-serves these files during `vite dev`/`vite preview`, not just `vite build`. This never
-downloads anything from GitHub or any other external source — only files already published
-in the `varri-js` npm package.
+`vite-plugin-static-copy` stages the viewer, written help, citation assets, and licenses from
+`node_modules/varri-js` into `static/vendor/varri-js/` and serves them in development. It omits
+the standalone library bundles (`dist/`) and video assets (`doc/demos/`). The build disables
+the embedded video guides rather than fetching them remotely; users can find the videos on
+the upstream site.
 
 ## Build
 
@@ -77,9 +71,9 @@ mini-language used by the upstream vaRRI editor GUI's input fields (see below).
 The `varri-js` npm package ships a complete viewer/editor web page (`index.html`,
 `index.js`, `style.css`, ...) — the same page served at
 <https://backofenlab.github.io/vaRRI/>. This plugin **does** embed that page,
-unmodified, in an `<iframe>`: the entire editing UI (settings panel, annotation
+in an `<iframe>`: the editing UI (settings panel, annotation
 controls, export buttons, citation page, ...) is available inside the iframe, just
-like the standalone page. The only tweak is the `hideFooterAndHeader` URL
+like the standalone page, except for the video guides. The `hideFooterAndHeader` URL
 parameter, which removes the page's header and footer but keeps the controls
 panel visible — exactly as documented by upstream, so users can still tweak
 parameters and re-render after loading. Galaxy supplies the dataset parameters as
@@ -116,4 +110,3 @@ cp public/varri.xml "$GALAXY_ROOT/config/plugins/visualizations/varri/static/var
 `varri-js` (vendored under `static/vendor/varri-js/` after a build) is MIT licensed —
 see `static/vendor/varri-js/LICENSE`. The glue code in this package is MIT licensed as
 well.
-

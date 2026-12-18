@@ -1,0 +1,7 @@
+# Galaxy visualizations
+
+- Work from `packages/<plugin>/`. Each plugin has its own manifest, lockfile, and scripts; CI uses Node 22, npm 11, and `npm ci` there, not root Yarn/Lerna. If the package has `requirements.txt`, install it before running the package scripts, as CI does.
+- For Vite plugins, check `public/<plugin>.xml` and `vite.config.charts.*`: the XML declares the Galaxy entry point and the build stages it and its assets into `static/`. Modern JS entry points must work without the dev `index.html`; Galaxy injects the configured script/CSS into a frame. Edit sources, not generated `static/` files (some legacy plugins do track files there).
+- Run `npm test` from the changed package. For packages using `playwright-docker.sh`, `CI=1 npm run test:e2e -- <spec>` runs a focused test in the pinned image. `playwright.shared.mjs` skips snapshots outside that image and stores baselines in `test-data/`. Refresh intentional changes with `CI=1 npm run test:e2e -- --update-snapshots=all`, then rerun without the update flag.
+- The pinned browser container has no external network by default. Mock Galaxy API requests in Playwright or serve checked-in fixtures with `vite.fixtures.mjs`; don't make CI depend on a running Galaxy. Use `PLAYWRIGHT_PORT` for concurrent local runs, since the shared config does not reuse servers.
+- For a packaging change, run `npm run build` before `npm pack --dry-run`. The `@galaxyproject/*` package version is independent of the upstream viewer version; Galaxy pins the wrapper in its own `client/visualizations.yml`.
