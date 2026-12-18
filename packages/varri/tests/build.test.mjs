@@ -6,6 +6,7 @@ import test from "node:test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STATIC_DIR = path.join(ROOT, "static");
+const VENDOR_LIMIT = 3 * 1024 * 1024;
 
 test("build output exists (run npm run build first)", () => {
     assert.ok(fs.existsSync(STATIC_DIR), "static/ directory missing - run `npm run build`");
@@ -43,6 +44,12 @@ test("vendor assets are staged (run npm run build first)", () => {
     for (const directory of ["dist", "doc/demos"]) {
         assert.ok(!fs.existsSync(path.join(vendorDir, directory)), `unneeded varri-js assets: ${directory}`);
     }
+    const size = fs
+        .readdirSync(vendorDir, { recursive: true })
+        .map((file) => fs.statSync(path.join(vendorDir, file)))
+        .filter((stats) => stats.isFile())
+        .reduce((total, stats) => total + stats.size, 0);
+    assert.ok(size < VENDOR_LIMIT, `vendored varri-js assets take ${size} bytes, over ${VENDOR_LIMIT}`);
 });
 
 test("varri.xml is a valid plugin configuration", () => {

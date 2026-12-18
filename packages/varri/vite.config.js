@@ -6,16 +6,16 @@ import { viteConfigCharts } from "./vite.config.charts.js";
 const upstream = "node_modules/varri-js";
 const vendor = "vendor/varri-js";
 
-// Serve the native viewer and written help in dev and in the build, without
-// the standalone library bundles (dist/) or video assets (doc/demos/).
+// Serve the whole upstream package in dev and in the build, except the
+// standalone library bundles (dist/) and video assets (doc/demos/).
 const staticCopyPlugin = viteStaticCopy({
   targets: [
     {
-      src: `${upstream}/{index.html,index.js,style.css,src,logo,README.html,README.md,docs,Changelog.md,citation.html,CITATION.bib,CITATION.cff,LICENSE,package.json}`,
+      src: [`${upstream}/*`, `!${upstream}/dist`, `!${upstream}/doc`],
       dest: vendor,
     },
     {
-      src: `${upstream}/doc/*.png`,
+      src: [`${upstream}/doc/*`, `!${upstream}/doc/demos`],
       dest: `${vendor}/doc`,
     },
     // Override only the optional video enhancement so neither the viewer nor
