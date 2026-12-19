@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Cytoscape" embeddable="true">
-    <description>Graph viewer from http://js.cytoscape.org</description>
+    <description>Explore and lay out networks</description>
     <tags>
         <tag>Graph</tag>
         <tag>Network</tag>

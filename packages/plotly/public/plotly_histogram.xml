@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Histogram" embeddable="true">
-    <description>based on Plotly</description>
+    <description>Plot the distribution of a column</description>
     <tags>
         <tag>Plotly</tag>
         <tag>Histogram</tag>

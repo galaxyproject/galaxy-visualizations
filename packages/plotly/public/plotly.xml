@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Bar, Line and Scatter" embeddable="true">
-    <description>Basic Diagrams from http://plotly.com</description>
+    <description>Plot columns as bar, line and scatter charts</description>
     <tags>
         <tag>Plotly</tag>
         <tag>Chart</tag>

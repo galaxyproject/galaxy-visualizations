@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Volcano Plot" embeddable="true">
-    <description>Volcano plot of differential analysis results from http://plotly.com</description>
+    <description>Plot fold changes against significance</description>
     <tags>
         <tag>Plotly</tag>
         <tag>Volcano</tag>

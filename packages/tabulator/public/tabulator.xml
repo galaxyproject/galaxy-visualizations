@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="Tabulator" embeddable="true">
-    <description>Table Viewer</description>
+    <description>Browse tables page by page</description>
     <tags>
         <tag>Spreadsheet</tag>
         <tag>Table</tag>

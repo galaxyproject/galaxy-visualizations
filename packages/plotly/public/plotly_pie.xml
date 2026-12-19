@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Pie Chart" embeddable="true">
-    <description>Pie Chart from http://plotly.com</description>
+    <description>Show the shares of each category in a pie chart</description>
     <tags>
         <tag>Plotly</tag>
         <tag>Pie</tag>

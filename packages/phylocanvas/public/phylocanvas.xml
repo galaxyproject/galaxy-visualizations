@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Phylogenetic Tree" embeddable="true">
-    <description>Phylogenetic Tree Browser</description>
+    <description>Explore phylogenetic trees from Newick files</description>
     <tags>
         <tag>Phylogenetics</tag>
         <tag>Tree</tag>

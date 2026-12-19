@@ -6,7 +6,7 @@
         <tag>sequence</tag>
         <tag>alignment</tag>
     </tags>
-    <description>Large-scale Sequence Alignment Browser</description>
+    <description>Browse large multiple sequence alignments</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>

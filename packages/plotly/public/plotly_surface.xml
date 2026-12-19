@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Surface Plot" embeddable="true">
-    <description>Surface Plot from http://plotly.com</description>
+    <description>Plot a matrix as a 3D surface</description>
     <tags>
         <tag>Plotly</tag>
         <tag>3D</tag>

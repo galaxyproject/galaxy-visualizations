@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="SmilesDrawer" embeddable="true">
-    <description>Visualize molecular structures from SMILES notation</description>
+    <description>Draw molecular structures from SMILES notation</description>
     <tags>
         <tag>Chemistry</tag>
         <tag>Molecules</tag>

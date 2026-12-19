@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Box Plot" embeddable="true">
-    <description>Box Plot from http://plotly.com</description>
+    <description>Compare column distributions with box plots</description>
     <tags>
         <tag>Plotly</tag>
         <tag>Boxplot</tag>

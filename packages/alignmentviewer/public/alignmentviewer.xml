@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
-<visualization name="Multiple Sequence Alignment and Sequence Logo" embeddable="true">
+<visualization name="Alignment Viewer" embeddable="true">
     <tags>
         <tag>multiple</tag>
         <tag>sequence</tag>
         <tag>alignment</tag>
     </tags>
-    <description>Advanced Multiple Sequence Alignment Viewer</description>
+    <description>View sequence alignments with sequence logos</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>
@@ -28,7 +28,7 @@
         </test>
     </tests>
     <help format="markdown"><![CDATA[
-# What is Multiple Sequence Alignment and Sequence Logo?
+# What is Alignment Viewer?
 
 This tool provides an **interactive multiple sequence alignment (MSA) viewer** powered by **Alignment Viewer 2.0**. It is designed for high performance, enabling visualization and analysis of very large alignments directly in the browser.
 

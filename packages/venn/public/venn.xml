@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Venn Diagram" embeddable="true">
-    <description>Area proportional Venn and Euler Diagrams</description>
+    <description>Draw area-proportional Venn and Euler diagrams</description>
     <tags>
         <tag>Venn</tag>
         <tag>Euler</tag>

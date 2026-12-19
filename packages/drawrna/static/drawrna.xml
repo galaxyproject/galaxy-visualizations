@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="RNA Structure Viewer" embeddable="true">
-    <description>2D-Structures from Dot-Bracket Notation</description>
+    <description>Draw RNA structures from dot-bracket notation</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Unipept Taxonomy Viewer" embeddable="true">
-    <description>Interactive Tree, Sunburst and Map Diagrams</description>
+    <description>Show taxonomies as trees, sunbursts and treemaps</description>
     <data_sources>
         <data_source>
            <model_class>HistoryDatasetAssociation</model_class>

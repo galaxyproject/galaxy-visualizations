@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="FITS Graph" embeddable="true">
-    <description>Displays FITS Tables</description>
+    <description>Plot tables from FITS files</description>
     <tags>
         <tag>FITS</tag>
         <tag>Astronomy</tag>

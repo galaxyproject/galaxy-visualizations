@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="Niivue" embeddable="true">
-    <description>Interactive viewer for medical and neuroimaging data</description>
+    <description>View medical and neuroimaging volumes</description>
     <tags>
         <tag>Medical Imaging</tag>
         <tag>Neuroimaging</tag>

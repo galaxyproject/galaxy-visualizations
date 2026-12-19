@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="H5Web" embeddable="true">
-    <description>HDF5 data visualization and exploration</description>
+    <description>Browse and plot datasets in HDF5 files</description>
     <tags>
         <tag>HDF5</tag>
         <tag>Data</tag>

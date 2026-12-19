@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="WARC Explorer" embeddable="true">
-    <description>Explore archived web records, headers, and payloads</description>
+    <description>Explore archived web records and payloads</description>
     <tags>
         <tag>WARC</tag>
         <tag>Web archives</tag>

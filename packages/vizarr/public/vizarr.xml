@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Vizarr Viewer" embeddable="true">
-    <description>Display Zarr-Images like OME-Zarr</description>
+    <description>View OME-Zarr and Zarr images</description>
     <tags>
         <tag>Zarr</tag>
         <tag>OME-Zarr</tag>

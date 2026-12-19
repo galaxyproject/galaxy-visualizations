@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="VTK" embeddable="true">
-    <description>Visualization Toolkit</description>
+    <description>View 3D meshes from PLY and VTP files</description>
     <tags>
         <tag>Computational Geometry</tag>
         <tag>Mesh Processing</tag>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="Media Player" embeddable="true">
-    <description>Audio and Video Player</description>
+    <description>Play audio and video files</description>
     <tags>
         <tag>Audio</tag>
         <tag>Media</tag>
