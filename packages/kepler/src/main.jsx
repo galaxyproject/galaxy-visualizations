@@ -3,11 +3,24 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import storeFactory from "./store";
-import { KeplerGl } from "@kepler.gl/components";
+import { PanelHeaderFactory, injectComponents } from "@kepler.gl/components";
 import { ActionTypes, addDataToMap, updateMap, wrapTo } from "@kepler.gl/actions";
 import { findPointFieldPairs } from "@kepler.gl/table";
 import loadDataset from "./load";
 import { buildKeplerConfig, buildOptions, buildViewport, parseInputs } from "./config";
+
+// Hide Kepler's Share menu until its downloads (rolldown #11826) and video export (kepler.gl #4684) work again
+function PanelHeaderWithoutShareFactory(...deps) {
+    const PanelHeader = PanelHeaderFactory(...deps);
+    PanelHeader.defaultProps = {
+        ...PanelHeader.defaultProps,
+        actionItems: PanelHeader.defaultProps.actionItems.filter((item) => item.id !== "save"),
+    };
+    return PanelHeader;
+}
+PanelHeaderWithoutShareFactory.deps = PanelHeaderFactory.deps;
+
+const KeplerGl = injectComponents([[PanelHeaderFactory, PanelHeaderWithoutShareFactory]]);
 
 // Get target DOM element
 const appElement = document.querySelector("#app");
