@@ -11,7 +11,7 @@
     <params>
         <param required="true">dataset_id</param>
     </params>
-    <entry_point entry_point_type="script" src="index.js" css="index.css" />
+    <entry_point src="index.js" css="index.css" />
     <settings>
         <input>
             <label>Quality</label>
@@ -132,7 +132,7 @@
             <type>float</type>
             <min>0.001</min>
             <max>10.0</max>
-            <value>0.05</value>
+            <value>0.3</value>
         </input>
         <input>
             <name>colorscheme</name>

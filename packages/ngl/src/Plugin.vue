@@ -13,45 +13,51 @@ const viewport = ref(null);
 const errorMessage = ref("");
 
 let stage = null;
+let component = null;
 
 function onResize() {
     stage?.handleResize();
 }
 
-function render() {
-    // clear container
-    stage?.dispose();
-    viewport.value.innerHTML = "";
-    errorMessage.value = "";
+function applySettings() {
+    stage.setParameters({ backgroundColor: props.settings.backcolor });
+    stage.setQuality(props.settings.quality);
+    stage.setSpin(String(props.settings.spin).toLowerCase() == "true");
+    if (component) {
+        component.removeAllRepresentations();
+        component.addRepresentation(props.settings.mode, {
+            radius: props.settings.radius,
+            assembly: props.settings.assembly,
+            color: props.settings.colorscheme,
+            opacity: props.settings.opacity,
+        });
+    }
+}
 
-    // build stage
-    stage = new ngl.Stage(viewport.value, { backgroundColor: props.settings.backcolor });
-    const representationParameters = {
-        radius: props.settings.radius,
-        assembly: props.settings.assembly,
-        color: props.settings.colorscheme,
-        opacity: props.settings.opacity,
-    };
-    const stageParameters = { ext: "pdb", defaultRepresentation: true };
+function load() {
+    component = null;
+    stage.removeAllComponents();
+    errorMessage.value = "";
+    const datasetUrl = props.datasetUrl;
     stage
-        .loadFile(props.datasetUrl, stageParameters)
-        .then(function (component) {
-            component.removeAllRepresentations();
-            component.addRepresentation(props.settings.mode, representationParameters);
+        .loadFile(datasetUrl, { ext: "pdb" })
+        .then(function (loaded) {
+            if (datasetUrl === props.datasetUrl) {
+                component = loaded;
+                applySettings();
+                component.autoView();
+            }
         })
         .catch(function (e) {
             errorMessage.value = `Failed to render visualization: ${String(e)}`;
         });
-    stage.setQuality(props.settings.quality);
-    const spin = String(props.settings.spin).toLowerCase() == "true";
-    if (spin) {
-        stage.setSpin([0, 1, 0], 0.01);
-    }
 }
 
 onMounted(() => {
     // render molecule
-    render();
+    stage = new ngl.Stage(viewport.value);
+    applySettings();
+    load();
 
     // re-renders the molecule view when window is resized
     window.addEventListener("resize", onResize);
@@ -65,9 +71,16 @@ onBeforeUnmount(() => {
 watch(
     () => props.settings,
     () => {
-        render();
+        applySettings();
     },
     { deep: true },
+);
+
+watch(
+    () => props.datasetUrl,
+    () => {
+        load();
+    },
 );
 </script>
 
@@ -75,5 +88,5 @@ watch(
     <n-alert v-if="errorMessage" title="Visualization Plugin Error!" type="error" class="m-2">
         {{ errorMessage }}
     </n-alert>
-    <div v-else ref="viewport" class="h-screen" />
+    <div v-show="!errorMessage" ref="viewport" class="h-screen" />
 </template>
