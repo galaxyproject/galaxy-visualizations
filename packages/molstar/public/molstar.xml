@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<visualization name="Molstar Viewer" embeddable="true">
-    <description>Complex Biomolecular Structures</description>
+<visualization name="Mol* Viewer" embeddable="true">
+    <description>View 3D molecular structures and trajectories</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>

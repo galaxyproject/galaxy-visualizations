@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="LocusZoom" embeddable="true">
-    <description>Genome-Wide Association Study Plot</description>
+    <description>Plot genome-wide association results by region</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>

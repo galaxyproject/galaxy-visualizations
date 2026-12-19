@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="Rerun.io" embeddable="true">
-    <description>Spatial and Embodied AI</description>
+    <description>View Rerun recordings of spatial data</description>
     <tags>
         <tag>robotics</tag>
         <tag>spatial</tag>

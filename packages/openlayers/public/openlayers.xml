@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<visualization name="OpenLayers map" embeddable="true">
-    <description>Display Geospatial Data on a Map</description>
+<visualization name="OpenLayers Map" embeddable="true">
+    <description>Display geospatial data on a map</description>
     <tags>
         <tag>OpenLayers</tag>
         <tag>Map</tag>

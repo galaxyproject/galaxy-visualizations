@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="PCA 3D Plot" embeddable="true">
-    <description>Principle Component Analysis</description>
+    <description>Plot a principal component analysis in 3D</description>
     <tags>
         <tag>PCA</tag>
         <tag>Eigenvector</tag>

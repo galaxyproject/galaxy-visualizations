@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Phylogenetic Aequatus" embeddable="true">
-    <description>Gene Structure and Homology</description>
+    <description>Compare gene structures across homologous genes</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>

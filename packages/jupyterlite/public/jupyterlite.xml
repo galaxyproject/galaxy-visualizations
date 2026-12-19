@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="JupyterLite" embeddable="true">
-    <description>Pyodide-based Jupyter Notebooks</description>
+    <description>Run Jupyter notebooks in the browser</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>

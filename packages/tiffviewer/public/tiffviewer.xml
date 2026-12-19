@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<visualization name="Tiff Viewer" embeddable="true">
-    <description>Tiff Image Viewer</description>
+<visualization name="TIFF Viewer" embeddable="true">
+    <description>View TIFF images</description>
     <tags>
         <tag>TIFF</tag>
         <tag>Image</tag>

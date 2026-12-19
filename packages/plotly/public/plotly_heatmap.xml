@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Heatmap Matrix" embeddable="true">
-    <description>Renders a heatmap from a CSV matrix with first row and column as labels</description>
+    <description>Draw a heatmap from a labeled matrix</description>
     <tags>
         <tag>Plotly</tag>
         <tag>2D</tag>

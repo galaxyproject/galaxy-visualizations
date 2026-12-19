@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="JSON/YAML Viewer" embeddable="true">
-    <description>Interactive viewer for JSON, YAML, and JSON-LD data</description>
+    <description>Browse JSON, YAML and JSON-LD documents</description>
     <tags>
         <tag>JSON</tag>
         <tag>YAML</tag>

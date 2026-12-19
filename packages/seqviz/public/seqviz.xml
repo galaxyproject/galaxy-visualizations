@@ -1,5 +1,5 @@
 <visualization name="Sequence Viewer" embeddable="true">
-    <description>Visualize DNA, RNA, and protein sequences using SeqViz</description>
+    <description>View DNA, RNA and protein sequences</description>
     <tags>
         <tag>Sequence</tag>
         <tag>FASTA</tag>

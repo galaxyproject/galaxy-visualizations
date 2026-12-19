@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="VIntent" embeddable="true">
-    <description>Intent driven Charts</description>
+    <description>Build charts by describing what to show</description>
     <data_sources>
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Image Annotate" embeddable="true">
-    <description>Display and Annotate Images</description>
+    <description>View and annotate images</description>
     <tags>
         <tag>Image</tag>
         <tag>Annotation</tag>

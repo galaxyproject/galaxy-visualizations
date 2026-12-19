@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="Kepler.gl" embeddable="true">
-    <description>Geospatial analysis tool for large-scale data sets</description>
+    <description>Map and analyze large geospatial datasets</description>
     <tags>
         <tag>Geospatial</tag>
         <tag>Map</tag>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <visualization name="Scatter Plot by Group" embeddable="true">
-    <description>Scatter plot colored by a group column from http://plotly.com</description>
+    <description>Plot points colored by a group column</description>
     <tags>
         <tag>Plotly</tag>
         <tag>Scatter</tag>

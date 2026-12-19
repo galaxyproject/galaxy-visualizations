@@ -1,4 +1,4 @@
 <visualization name="WebR">
-    <description>R in the Browser.</description>
+    <description>Run R in the browser</description>
     <entry_point src="index.js" css="index.css" />
 </visualization>

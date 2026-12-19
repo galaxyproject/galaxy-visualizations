@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE visualization SYSTEM "../../visualization.dtd">
 <visualization name="Editor" embeddable="true">
-    <description>Manually edit text content</description>
+    <description>Edit text datasets in a code editor</description>
     <tags>
         <tag>Text</tag>
         <tag>Editor</tag>
