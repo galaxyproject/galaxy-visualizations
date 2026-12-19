@@ -132,7 +132,7 @@
             <type>float</type>
             <min>0.001</min>
             <max>10.0</max>
-            <value>0.05</value>
+            <value>0.3</value>
         </input>
         <input>
             <name>colorscheme</name>
