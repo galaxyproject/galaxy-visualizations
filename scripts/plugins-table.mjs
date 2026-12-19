@@ -7,7 +7,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packagesDir = path.join(root, "packages");
 const assetDirs = ["public", "static"];
 const logoNames = ["logo.svg", "logo.png"];
-const newerBadge = "https://img.shields.io/badge/newer%20version-blue";
 
 function findFile(dir, match) {
     for (const assetDir of assetDirs) {
@@ -40,13 +39,6 @@ async function publishedVersion(name) {
     return response.ok ? (await response.json()).version : null;
 }
 
-function isNewer(local, published) {
-    const localParts = local.split(".").map(Number);
-    const publishedParts = published.split(".").map(Number);
-    const index = localParts.findIndex((part, position) => part !== publishedParts[position]);
-    return index !== -1 && localParts[index] > publishedParts[index];
-}
-
 function findXml(dir, packageDirs) {
     const xmlName = `${path.basename(dir)}.xml`;
     return (
@@ -67,7 +59,6 @@ function readPlugin(dir, packageDirs) {
     return {
         private: Boolean(pkg.private),
         npm: pkg.name,
-        version: pkg.version,
         folder: path.relative(root, dir).split(path.sep).join("/"),
         name: decode(title ? title[1] : pkg.name.replace(/^@[^/]+\//, "")),
         description: decode(description ? description[1] : pkg.description || ""),
@@ -90,10 +81,7 @@ const cards = plugins.map((plugin, index) => {
     const logo = plugin.logo ? `<img src="${plugin.logo}" alt="" width="40" align="right">` : "";
     const npm = encodeURIComponent(plugin.npm);
     const badges = published[index]
-        ? `<a href="https://www.npmjs.com/package/${plugin.npm}"><img src="https://img.shields.io/npm/v/${plugin.npm}?label=${npm}" alt="${plugin.npm}"></a>` +
-          (isNewer(plugin.version, published[index])
-              ? ` <a href="${plugin.folder}"><img src="${newerBadge}" alt="Newer version available"></a>`
-              : "")
+        ? `<a href="https://www.npmjs.com/package/${plugin.npm}"><img src="https://img.shields.io/npm/v/${plugin.npm}?label=${npm}" alt="${plugin.npm}"></a>`
         : "Not published";
     return `<td width="50%" valign="top">${logo}<a href="${plugin.folder}"><b>${escape(plugin.name)}</b></a><br>${escape(plugin.description) || "Not available"}<br><br>${badges}</td>`;
 });
