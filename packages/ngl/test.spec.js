@@ -33,16 +33,15 @@ test("renders the test structure", async ({ page }) => {
 test("applies display mode, opacity and background changes", async ({ page }) => {
     const errors = await open(page);
     await choose(page, "Cartoon", "Surface");
-    const slider = page.getByRole("slider").last();
+    const slider = page.locator(".n-slider").last();
     await slider.scrollIntoViewIfNeeded();
     const box = await slider.boundingBox();
-    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
-    await page.mouse.down();
     for (const fraction of [0.8, 0.6, 0.4, 0.3]) {
-        await page.mouse.move(box.x + box.width * fraction, box.y + box.height / 2);
+        await slider.click({ position: { x: box.width * fraction, y: box.height / 2 } });
     }
-    await page.mouse.up();
+    await expect(page.getByRole("textbox").last()).toHaveValue(/^0\.[23]\d*$/);
     await choose(page, "Light", "Dark");
+    await page.mouse.move(0, 0);
     await page.waitForTimeout(2000);
     await expect(page.getByText("Failed to render visualization")).toHaveCount(0);
     await expect(page.locator("canvas")).toBeVisible();
