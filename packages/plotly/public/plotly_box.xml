@@ -22,6 +22,55 @@
     </specs>
     <settings>
         <input>
+            <label>Color scheme</label>
+            <name>colorschema</name>
+            <help>Colors for the groups. Only used if a column of groups is selected.</help>
+            <type>select</type>
+            <value>classic</value>
+            <data>
+                <data>
+                    <label>Classic</label>
+                    <value>classic</value>
+                </data>
+                <data>
+                    <label>Earth</label>
+                    <value>earth</value>
+                </data>
+                <data>
+                    <label>Fire</label>
+                    <value>fire</value>
+                </data>
+                <data>
+                    <label>Forest</label>
+                    <value>forest</value>
+                </data>
+                <data>
+                    <label>Galaxy</label>
+                    <value>galaxy</value>
+                </data>
+                <data>
+                    <label>Muted</label>
+                    <value>muted</value>
+                </data>
+                <data>
+                    <label>Night</label>
+                    <value>night</value>
+                </data>
+                <data>
+                    <label>Ocean</label>
+                    <value>ocean</value>
+                </data>
+                <data>
+                    <label>Pastel</label>
+                    <value>pastel</value>
+                </data>
+                <data>
+                    <label>Vibrant</label>
+                    <value>vibrant</value>
+                </data>
+            </data>
+        </input>
+        <input>
             <name>x_axis_label</name>
             <label>X-Axis label</label>
             <help>Provide a label for the axis.</help>
@@ -57,6 +106,20 @@
             <type>data_column</type>
             <is_number>true</is_number>
         </input>
+        <input>
+            <name>category</name>
+            <label>Column of categories</label>
+            <help>Draws one box per value of this column along the x-axis. With the default, no column is used.</help>
+            <type>data_column</type>
+            <is_auto>true</is_auto>
+        </input>
+        <input>
+            <name>group</name>
+            <label>Column of groups</label>
+            <help>Draws a colored box per value of this column, side by side within each category. With the default, no column is used and the series color applies.</help>
+            <type>data_column</type>
+            <is_auto>true</is_auto>
+        </input>
     </tracks>
     <tests>
         <test>
@@ -73,6 +136,7 @@ After selecting a dataset, you can define labels for your axes, pick a series co
 ## Key Features
 
 - **Box Plot Rendering**: Visualize the distribution of your data with medians, interquartile ranges, and whiskers.
+- **Categories and Groups**: Optionally split a column of values by a category column, such as site, and a group column, such as treatment. Both are ordered naturally (2 before 10).
 - **Custom Labels**: Add custom labels for both x-axis and y-axis.
 - **Color Customization**: Choose a custom color for each data series.
 - **Interactive**: Hover over points to view detailed statistics and zoom into sections of the plot.

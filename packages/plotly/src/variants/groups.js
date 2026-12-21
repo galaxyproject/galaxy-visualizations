@@ -27,8 +27,12 @@ export function groupPoints(groups, xs, ys) {
     return byGroup;
 }
 
+export function uniqueSorted(keys) {
+    return [...new Set(keys)].sort(collator.compare);
+}
+
 export function groupColors(keys, scheme) {
-    const sorted = [...new Set(keys)].sort(collator.compare);
+    const sorted = uniqueSorted(keys);
     const colors = schemeColors(scheme, sorted.length) || [];
     return new Map(sorted.map((key, index) => [key, colors[index]]));
 }
