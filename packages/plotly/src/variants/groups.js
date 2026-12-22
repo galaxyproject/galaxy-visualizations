@@ -2,6 +2,7 @@ import { useColumnsStore } from "galaxy-charts";
 import { schemeColors } from "@/colorSchemes";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
 import { columnsWarning } from "@/columnsWarning";
+import { filled } from "@/filled";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
 
@@ -10,13 +11,13 @@ const KEYS = ["group", "x", "y"];
 const columnsStore = useColumnsStore();
 const collator = new Intl.Collator(undefined, { numeric: true });
 
-export function groupPoints(groups, xs, ys) {
+export function groupPoints(groups, xs, ys, label = "") {
     const byGroup = new Map();
     xs.forEach((rawX, index) => {
         const x = toNumber(rawX);
         const y = toNumber(ys[index]);
-        if (Number.isFinite(x) && Number.isFinite(y)) {
-            const key = String(groups[index] ?? "");
+        if (Number.isFinite(x) && Number.isFinite(y) && (!groups || filled(groups[index]))) {
+            const key = groups ? String(groups[index]) : String(label ?? "");
             if (!byGroup.has(key)) {
                 byGroup.set(key, { x: [], y: [] });
             }
@@ -44,7 +45,7 @@ export default async function (datasetId, settings, tracks) {
     ]);
     sliceColumns(columnsList, dataStartOffset);
     const panels = columnsList.map((columns, index) =>
-        groupPoints(columns.group || columns.x.map(() => tracks[index].name), columns.x, columns.y),
+        groupPoints(columns.group, columns.x, columns.y, tracks[index].name),
     );
     const colors = groupColors(
         panels.flatMap((byGroup) => [...byGroup.keys()]),

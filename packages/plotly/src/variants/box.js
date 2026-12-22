@@ -1,16 +1,13 @@
 import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
 import { columnsWarning } from "@/columnsWarning";
+import { filled } from "@/filled";
 import { toNumber } from "@/toNumber";
 import { groupColors, uniqueSorted } from "@/variants/groups";
 
 const KEYS = ["y", "category", "group"];
 
 const columnsStore = useColumnsStore();
-
-function filled(cell) {
-    return cell !== null && cell !== undefined && String(cell).trim() !== "";
-}
 
 /* Split a track's values by group, pairing each value with its position on the
  * x-axis. Rows without a numeric value, such as a header line, or with a blank

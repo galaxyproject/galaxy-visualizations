@@ -32,6 +32,17 @@ describe("groupPoints", () => {
         const byGroup = groupPoints([0, 1, 0], [1, 2, 3], [4, 5, 6]);
         expect([...byGroup.keys()]).toEqual(["0", "1"]);
     });
+
+    it("skips points whose group cell is blank instead of grouping them without a name", () => {
+        const byGroup = groupPoints(["a", null, "", " ", "b"], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5]);
+        expect([...byGroup.keys()]).toEqual(["a", "b"]);
+    });
+
+    it("keeps every point under the track label when there is no group column", () => {
+        const byGroup = groupPoints(undefined, [1, 2], [3, 4], "");
+        expect([...byGroup.keys()]).toEqual([""]);
+        expect(byGroup.get("")).toEqual({ x: [1, 2], y: [3, 4] });
+    });
 });
 
 describe("groupColors", () => {
