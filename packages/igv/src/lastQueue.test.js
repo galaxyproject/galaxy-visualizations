@@ -36,6 +36,7 @@ describe("test last-queue", () => {
     });
 
     it("should respect throttle period", async () => {
+        vi.useFakeTimers();
         const throttle = 50;
         const queue = new LastQueue(throttle);
         const timestamps = [];
@@ -43,13 +44,12 @@ describe("test last-queue", () => {
             timestamps.push(Date.now());
             return arg;
         }
-        await queue.enqueue(timedAction, 1);
-        await queue.enqueue(timedAction, 2);
-        await queue.enqueue(timedAction, 3);
-        await wait(throttle * 3);
-        expect(timestamps.length).toBeGreaterThanOrEqual(1);
-        const deltas = timestamps.slice(1).map((t, i) => t - timestamps[i]);
-        expect(deltas.every((d) => d === 0 || d >= throttle)).toBe(true);
+        const results = Promise.all([1, 2, 3].map((arg) => queue.enqueue(timedAction, arg)));
+        await vi.advanceTimersByTimeAsync(throttle * 3);
+        vi.useRealTimers();
+        expect(await results).toEqual([1, undefined, 3]);
+        expect(timestamps.length).toBe(2);
+        expect(timestamps[1] - timestamps[0]).toBeGreaterThanOrEqual(throttle);
     });
 
     it("should reject skipped promises when rejectSkipped is true", async () => {
