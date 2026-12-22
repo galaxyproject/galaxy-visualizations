@@ -1,0 +1,43 @@
+{
+  "attributes": [],
+  "children": [
+    {
+      "attributes": [],
+      "chunks": null,
+      "filters": null,
+      "kind": "dataset",
+      "name": "DS1",
+      "shape": [
+        4,
+        7
+      ],
+      "type": {
+        "class": 0,
+        "dtype": "<i4",
+        "size": 4,
+        "order": 0,
+        "sign": 1
+      }
+    },
+    {
+      "attributes": [],
+      "chunks": null,
+      "filters": null,
+      "kind": "dataset",
+      "name": "DS2",
+      "shape": [
+        4,
+        7
+      ],
+      "type": {
+        "class": 0,
+        "dtype": "<i4",
+        "size": 4,
+        "order": 0,
+        "sign": 1
+      }
+    }
+  ],
+  "kind": "group",
+  "name": ""
+}
