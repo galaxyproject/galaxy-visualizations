@@ -12,9 +12,9 @@ test.each([
     "gene?id=BRCA1",
     "/datasets/123/display",
     "//example.org/gene?id=BRCA1",
-])("opens %s as before", (url) => {
+])("opens %s as before, without access to the plugin", (url) => {
     openLink(url);
-    expect(opened).toHaveBeenCalledWith(url);
+    expect(opened).toHaveBeenCalledWith(url, "_blank", "noopener");
 });
 
 test.each([
