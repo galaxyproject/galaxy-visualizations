@@ -19,7 +19,7 @@
     "devDependencies": {
         "@playwright/test": "^1.65.2",
         "axios": "^1.13.2",
-        "molstar": "^5.5.0",
+        "molstar": "^5.14.0",
         "prettier": "^3.7.4",
         "vite": "^7.3.1"
     },
