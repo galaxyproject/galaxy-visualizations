@@ -6,7 +6,8 @@ import RConsole, { type ConsoleEntry } from "@/components/RConsole.vue";
 import PlotPane, { type Plot } from "@/components/PlotPane.vue";
 import FilesPane from "@/components/FilesPane.vue";
 import PackagesPane from "@/components/PackagesPane.vue";
-import { HOME, INPUT_DIR, parseRepositories, rString, RSession } from "@/session.js";
+import { HOME, INPUT_DIR, rString, RSession } from "@/session.js";
+import { REPOSITORIES } from "@/runtime.js";
 import { fetchDataset, getDataset, uploadToHistory } from "@/galaxy.js";
 import { defaultScript, galaxyExtension, inputName } from "@/defaults.js";
 
@@ -46,7 +47,6 @@ const inputPath = ref("");
 const editor = ref<InstanceType<typeof ScriptEditor>>();
 const plotArea = ref<HTMLDivElement>();
 
-const repositories = computed(() => parseRepositories(props.settings.repositories));
 const canSave = computed(() => !!dataset.value?.history_id);
 
 let session: RSession | null = null;
@@ -85,7 +85,7 @@ async function loadDataset() {
 async function start() {
     busy.value = true;
     status.value = "Starting R…";
-    session = new RSession(repositories.value);
+    session = new RSession();
     const version = await session.start();
     log("info", `${version} (webR, in this browser tab)`);
     if (props.datasetId) {
@@ -249,7 +249,7 @@ onBeforeUnmount(() => session?.close());
                 <PackagesPane
                     v-show="tab === 'packages'"
                     :installed="installed"
-                    :repositories="repositories"
+                    :repositories="REPOSITORIES"
                     :busy="busy"
                     @install="install" />
             </div>

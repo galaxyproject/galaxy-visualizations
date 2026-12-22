@@ -1,6 +1,6 @@
 import { ChannelType, WebR } from "webr";
 
-export const DEFAULT_REPOSITORIES = ["https://webr.bioconductor.org/3.23", "https://repo.r-wasm.org"];
+export const REPOSITORIES = ["https://webr.bioconductor.org/3.23", "https://repo.r-wasm.org"];
 
 export function runtimeUrl() {
     return import.meta.env.DEV ? `${self.origin}/webr/` : new URL("./webr/", import.meta.url).href;

@@ -19,15 +19,6 @@
         <param required="true">dataset_id</param>
     </params>
     <entry_point src="index.js" css="index.css" />
-    <settings>
-        <input>
-            <label>Package repositories</label>
-            <help>webR package repositories, separated by commas, in priority order. The default is Bioconductor's webR repository followed by CRAN's. Restart R after changing them.</help>
-            <name>repositories</name>
-            <type>text</type>
-            <value>https://webr.bioconductor.org/3.23, https://repo.r-wasm.org</value>
-        </input>
-    </settings>
     <tests>
         <test>
             <param name="dataset_id" label="Tabular dataset" value="https://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.tabular" ftype="tabular" />

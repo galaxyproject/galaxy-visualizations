@@ -9,13 +9,13 @@ An R environment for Galaxy that runs in the browser with [webR](https://docs.r-
 
 ## Repositories
 
-The `repositories` setting lists webR repositories in priority order. The default is Bioconductor's webR repository, then CRAN's:
+Packages are installed from Bioconductor's webR repository, then CRAN's, as set in `src/runtime.js`:
 
 ```
 https://webr.bioconductor.org/3.23, https://repo.r-wasm.org
 ```
 
-Bioconductor's r-universe (`https://bioc-release.r-universe.dev`) is a drop-in addition. When two repositories have the same version of a package, the first one wins. Restart R after changing the setting.
+The Bioconductor release matches webR's R version, so the list is updated together with webR. When two repositories have the same version of a package, the first one wins.
 
 ## Limits
 

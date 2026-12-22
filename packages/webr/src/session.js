@@ -1,14 +1,7 @@
-import { DEFAULT_REPOSITORIES, startR } from "./runtime.js";
+import { REPOSITORIES, startR } from "./runtime.js";
 
 export const HOME = "/home/web_user";
 export const INPUT_DIR = "/galaxy/input";
-
-export function parseRepositories(value) {
-    const urls = String(value || "")
-        .split(/[\s,]+/)
-        .filter(Boolean);
-    return urls.length ? urls : DEFAULT_REPOSITORIES;
-}
 
 export function rString(value) {
     return JSON.stringify(String(value));
@@ -24,8 +17,7 @@ async function entry({ type, data }) {
 }
 
 export class RSession {
-    constructor(repositories) {
-        this.repositories = repositories;
+    constructor() {
         this.webR = null;
     }
 
@@ -34,7 +26,7 @@ export class RSession {
         await this.webR.FS.mkdir("/galaxy");
         await this.webR.FS.mkdir(INPUT_DIR);
         await this.webR.evalRVoid(
-            `options(webr_pkg_repos = ${rVector(this.repositories)}, repos = ${rVector(this.repositories)}); webr::shim_install()`,
+            `options(webr_pkg_repos = ${rVector(REPOSITORIES)}, repos = ${rVector(REPOSITORIES)}); webr::shim_install()`,
         );
         return await this.webR.evalRString("R.version.string");
     }
@@ -52,7 +44,7 @@ export class RSession {
     }
 
     async install(packages) {
-        return await this.run(`webr::install(${rVector(packages)}, repos = ${rVector(this.repositories)})`);
+        return await this.run(`webr::install(${rVector(packages)}, repos = ${rVector(REPOSITORIES)})`);
     }
 
     async installed() {

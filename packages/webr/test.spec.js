@@ -131,7 +131,7 @@ test("restarts R and clears the workspace", async ({ page }) => {
     await expect(page.locator(".webr-console-log")).toContainText("[1] TRUE");
 });
 
-test("installs a CRAN package from the configured repositories", async ({ page }) => {
+test("installs a CRAN package from the webR repositories", async ({ page }) => {
     test.setTimeout(600_000);
     await openReady(page);
     await page.click(".webr-tab-packages");
