@@ -1,13 +1,19 @@
 import { GalaxyApi } from "galaxy-charts";
 import { describeDataset, fetchChunk } from "@/describeDataset";
 
-export function formatLabels(labels) {
-    return labels.map((x, i) => (x !== undefined && x !== null && x !== "" ? String(x) : String(i)));
+function formatLabels(labels, lng = 9) {
+    return labels.map((x, i) => {
+        if (x !== undefined && x !== null && x !== "") {
+            const str = String(x);
+            return str.length > lng ? str.slice(0, lng) + "..." : str;
+        } else {
+            return i;
+        }
+    });
 }
 
-export function categoryAxis(labels, lng = 9) {
-    const ticktext = labels.map((str) => (str.length > lng ? str.slice(0, lng) + "..." : str));
-    return { type: "category", tickvals: labels, ticktext };
+export function categoryAxis(labels) {
+    return { type: "category", labelalias: Object.fromEntries(formatLabels(labels).map((label, i) => [i, label])) };
 }
 
 export default async function (datasetId) {
@@ -34,12 +40,10 @@ export default async function (datasetId) {
     const yLabels = dataRows.map((row) => row[0]);
     const zMatrix = dataRows.map((row) => row.slice(1).map((val) => parseFloat(val)));
 
-    const x = formatLabels(xLabels);
-    const y = formatLabels(yLabels);
     const data = [
         {
-            x,
-            y,
+            x: xLabels.map((_, i) => i),
+            y: yLabels.map((_, i) => i),
             z: zMatrix,
             type: "heatmap",
             showscale: true,
@@ -49,8 +53,8 @@ export default async function (datasetId) {
 
     const layout = {
         margin: { l: 100, r: 0, b: 100, t: 20 },
-        xaxis: categoryAxis(x),
-        yaxis: categoryAxis(y),
+        xaxis: categoryAxis(xLabels),
+        yaxis: categoryAxis(yLabels),
     };
 
     const config = { responsive: true };
