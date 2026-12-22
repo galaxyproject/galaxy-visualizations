@@ -59,6 +59,18 @@ describe("classifyPoints", () => {
         const unlabeled = classifyPoints(undefined, [2], [0.01], 1, 0.05);
         expect(unlabeled.up[0].label).toBe("1");
     });
+
+    it("numbers a row whose label cell is blank instead of naming it null", () => {
+        const blank = classifyPoints(["GENE", null], [2, 3], [0.01, 0.01], 1, 0.05);
+        expect(blank.up.map((point) => point.label)).toEqual(["GENE", "2"]);
+    });
+
+    it("counts no change as neither up nor down when the fold threshold is 0", () => {
+        const flat = classifyPoints(["FLAT", "UP", "DOWN"], [0, 0.5, -0.5], [0.01, 0.01, 0.01], 0, 0.05);
+        expect(flat.none.map((point) => point.label)).toEqual(["FLAT"]);
+        expect(flat.up.map((point) => point.label)).toEqual(["UP"]);
+        expect(flat.down.map((point) => point.label)).toEqual(["DOWN"]);
+    });
 });
 
 describe("topLabels", () => {
@@ -101,5 +113,13 @@ describe("plot", () => {
         const thresholds = data.find((trace) => trace.mode === "lines");
         expect(thresholds.x.slice(0, 5)).toEqual([-1, -1, null, 1, 1]);
         expect(thresholds.y.slice(-2)).toEqual([-Math.log10(0.05), -Math.log10(0.05)]);
+    });
+
+    it("leaves out the p-value line when the threshold is 0", async () => {
+        fetchColumns.mockResolvedValue([{ label: genes, x: log2FoldChange, y: padj }]);
+        const { data } = await plotlyVolcano("id", { ...settings, p_threshold: 0 }, [{ name: "B-A" }]);
+        const thresholds = data.find((trace) => trace.mode === "lines");
+        expect(thresholds.y.slice(-2)).toEqual([null, null]);
+        expect(thresholds.y.every((value) => value === null || Number.isFinite(value))).toBe(true);
     });
 });

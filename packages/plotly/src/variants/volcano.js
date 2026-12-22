@@ -15,9 +15,10 @@ export function classifyPoints(labels, foldChanges, pValues, foldThreshold, pThr
         const fold = toNumber(rawFold);
         const p = toNumber(pValues[index]);
         if (Number.isFinite(fold) && p >= 0 && p <= 1) {
-            const significant = p < pThreshold && Math.abs(fold) >= foldThreshold;
+            const significant = p < pThreshold && Math.abs(fold) >= foldThreshold && fold !== 0;
             const key = significant ? (fold > 0 ? "up" : "down") : "none";
-            const point = { fold, label: labels ? String(labels[index]) : `${index + 1}`, p, score: 0 };
+            const label = labels?.[index] ?? `${index + 1}`;
+            const point = { fold, label: String(label), p, score: 0 };
             if (p > 0) {
                 point.score = -Math.log10(p);
                 result.maxScore = Math.max(result.maxScore, point.score);
@@ -102,7 +103,7 @@ export default async function (datasetId, settings, tracks) {
             zeroline: false,
         };
         layout[`yaxis${suffix}`] = { title: { text: settings.y_axis_label } };
-        const pLine = -Math.log10(pThreshold);
+        const pLine = pThreshold > 0 ? -Math.log10(pThreshold) : null;
         data.push({
             hoverinfo: "skip",
             line: { color: "#888", dash: "dot", width: 1 },
