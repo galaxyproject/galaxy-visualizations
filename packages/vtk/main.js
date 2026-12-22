@@ -22,7 +22,7 @@ if (import.meta.env.DEV) {
     const dataIncoming = {
         root: "/",
         visualization_config: {
-            dataset_id: process.env.dataset_id,
+            dataset_id: new URL(window.location.href).searchParams.get("dataset_id") || process.env.dataset_id,
         },
     };
 
