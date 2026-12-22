@@ -12,6 +12,10 @@ function formatLabels(labels, lng = 9) {
     });
 }
 
+export function categoryAxis(labels) {
+    return { type: "category", labelalias: Object.fromEntries(formatLabels(labels).map((label, i) => [i, label])) };
+}
+
 export default async function (datasetId) {
     // request dataset details
     const params = new URLSearchParams({
@@ -38,8 +42,8 @@ export default async function (datasetId) {
 
     const data = [
         {
-            x: formatLabels(xLabels),
-            y: formatLabels(yLabels),
+            x: xLabels.map((_, i) => i),
+            y: yLabels.map((_, i) => i),
             z: zMatrix,
             type: "heatmap",
             showscale: true,
@@ -49,8 +53,8 @@ export default async function (datasetId) {
 
     const layout = {
         margin: { l: 100, r: 0, b: 100, t: 20 },
-        xaxis: { type: "category" },
-        yaxis: { type: "category" },
+        xaxis: categoryAxis(xLabels),
+        yaxis: categoryAxis(yLabels),
     };
 
     const config = { responsive: true };

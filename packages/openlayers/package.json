@@ -29,7 +29,7 @@
         "galaxy-charts": "^0.1.9",
         "galaxy-charts-xml-parser": "^1.0.3",
         "happy-dom": "^21.0.4",
-        "ol": "^10.8.0",
+        "ol": "^10.11.0",
         "prettier": "^3.8.1",
         "shpjs": "^6.2.0",
         "tailwindcss": "^4.2.2",

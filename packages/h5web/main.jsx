@@ -12,7 +12,7 @@ if (import.meta.env.DEV) {
     const dataIncoming = {
         root: `${window.location.origin}/`,
         visualization_config: {
-            dataset_id: process.env.dataset_id,
+            dataset_id: new URL(window.location.href).searchParams.get("dataset_id") || process.env.dataset_id,
         },
     };
 
@@ -37,7 +37,6 @@ rootElement.render(
     <H5GroveProvider
       url={url}
       filepath={datasetName}
-      axiosConfig={{ params: { file: datasetName } }}
     >
       <App />
     </H5GroveProvider>

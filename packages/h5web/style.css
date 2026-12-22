@@ -1,5 +1,5 @@
 @import 'normalize.css';
-@import '@h5web/app/dist/styles.css'; /* global app styles */
+@import '@h5web/app/styles.css'; /* global app styles */
 
 *,
 *::before,

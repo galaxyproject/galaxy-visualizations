@@ -184,6 +184,6 @@ export function openLink(url) {
         return;
     }
     if (protocol === "http:" || protocol === "https:") {
-        window.open(url);
+        window.open(url, "_blank", "noopener");
     }
 }
