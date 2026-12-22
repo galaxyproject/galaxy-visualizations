@@ -6,7 +6,6 @@
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>
             <test test_attr="ext">bam</test>
-            <test test_attr="ext">bcf</test>
             <test test_attr="ext">bed</test>
             <test test_attr="ext">bedgraph</test>
             <test test_attr="ext">bigbed</test>
@@ -107,7 +106,7 @@
             <help>Select or drag and drop a track dataset from your history.</help>
             <name>urlDataset</name>
             <type>data</type>
-            <extension>bam,bcf,bed,bedgraph,bigbed,bigwig,cram,fasta,gff,gff3,gtf,twobit,vcf,vcf_bgzip,wig</extension>
+            <extension>bam,bed,bedgraph,bigbed,bigwig,cram,fasta,gff,gff3,gtf,twobit,vcf,vcf_bgzip,wig</extension>
         </input>
         <input>
             <label>Index</label>
