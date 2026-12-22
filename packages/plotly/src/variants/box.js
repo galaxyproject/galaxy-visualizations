@@ -8,18 +8,24 @@ const KEYS = ["y", "category", "group"];
 
 const columnsStore = useColumnsStore();
 
+function filled(cell) {
+    return cell !== null && cell !== undefined && String(cell).trim() !== "";
+}
+
 /* Split a track's values by group, pairing each value with its position on the
- * x-axis. Rows without a numeric value, such as a header line, are skipped. */
+ * x-axis. Rows without a numeric value, such as a header line, or with a blank
+ * category or group are skipped. */
 export function groupBoxes({ category, group, y }, label) {
     const byGroup = new Map();
     y.forEach((rawY, index) => {
         const value = toNumber(rawY);
-        if (Number.isFinite(value)) {
-            const key = group ? String(group[index] ?? "") : "";
+        const hasCells = (!category || filled(category[index])) && (!group || filled(group[index]));
+        if (Number.isFinite(value) && hasCells) {
+            const key = group ? String(group[index]) : "";
             if (!byGroup.has(key)) {
                 byGroup.set(key, { x: [], y: [] });
             }
-            byGroup.get(key).x.push(category ? String(category[index] ?? "") : label);
+            byGroup.get(key).x.push(category ? String(category[index]) : label);
             byGroup.get(key).y.push(value);
         }
     });
@@ -32,18 +38,27 @@ function groupedTraces(columnsList, tracks, labels, scheme) {
         boxes.flatMap((byGroup, index) => (columnsList[index].group ? [...byGroup.keys()] : [])),
         scheme,
     );
+    const shared = columnsList.filter(({ category, group }) => category && group).length > 1;
     const data = [];
     const shown = new Set();
     boxes.forEach((byGroup, index) => {
         const { category, group } = columnsList[index];
+        const named = Boolean(shared && category && group);
         uniqueSorted(byGroup.keys()).forEach((key) => {
+            let name = labels[index];
+            if (named) {
+                name = `${key}, ${labels[index]}`;
+            } else if (group) {
+                name = key;
+            }
             data.push({
+                alignmentgroup: category ? "category" : `track:${index}`,
                 legendgroup: group ? `group:${key}` : `track:${index}`,
                 marker: { color: group ? colors.get(key) : tracks[index].color },
-                name: group ? key : labels[index],
+                name,
                 // Tracks share the categories, so each needs its own boxes there.
-                offsetgroup: category ? `${index}:${key}` : key,
-                showlegend: !group || !shown.has(key),
+                offsetgroup: `${index}:${key}`,
+                showlegend: named || !group || !shown.has(key),
                 type: "box",
                 ...byGroup.get(key),
             });

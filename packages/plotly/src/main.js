@@ -31,6 +31,8 @@ async function main() {
                 dataset_id: pageUrl.searchParams.get("dataset_id") || process.env.dataset_id || "__test__",
                 // Placeholder for additional visualization settings
                 settings: {},
+                // Optional tracks from the page URL
+                tracks: JSON.parse(pageUrl.searchParams.get("tracks") || "[]"),
             },
             // Parse and load the visualization XML configuration
             visualization_plugin: await parseXML(`${pageUrl.searchParams.get("xml") || "plotly"}.xml`),

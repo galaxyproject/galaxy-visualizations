@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/plotly",
-    "version": "0.0.32",
+    "version": "0.0.33",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -24,7 +24,7 @@
         "@types/node": "^26.6.12",
         "@vitejs/plugin-vue": "^6.1.1",
         "@vitest/ui": "^5.1.2",
-        "galaxy-charts": "^0.1.22",
+        "galaxy-charts": "^0.1.24",
         "galaxy-charts-xml-parser": "^1.0.3",
         "happy-dom": "^21.0.4",
         "playwright": "^1.65.2",

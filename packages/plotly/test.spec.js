@@ -1,48 +1,135 @@
 import { test, expect } from "@playwright/test";
-import DATASET_COLUMNS_NUMBER from "./test-data/api.datasets.columns.number.json" with { type: "json" };
+import DATASET_COLUMNS_MATRIX from "./test-data/api.datasets.columns.matrix.json" with { type: "json" };
 
-const maxDiffPixelRatio = 0.06;
+const maxDiffPixelRatio = 0;
 
 function chunk(dataLineOffset) {
     return { ck_data: "", offset: 0, data_line_offset: dataLineOffset, column_names: null };
 }
 
-test("basic", async ({ page }) => {
-    // start
-    await page.goto("/");
-    await expect(page).toHaveScreenshot("basic.png", { maxDiffPixelRatio });
-    await page.getByRole("button", { name: "Add New Track" }).click();
-    await expect(page).toHaveScreenshot("basic_add_track.png", { maxDiffPixelRatio });
+async function plotted(page, traces = 1) {
+    await page.waitForFunction((count) => document.querySelector(".js-plotly-plot")?.calcdata?.length >= count, traces);
+}
 
-    // start box
-    await page.goto("/?xml=plotly_box");
-    await expect(page).toHaveScreenshot("box.png", { maxDiffPixelRatio });
+async function openVariant(page, xml, tracks, traces = 1) {
+    const params = new URLSearchParams({ dataset_id: "__variants__", tracks: JSON.stringify(tracks), xml });
+    await page.goto(`/?${params}`);
+    await plotted(page, traces);
+}
 
-    // start groups
-    await page.goto("/?xml=plotly_groups");
-    await expect(page).toHaveScreenshot("groups.png", { maxDiffPixelRatio });
+for (const name of ["basic", "pie"]) {
+    test(`start ${name} and add a track`, async ({ page }) => {
+        await page.goto(name === "basic" ? "/" : `/?xml=plotly_${name}`);
+        await plotted(page);
+        await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await page.getByRole("button", { name: "Add New Track" }).click();
+        await plotted(page, 2);
+        await expect.soft(page).toHaveScreenshot(`${name}_add_track.png`, { maxDiffPixelRatio });
+    });
+}
 
-    // start heatmap
-    await page.goto("/?xml=plotly_heatmap");
-    await expect(page).toHaveScreenshot("heatmap.png", { maxDiffPixelRatio });
+for (const name of ["box", "groups", "heatmap", "histogram", "surface", "volcano"]) {
+    test(`start ${name}`, async ({ page }) => {
+        await page.goto(`/?xml=plotly_${name}`);
+        await plotted(page);
+        await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+    });
+}
 
-    // start histogram
-    await page.goto("/?xml=plotly_histogram");
-    await expect(page).toHaveScreenshot("histogram.png", { maxDiffPixelRatio });
+test("basic bars, lines and scatter", async ({ page }) => {
+    await openVariant(
+        page,
+        "plotly",
+        [
+            { type: "bar", name: "Depth", label: "0", y: "5" },
+            { type: "lines", name: "Score", label: "0", y: "6" },
+        ],
+        2,
+    );
+    await expect.soft(page).toHaveScreenshot("basic_bar_lines.png", { maxDiffPixelRatio });
 
-    // start pie
-    await page.goto("/?xml=plotly_pie");
-    await expect(page).toHaveScreenshot("pie.png", { maxDiffPixelRatio });
-    await page.getByRole("button", { name: "Add New Track" }).click();
-    await expect(page).toHaveScreenshot("pie_add_track.png", { maxDiffPixelRatio });
+    await openVariant(page, "plotly", [{ type: "scatter", name: "Score by fold change", label: "0", x: "3", y: "6" }]);
+    await expect.soft(page).toHaveScreenshot("basic_scatter.png", { maxDiffPixelRatio });
+});
 
-    // start surface
-    await page.goto("/?xml=plotly_surface");
-    await expect(page).toHaveScreenshot("surface.png", { maxDiffPixelRatio });
+test("volcano with up and down regulated features", async ({ page }) => {
+    await openVariant(page, "plotly_volcano", [{ name: "Drug vs control", label: "0", x: "3", y: "4" }], 3);
+    await expect.soft(page).toHaveScreenshot("volcano_regulated.png", { maxDiffPixelRatio });
+});
 
-    // start volcano
-    await page.goto("/?xml=plotly_volcano");
-    await expect(page).toHaveScreenshot("volcano.png", { maxDiffPixelRatio });
+test("box plot with categories and groups", async ({ page }) => {
+    await openVariant(page, "plotly_box", [{ name: "Depth", y: "5", category: "1", group: "2" }], 2);
+    await expect.soft(page).toHaveScreenshot("box_categories_groups.png", { maxDiffPixelRatio });
+
+    await openVariant(
+        page,
+        "plotly_box",
+        [
+            { name: "Depth", y: "5", category: "1", group: "2" },
+            { name: "Score", y: "6", category: "1", group: "2" },
+        ],
+        4,
+    );
+    await expect.soft(page).toHaveScreenshot("box_tracks_groups.png", { maxDiffPixelRatio });
+});
+
+test("box plot aligns a split track and a grouped track separately", async ({ page }) => {
+    await openVariant(
+        page,
+        "plotly_box",
+        [
+            { name: "Depth", y: "5", category: "1" },
+            { name: "Score", y: "6", group: "2" },
+        ],
+        3,
+    );
+    const boxes = await page.evaluate(() =>
+        document.querySelector(".js-plotly-plot").calcdata.map(([box]) => ({ offset: box.t.bPos, width: box.t.bdPos })),
+    );
+    expect(boxes[0].offset).toBe(0);
+    expect(boxes[1].offset).toBeCloseTo(-boxes[2].offset);
+    expect(boxes[1].width).toBeCloseTo(boxes[0].width / 2);
+    expect(boxes[2].width).toBeCloseTo(boxes[0].width / 2);
+    await expect.soft(page).toHaveScreenshot("box_mixed_tracks.png", { maxDiffPixelRatio });
+});
+
+test("scatter plot colored by groups in panels", async ({ page }) => {
+    await openVariant(
+        page,
+        "plotly_groups",
+        [
+            { name: "Treatment", group: "2", x: "5", y: "6" },
+            { name: "Site", group: "1", x: "5", y: "6" },
+        ],
+        5,
+    );
+    await expect.soft(page).toHaveScreenshot("groups_panels.png", { maxDiffPixelRatio });
+});
+
+test("histogram of two tracks", async ({ page }) => {
+    await openVariant(
+        page,
+        "plotly_histogram",
+        [
+            { name: "Depth", x: "5" },
+            { name: "Score", x: "6" },
+        ],
+        2,
+    );
+    await expect.soft(page).toHaveScreenshot("histogram_tracks.png", { maxDiffPixelRatio });
+});
+
+test("pie charts summing values per label", async ({ page }) => {
+    await openVariant(
+        page,
+        "plotly_pie",
+        [
+            { name: "Depth by site", labels: "1", values: "5" },
+            { name: "Depth by treatment", labels: "2", values: "5" },
+        ],
+        2,
+    );
+    await expect.soft(page).toHaveScreenshot("pie_labels.png", { maxDiffPixelRatio });
 });
 
 for (const dataLineOffset of [0, 1]) {
@@ -57,7 +144,7 @@ for (const dataLineOffset of [0, 1]) {
         await page.goto("/");
         await page.waitForFunction(() => document.querySelector(".js-plotly-plot")?.data?.length > 0);
         const y = await page.evaluate(() => document.querySelector(".js-plotly-plot").data[0].y);
-        const expected = DATASET_COLUMNS_NUMBER.data.slice(dataLineOffset).map((row) => row[0]);
+        const expected = DATASET_COLUMNS_MATRIX.data.slice(dataLineOffset).map((row) => row[1]);
         expect(y).toEqual(expected);
     });
 }
