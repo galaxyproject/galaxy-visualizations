@@ -119,7 +119,7 @@ async function dragAndDropDataset(page, datasetId, datasetName) {
     );
 }
 
-test("basic load and drag-drop dataset", async ({ page }) => {
+async function routeGalaxy(page) {
     const routes = [
         {
             url: "**/api/histories/history_id/contents?**",
@@ -144,6 +144,10 @@ test("basic load and drag-drop dataset", async ({ page }) => {
             });
         });
     }
+}
+
+test("basic load and drag-drop dataset", async ({ page }) => {
+    await routeGalaxy(page);
     await routeGenome(page);
     const messages = [];
     page.on("console", (msg) => messages.push(msg.text()));
@@ -162,4 +166,24 @@ test("basic load and drag-drop dataset", async ({ page }) => {
     const accepted = messages.some((msg) => msg.includes("[igv] Dropped Tracks"));
     expect(accepted).toBeTruthy();
     await expect(page).toHaveScreenshot("3.png", { threshold: 0 });
+});
+
+test("loads a fasta genome from the history without requesting an index", async ({ page }) => {
+    await routeGalaxy(page);
+    await routeGenome(page);
+    const indexRequests = [];
+    page.on("request", (request) => request.url().includes("/metadata_file") && indexRequests.push(request.url()));
+    const messages = [];
+    page.on("console", (msg) => messages.push(msg.text()));
+    const settings = {
+        source: {
+            origin: "history",
+            genome: { id: "__test_pw_genome__", name: "__test_pw_genome__", extension: "fasta" },
+        },
+    };
+    await page.goto(`/?dataset_id=__test_pw__&settings=${encodeURIComponent(JSON.stringify(settings))}`);
+    const chromosomes = page.locator(".igv-chromosome-select-widget-container select option");
+    await expect(chromosomes).toContainText(["chrM", "chr22"]);
+    expect(indexRequests).toEqual([]);
+    expect(messages.some((msg) => msg.includes("Failed to load genome"))).toBe(false);
 });
