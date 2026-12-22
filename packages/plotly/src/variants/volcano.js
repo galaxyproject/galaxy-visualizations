@@ -1,6 +1,7 @@
 import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
 import { columnsWarning } from "@/columnsWarning";
+import { filled } from "@/filled";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
 
@@ -17,8 +18,8 @@ export function classifyPoints(labels, foldChanges, pValues, foldThreshold, pThr
         if (Number.isFinite(fold) && p >= 0 && p <= 1) {
             const significant = p < pThreshold && Math.abs(fold) >= foldThreshold && fold !== 0;
             const key = significant ? (fold > 0 ? "up" : "down") : "none";
-            const label = labels?.[index] ?? `${index + 1}`;
-            const point = { fold, label: String(label), p, score: 0 };
+            const label = labels && filled(labels[index]) ? String(labels[index]) : `${index + 1}`;
+            const point = { fold, label, p, score: 0 };
             if (p > 0) {
                 point.score = -Math.log10(p);
                 result.maxScore = Math.max(result.maxScore, point.score);

@@ -61,8 +61,14 @@ describe("classifyPoints", () => {
     });
 
     it("numbers a row whose label cell is blank instead of naming it null", () => {
-        const blank = classifyPoints(["GENE", null], [2, 3], [0.01, 0.01], 1, 0.05);
-        expect(blank.up.map((point) => point.label)).toEqual(["GENE", "2"]);
+        const blank = classifyPoints(
+            ["GENE", null, undefined, "", "  ", 0],
+            [2, 3, 4, 5, 6, 7],
+            Array(6).fill(0.01),
+            1,
+            0.05,
+        );
+        expect(blank.up.map((point) => point.label)).toEqual(["GENE", "2", "3", "4", "5", "0"]);
     });
 
     it("counts no change as neither up nor down when the fold threshold is 0", () => {
