@@ -1,0 +1,86 @@
+{
+ "version": "0.1.2",
+ "datatype": "cell",
+ "tree": [
+  {
+   "name": "Clusters",
+   "children": [
+    {
+     "name": "A",
+     "set": [
+      "cell0",
+      "cell3",
+      "cell6",
+      "cell9",
+      "cell12",
+      "cell15",
+      "cell18",
+      "cell21",
+      "cell24",
+      "cell27",
+      "cell30",
+      "cell33",
+      "cell36",
+      "cell39",
+      "cell42",
+      "cell45",
+      "cell48",
+      "cell51",
+      "cell54",
+      "cell57"
+     ]
+    },
+    {
+     "name": "B",
+     "set": [
+      "cell1",
+      "cell4",
+      "cell7",
+      "cell10",
+      "cell13",
+      "cell16",
+      "cell19",
+      "cell22",
+      "cell25",
+      "cell28",
+      "cell31",
+      "cell34",
+      "cell37",
+      "cell40",
+      "cell43",
+      "cell46",
+      "cell49",
+      "cell52",
+      "cell55",
+      "cell58"
+     ]
+    },
+    {
+     "name": "C",
+     "set": [
+      "cell2",
+      "cell5",
+      "cell8",
+      "cell11",
+      "cell14",
+      "cell17",
+      "cell20",
+      "cell23",
+      "cell26",
+      "cell29",
+      "cell32",
+      "cell35",
+      "cell38",
+      "cell41",
+      "cell44",
+      "cell47",
+      "cell50",
+      "cell53",
+      "cell56",
+      "cell59"
+     ]
+    }
+   ]
+  }
+ ]
+}
