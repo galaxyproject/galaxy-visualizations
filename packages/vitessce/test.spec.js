@@ -13,6 +13,9 @@ test("renders embeddings and cell sets from a config", async ({ page }) => {
         const name = new URL(route.request().url()).pathname.slice(1);
         route.fulfill({ status: 200, contentType: "application/json", body: fs.readFileSync(`./test-data/${name}`) });
     });
+    await page.route("https://data-1.vitessce.io/**", (route) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
+    );
     const errors = [];
     page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
     await page.goto("/?dataset_id=__test__");
