@@ -1,0 +1,24 @@
+{
+    "extension": "tabular",
+    "name": "variants.tabular",
+    "metadata_columns": 7,
+    "metadata_column_names": [
+        "gene",
+        "site",
+        "treatment",
+        "log2fc",
+        "pvalue",
+        "depth",
+        "score"
+    ],
+    "metadata_column_types": [
+        "str",
+        "str",
+        "str",
+        "float",
+        "float",
+        "float",
+        "float"
+    ],
+    "metadata_data_lines": 24
+}
