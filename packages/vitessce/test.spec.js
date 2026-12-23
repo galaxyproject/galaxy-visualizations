@@ -24,5 +24,5 @@ test("renders embeddings and cell sets from a config", async ({ page }) => {
     await expect(page.getByRole("button", { name: "Open error info" })).toHaveCount(0);
     await page.waitForTimeout(1000);
     expect(errors).toEqual([]);
-    await expect(page).toHaveScreenshot("config.png", { maxDiffPixelRatio: 0 });
+    await expect(page).toHaveScreenshot("config.png");
 });

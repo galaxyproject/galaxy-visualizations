@@ -19,6 +19,6 @@ for (const name of DATASETS) {
         await expect(page.locator("#app strong")).toHaveCount(0);
         await page.waitForTimeout(1000);
         expect(errors).toEqual([]);
-        await expect(page).toHaveScreenshot(`${id}_${extension}.png`, { maxDiffPixelRatio: 0 });
+        await expect(page).toHaveScreenshot(`${id}_${extension}.png`);
     });
 }

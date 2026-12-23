@@ -4,8 +4,6 @@ import fs from "fs";
 const TEST_CIF = fs.readFileSync("./test-data/test.cif");
 const TEST_PDB = fs.readFileSync("./test-data/test.pdb");
 
-const maxDiffPixelRatio = 0;
-
 const FORMATS = {
     cif: "test-core.cif",
     gro: "test.gro",
@@ -31,11 +29,11 @@ test("basic", async ({ page }) => {
 
     await page.goto("/");
     await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30000 });
-    await expect(page).toHaveScreenshot("test_pdb.png", { mask: [page.locator(".msp-log")], maxDiffPixelRatio });
+    await expect(page).toHaveScreenshot("test_pdb.png", { mask: [page.locator(".msp-log")] });
 
     await page.goto("/?dataset_id=__cif__");
     await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30000 });
-    await expect(page).toHaveScreenshot("test_cif.png", { mask: [page.locator(".msp-log")], maxDiffPixelRatio });
+    await expect(page).toHaveScreenshot("test_cif.png", { mask: [page.locator(".msp-log")] });
 });
 
 for (const [extension, file] of Object.entries(FORMATS)) {

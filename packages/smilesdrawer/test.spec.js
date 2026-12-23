@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const maxDiffPixelRatio = 0;
 
 const TESTS = {
     1: { file: "1.smi", molecules: 2, failed: 0, columns: 2 },
@@ -32,7 +31,7 @@ test("basic", async ({ page }) => {
             "grid-template-columns",
             new RegExp(`^(\\S+ ){${fixture.columns - 1}}\\S+$`),
         );
-        await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await expect(page).toHaveScreenshot(`${name}.png`);
     }
 });
 

@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const maxDiffPixelRatio = 0;
 
 const TESTS = {
     "test-intra": { file: "test-intra.json", extension: "json" },
@@ -52,7 +51,7 @@ test("basic", async ({ page }) => {
                 { intervals: [500], timeout: 30000 },
             )
             .toBe(true);
-        await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await expect(page).toHaveScreenshot(`${name}.png`);
     }
 
     const viewer = page.frameLocator("#varri-viewer");

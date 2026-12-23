@@ -6,7 +6,11 @@ test("lists the file and shows a dataset as a heatmap", async ({ page }) => {
         route.fulfill({ status: 200, contentType: "application/json", body: fs.readFileSync("./test-data/meta.json") }),
     );
     await page.route("**/api/datasets/__test__/content/data?**", (route) =>
-        route.fulfill({ status: 200, contentType: "application/octet-stream", body: fs.readFileSync("./test-data/DS1.bin") }),
+        route.fulfill({
+            status: 200,
+            contentType: "application/octet-stream",
+            body: fs.readFileSync("./test-data/DS1.bin"),
+        }),
     );
     const errors = [];
     page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
@@ -18,5 +22,5 @@ test("lists the file and shows a dataset as a heatmap", async ({ page }) => {
     await expect(page.locator('abbr[title="12"]')).not.toHaveCount(0);
     await page.waitForTimeout(1000);
     expect(errors).toEqual([]);
-    await expect(page).toHaveScreenshot("heatmap.png", { maxDiffPixelRatio: 0 });
+    await expect(page).toHaveScreenshot("heatmap.png");
 });
