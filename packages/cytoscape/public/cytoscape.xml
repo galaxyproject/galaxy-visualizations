@@ -316,6 +316,9 @@
         <test>
             <param name="dataset_id" value="http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.cytoscapejson" ftype="cytoscapejson" />
         </test>
+        <test>
+            <param name="dataset_id" value="http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.sif" ftype="sif" />
+        </test>
     </tests>
     <help format="markdown"><![CDATA[
 # What is Cytoscape Viewer?
