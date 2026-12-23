@@ -42,6 +42,7 @@ for (const name of ["basic", "pie"]) {
         await plotted(page, 2);
         await expect(page.getByText(/^Select a column for .* on every track\.$/)).toHaveCount(0);
         await page.locator(".overflow-y-auto").evaluateAll((panels) => panels.forEach((panel) => panel.scrollTo(0, 0)));
+        await page.mouse.move(0, 0);
         await expect.soft(page).toHaveScreenshot(`${name}_add_track.png`);
     });
 }
