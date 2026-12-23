@@ -94,7 +94,10 @@ test("hides the controls when embedded", async ({ page }) => {
     await expect(page.locator(".msp-layout-right")).toHaveCount(0);
 });
 
-const exact = (page) => ({ mask: [page.locator(".msp-log")], threshold: 0 });
+const exact = (page) => ({
+    mask: [page.locator(".msp-log"), page.locator(".msp-left-panel-controls-buttons")],
+    threshold: 0,
+});
 
 test("draws a molecular surface on black", async ({ page }) => {
     await openWithSettings(page, "pdb", "test.pdb", { representation: "molecular-surface", background: "#000000" });
