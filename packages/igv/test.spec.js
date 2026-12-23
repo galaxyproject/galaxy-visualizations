@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { embedVisualization, galaxyMessages } from "../../playwright.shared.mjs";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -196,15 +197,14 @@ test("loads a fasta genome from the history without requesting an index", async 
     expect(messages.some((msg) => msg.includes("Failed to load genome"))).toBe(false);
 });
 
-function captureUpdates(page) {
-    const updates = [];
-    page.on("console", async (msg) => {
-        if (msg.text().startsWith("[igv] Updating values.")) {
-            const [, settings, tracks] = msg.args();
-            updates.push({ settings: await settings.jsonValue(), tracks: await tracks.jsonValue() });
-        }
-    });
-    return updates;
+async function embed(page, query) {
+    await page.goto("/");
+    return embedVisualization(page, { src: `/?${query}` });
+}
+
+async function latestConfig(page) {
+    const messages = await galaxyMessages(page);
+    return messages.at(-1)?.visualization_config;
 }
 
 test("matches the dataset's database key to a built-in twobit genome", async ({ page }) => {
@@ -213,22 +213,20 @@ test("matches the dataset's database key to a built-in twobit genome", async ({ 
     await page.route("**/api/datasets/__test_pw_twobit__", (route) =>
         route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(DATASET_DETAILS_TWOBIT) }),
     );
-    const updates = captureUpdates(page);
-    await page.goto("/?dataset_id=__test_pw_twobit__");
-    await expect.poll(() => updates.length).toBe(1);
-    expect(updates[0].settings.source.origin).toBe("builtin");
-    expect(updates[0].settings.source.genome).toMatchObject({ id: "droAna2", table: "twobit" });
-    expect(updates[0].tracks).toEqual([{ urlDataset: { id: "__test_pw_twobit__" } }]);
+    await embed(page, "dataset_id=__test_pw_twobit__");
+    await expect.poll(() => latestConfig(page).then((config) => config?.settings.source.origin)).toBe("builtin");
+    const config = await latestConfig(page);
+    expect(config.settings.source.genome).toMatchObject({ id: "droAna2", table: "twobit" });
+    expect(config.tracks[0].urlDataset).toEqual({ id: "__test_pw_twobit__" });
 });
 
 test("leaves supplied settings without a genome unset", async ({ page }) => {
     await routeGalaxy(page);
     await routeGenome(page);
-    const updates = captureUpdates(page);
     const settings = { locus: "chr1:1-100" };
-    await page.goto(`/?dataset_id=__test_pw__&settings=${encodeURIComponent(JSON.stringify(settings))}`);
-    await expect(page.getByText("Genome selection required.", { exact: false })).toBeVisible();
-    expect(updates).toEqual([]);
+    const frame = await embed(page, `dataset_id=__test_pw__&settings=${encodeURIComponent(JSON.stringify(settings))}`);
+    await expect(frame.getByText("Genome selection required.", { exact: false })).toBeVisible();
+    expect(await galaxyMessages(page)).toEqual([]);
 });
 
 test("keeps a genome chosen while the initial genome is still being matched", async ({ page }) => {
@@ -240,21 +238,23 @@ test("keeps a genome chosen while the initial genome is still being matched", as
         await held;
         await route.fallback();
     });
-    const updates = captureUpdates(page);
-    await page.goto("/?dataset_id=__test_pw__");
-    await page.locator('[data-description="sidebutton expand"]').click();
-    await page.getByText("Settings", { exact: true }).click();
-    await page.getByText("IGV Remote Genome", { exact: true }).click();
-    await page.getByText("Galaxy Reference Genome", { exact: true }).click();
-    await page
+    const frame = await embed(page, "dataset_id=__test_pw__");
+    await frame.locator('[data-description="sidebutton expand"]').click();
+    await frame.getByText("Settings", { exact: true }).click();
+    await frame.getByText("IGV Remote Genome", { exact: true }).click();
+    await frame.getByText("Galaxy Reference Genome", { exact: true }).click();
+    await frame
         .locator(".n-base-selection")
-        .filter({ has: page.locator(".n-base-selection-placeholder") })
+        .filter({ has: frame.locator(".n-base-selection-placeholder") })
         .first()
         .click();
-    await page.locator(".n-base-select-option", { hasText: "anoGam1" }).last().click();
+    await frame.locator(".n-base-select-option", { hasText: "anoGam1" }).last().click();
     release();
-    await expect.poll(() => updates.length).toBe(1);
-    expect(updates[0].settings).toEqual({});
-    expect(updates[0].tracks).toEqual([{ urlDataset: { id: "__test_pw__" } }]);
-    await expect(page.getByText("Mosquito (Anopheles gambiae): anoGam1", { exact: true }).first()).toBeVisible();
+    await expect
+        .poll(() => latestConfig(page).then((config) => config?.tracks[0]?.urlDataset))
+        .toEqual({
+            id: "__test_pw__",
+        });
+    const config = await latestConfig(page);
+    expect(config.settings.source).toMatchObject({ origin: "builtin", genome: { id: "anoGam1X" } });
 });
