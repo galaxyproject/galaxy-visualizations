@@ -26,7 +26,7 @@ interface Dataset {
 }
 
 interface Track {
-    name: string;
+    name?: string;
     order?: number;
     [key: string]: TrackValue;
 }
@@ -41,8 +41,8 @@ const props = defineProps<{
     isNew: boolean;
     root: string;
     settings: {
-        locus: string;
-        source: {
+        locus?: string;
+        source?: {
             genome: any;
             origin: string;
         };
@@ -89,7 +89,7 @@ watch(
 );
 
 async function create() {
-    if (props.settings.source.genome) {
+    if (props.settings.source?.genome) {
         await loadGenome();
     } else if (props.isNew && props.datasetId) {
         // match database key to genomes
@@ -162,9 +162,9 @@ async function findGenome(dbkey: string) {
 
 function getGenome() {
     message.value = "";
-    const genome = props.settings.source.genome;
+    const genome = props.settings.source?.genome;
     if (genome) {
-        const origin = props.settings.source.origin;
+        const origin = props.settings.source?.origin;
         if (origin === "igv") {
             return genome;
         } else if (origin === "history") {
