@@ -2,7 +2,7 @@
 import Cytoscape, { type Core, type ElementDefinition, type ElementsDefinition } from "cytoscape";
 import { onMounted, onUnmounted, ref, watch } from "vue";
 
-import { parseSIF, runSearchAlgorithm, runTraversalType, styleGenerator } from "./utils";
+import { layoutName, parseSIF, runSearchAlgorithm, runTraversalType, type SearchState, styleGenerator } from "./utils";
 
 const TEST_URL = "http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.cytoscapejson";
 
@@ -30,13 +30,22 @@ const viewport = ref(null);
 
 const cytoscape = ref<Core | null>(null);
 const dataset = ref<ElementsDefinition | ElementDefinition[]>();
+const searchState: SearchState = {};
+
+function onResize() {
+    cytoscape.value?.resize();
+}
 
 async function render() {
+    clearTimeout(searchState.timer);
+    searchState.astar_root = undefined;
+    searchState.astar_destination = undefined;
+    cytoscape.value?.destroy();
     cytoscape.value = Cytoscape({
         container: viewport.value,
         elements: dataset.value,
         layout: {
-            name: props.settings.layout_name,
+            name: layoutName(props.settings.layout_name, dataset.value),
             idealEdgeLength: () => 100,
             nodeOverlap: 20,
         },
@@ -57,7 +66,7 @@ async function render() {
         const traversal_type = props.settings.graph_traversal;
 
         if (cytoscape.value && search_algorithm) {
-            runSearchAlgorithm(cytoscape.value, ele.id(), search_algorithm);
+            runSearchAlgorithm(cytoscape.value, ele.id(), search_algorithm, searchState, props.settings.directed);
         } else if (cytoscape.value && traversal_type) {
             runTraversalType(cytoscape.value, ele.id(), traversal_type);
         }
@@ -92,16 +101,12 @@ watch(
 onMounted(async () => {
     await getDataset();
     await render();
-    window.addEventListener("resize", function () {
-        cytoscape.value?.resize();
-    });
+    window.addEventListener("resize", onResize);
 });
 
 onUnmounted(() => {
-    window.removeEventListener("resize", function () {
-        console.log("Removing resize event listener");
-    });
-
+    window.removeEventListener("resize", onResize);
+    clearTimeout(searchState.timer);
     cytoscape.value?.destroy();
 });
 </script>

@@ -4,6 +4,7 @@ import {
     type Core,
     type Stylesheet,
     type ElementDefinition,
+    type ElementsDefinition,
 } from "cytoscape";
 
 // Add a node
@@ -83,9 +84,35 @@ export function parseSIF(text: string) {
     return { content: toDataArr(nodes, links) };
 }
 
-export function runSearchAlgorithm(cytoscape: Core, rootId: string, type: string, self?: any) {
+export type SearchState = {
+    astar_root?: string;
+    astar_destination?: string;
+    timer?: ReturnType<typeof setTimeout>;
+};
+
+export function hasPositions(elements: ElementsDefinition | ElementDefinition[] | undefined) {
+    const nodes = Array.isArray(elements) ? elements : (elements?.nodes ?? []);
+    return nodes.some((element) => element.position !== undefined);
+}
+
+export function layoutName(name: string, elements: ElementsDefinition | ElementDefinition[] | undefined) {
+    return name === "preset" && !hasPositions(elements) ? "grid" : name;
+}
+
+export function runSearchAlgorithm(
+    cytoscape: Core,
+    rootId: string,
+    type: string,
+    self: SearchState = {},
+    directed: boolean = true,
+) {
     let algorithm: any;
     let i = 0;
+
+    if (type !== "astar" || !self.astar_root) {
+        clearTimeout(self.timer);
+        cytoscape.elements().removeClass("searchpath");
+    }
 
     function selectNextElement() {
         if (i < algorithm.path.length) {
@@ -94,19 +121,19 @@ export function runSearchAlgorithm(cytoscape: Core, rootId: string, type: string
             i++;
             // Animate the edges and nodes coloring
             // of the path with a delay of 500ms
-            setTimeout(selectNextElement, 500);
+            self.timer = setTimeout(selectNextElement, 500);
         }
     }
 
     switch (type) {
         // Breadth First Search
         case "bfs":
-            algorithm = cytoscape.elements().bfs({ root: "#" + rootId, directed: true });
+            algorithm = cytoscape.elements().bfs({ root: "#" + rootId, directed });
             selectNextElement();
             break;
         // Depth First Search
         case "dfs":
-            algorithm = cytoscape.elements().dfs({ root: "#" + rootId, directed: true });
+            algorithm = cytoscape.elements().dfs({ root: "#" + rootId, directed });
             selectNextElement();
             break;
         // A* search
@@ -120,9 +147,12 @@ export function runSearchAlgorithm(cytoscape: Core, rootId: string, type: string
             if (self.astar_root && self.astar_destination) {
                 algorithm = cytoscape
                     .elements()
-                    .aStar({ root: "#" + self.astar_root, goal: "#" + self.astar_destination, directed: true });
+                    .aStar({ root: "#" + self.astar_root, goal: "#" + self.astar_destination, directed });
+                self.astar_root = undefined;
+                self.astar_destination = undefined;
                 selectNextElement();
             }
+            break;
         default:
             return;
     }
@@ -161,6 +191,7 @@ export function runTraversalType(cytoscape: Core, rootId: string, type: string) 
     }
 
     // Add CSS class for selected nodes and edges
+    cytoscape.elements().removeClass("searchpath");
     nodeCollection.edges().addClass("searchpath");
     nodeCollection.nodes().addClass("searchpath");
 }
@@ -187,7 +218,8 @@ export function styleGenerator(settings: any): Stylesheet[] {
         {
             selector: "edge",
             style: {
-                "curve-style": settings.curve_style,
+                "curve-style":
+                    settings.directed && settings.curve_style === "haystack" ? "straight" : settings.curve_style,
                 "haystack-radius": 0,
                 width: 3,
                 opacity: 1,
