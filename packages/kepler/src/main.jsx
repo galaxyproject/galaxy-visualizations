@@ -116,7 +116,8 @@ async function render() {
             options: buildOptions(tracks, viewport, settings, incoming.visualization_embedded === true),
         };
         const rootElement = createRoot(appElement);
-        rootElement.render(<KeplerApp store={storeFactory([applyAfterFit(viewport)])} payload={payload} />);
+        const size = { width: window.innerWidth, height: window.innerHeight };
+        rootElement.render(<KeplerApp store={storeFactory([applyAfterFit(viewport)], size)} payload={payload} />);
     } catch (err) {
         console.error(err);
         const title = document.createElement("h3");

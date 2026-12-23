@@ -2,9 +2,10 @@ import { createStore, combineReducers, applyMiddleware, compose } from "redux";
 import { INITIAL_UI_STATE, keplerGlReducer, enhanceReduxMiddleware } from "@kepler.gl/reducers";
 import { thunk } from "redux-thunk";
 
-function storeFactory(middlewares = []) {
-    // Use the Kepler reducer with the side panel hidden on start up
+function storeFactory(middlewares = [], size = {}) {
+    // Use the Kepler reducer sized to the page, with the side panel hidden on start up
     const customizedKeplerReducer = keplerGlReducer.initialState({
+        mapState: size,
         uiState: {
             activeSidePanel: null,
             currentModal: null,
