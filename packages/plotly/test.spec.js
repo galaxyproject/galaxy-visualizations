@@ -37,8 +37,9 @@ for (const name of ["basic", "pie"]) {
                 .click();
             await page
                 .locator(".n-base-select-option", { hasText: new RegExp(`^${column}$`) })
-                .last()
+                .filter({ visible: true })
                 .click();
+            await expect(page.locator(".n-base-select-menu").filter({ visible: true })).toHaveCount(0);
         }
         await plotted(page, 2);
         await expect(page.getByText(/^Select a column for .* on every track\.$/)).toHaveCount(0);
