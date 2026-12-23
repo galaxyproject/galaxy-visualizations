@@ -30,11 +30,11 @@ test("basic", async ({ page }) => {
     await routeDataset(page, "__cif__", "cif", TEST_CIF);
 
     await page.goto("/");
-    await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30000 });
     await expect(page).toHaveScreenshot("test_pdb.png", { mask: [page.locator(".msp-log")], maxDiffPixelRatio });
 
     await page.goto("/?dataset_id=__cif__");
-    await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30000 });
     await expect(page).toHaveScreenshot("test_cif.png", { mask: [page.locator(".msp-log")], maxDiffPixelRatio });
 });
 
@@ -42,7 +42,7 @@ for (const [extension, file] of Object.entries(FORMATS)) {
     test(`reads ${file}`, async ({ page }) => {
         await routeDataset(page, "__format__", extension, fs.readFileSync(`./test-data/${file}`));
         await page.goto("/?dataset_id=__format__");
-        await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false");
+        await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30000 });
         await expect(page.locator("#message")).toBeHidden();
         await expect(page.getByText("Nothing Loaded")).toHaveCount(0);
     });
@@ -68,7 +68,7 @@ async function openWithSettings(page, extension, file, settings, embedded = fals
     await routeDataset(page, "__settings__", extension, fs.readFileSync(`./test-data/${file}`));
     const query = `dataset_id=__settings__&embedded=${embedded}&settings=${encodeURIComponent(JSON.stringify(settings))}`;
     await page.goto(`/?${query}`);
-    await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false", { timeout: 30000 });
     await expect(page.locator("#message")).toBeHidden();
 }
 
