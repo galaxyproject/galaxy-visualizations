@@ -36,6 +36,14 @@ const DATASET_DETAILS_DROPPED = {
     metadata_dbkey: "hg38",
     name: "__test_pw_dropped__",
 };
+const DATASET_DETAILS_TWOBIT = {
+    extension: "bed",
+    hid: 4,
+    history_id: "history_id",
+    id: "__test_pw_twobit__",
+    metadata_dbkey: "droAna2",
+    name: "__test_pw_twobit__",
+};
 const DATASET_DETAILS_GENOME = {
     extension: "fasta",
     history_id: "history_id",
@@ -186,4 +194,67 @@ test("loads a fasta genome from the history without requesting an index", async 
     await expect(chromosomes).toContainText(["chrM", "chr22"]);
     expect(indexRequests).toEqual([]);
     expect(messages.some((msg) => msg.includes("Failed to load genome"))).toBe(false);
+});
+
+function captureUpdates(page) {
+    const updates = [];
+    page.on("console", async (msg) => {
+        if (msg.text().startsWith("[igv] Updating values.")) {
+            const [, settings, tracks] = msg.args();
+            updates.push({ settings: await settings.jsonValue(), tracks: await tracks.jsonValue() });
+        }
+    });
+    return updates;
+}
+
+test("matches the dataset's database key to a built-in twobit genome", async ({ page }) => {
+    await routeGalaxy(page);
+    await routeGenome(page);
+    await page.route("**/api/datasets/__test_pw_twobit__", (route) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(DATASET_DETAILS_TWOBIT) }),
+    );
+    const updates = captureUpdates(page);
+    await page.goto("/?dataset_id=__test_pw_twobit__");
+    await expect.poll(() => updates.length).toBe(1);
+    expect(updates[0].settings.source.origin).toBe("builtin");
+    expect(updates[0].settings.source.genome).toMatchObject({ id: "droAna2", table: "twobit" });
+    expect(updates[0].tracks).toEqual([{ urlDataset: { id: "__test_pw_twobit__" } }]);
+});
+
+test("leaves supplied settings without a genome unset", async ({ page }) => {
+    await routeGalaxy(page);
+    await routeGenome(page);
+    const updates = captureUpdates(page);
+    const settings = { locus: "chr1:1-100" };
+    await page.goto(`/?dataset_id=__test_pw__&settings=${encodeURIComponent(JSON.stringify(settings))}`);
+    await expect(page.getByText("Genome selection required.", { exact: false })).toBeVisible();
+    expect(updates).toEqual([]);
+});
+
+test("keeps a genome chosen while the initial genome is still being matched", async ({ page }) => {
+    await routeGalaxy(page);
+    await routeGenome(page);
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await page.route("https://s3.amazonaws.com/igv.org.genomes/genomes.json", async (route) => {
+        await held;
+        await route.fallback();
+    });
+    const updates = captureUpdates(page);
+    await page.goto("/?dataset_id=__test_pw__");
+    await page.locator('[data-description="sidebutton expand"]').click();
+    await page.getByText("Settings", { exact: true }).click();
+    await page.getByText("IGV Remote Genome", { exact: true }).click();
+    await page.getByText("Galaxy Reference Genome", { exact: true }).click();
+    await page
+        .locator(".n-base-selection")
+        .filter({ has: page.locator(".n-base-selection-placeholder") })
+        .first()
+        .click();
+    await page.locator(".n-base-select-option", { hasText: "anoGam1" }).last().click();
+    release();
+    await expect.poll(() => updates.length).toBe(1);
+    expect(updates[0].settings).toEqual({});
+    expect(updates[0].tracks).toEqual([{ urlDataset: { id: "__test_pw__" } }]);
+    await expect(page.getByText("Mosquito (Anopheles gambiae): anoGam1", { exact: true }).first()).toBeVisible();
 });
