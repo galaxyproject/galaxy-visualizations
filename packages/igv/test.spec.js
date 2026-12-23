@@ -218,6 +218,7 @@ test("matches the dataset's database key to a built-in twobit genome", async ({ 
     const config = await latestConfig(page);
     expect(config.settings.source.genome).toMatchObject({ id: "droAna2", table: "twobit" });
     expect(config.tracks[0].urlDataset).toEqual({ id: "__test_pw_twobit__" });
+    expect((await galaxyMessages(page)).at(-1).visualization_saved).toBe(true);
 });
 
 test("leaves supplied settings without a genome unset", async ({ page }) => {
@@ -257,4 +258,5 @@ test("keeps a genome chosen while the initial genome is still being matched", as
         });
     const config = await latestConfig(page);
     expect(config.settings.source).toMatchObject({ origin: "builtin", genome: { id: "anoGam1X" } });
+    expect((await galaxyMessages(page)).at(-1).visualization_saved).toBe(false);
 });

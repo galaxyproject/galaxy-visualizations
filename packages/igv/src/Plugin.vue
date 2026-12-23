@@ -105,7 +105,7 @@ async function create() {
             const newSettings = source && !props.settings.source?.genome ? { source } : {};
             const newTracks = props.tracks[0]?.urlDataset ? [] : [{ urlDataset: { id: props.datasetId } }];
             if (newSettings.source || newTracks.length > 0) {
-                emit("update", { settings: newSettings, tracks: newTracks });
+                emit("update", { settings: newSettings, tracks: newTracks, silent: true });
                 console.debug("[igv] Updating values.", newSettings, newTracks);
             }
         }

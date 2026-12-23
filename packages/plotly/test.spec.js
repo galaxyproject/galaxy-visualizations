@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { embedVisualization, galaxyMessages } from "../../playwright.shared.mjs";
 import DATASET_COLUMNS_MATRIX from "./test-data/api.datasets.columns.matrix.json" with { type: "json" };
 
 const maxDiffPixelRatio = 0;
@@ -52,6 +53,18 @@ for (const name of ["box", "groups", "heatmap", "histogram", "surface", "volcano
         await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
     });
 }
+
+test("keeps a new visualization saved while initializing its columns", async ({ page }) => {
+    await page.goto("/");
+    await embedVisualization(page, { src: "/?xml=plotly_groups" });
+    await expect
+        .poll(() => galaxyMessages(page).then((m) => m.at(-1)?.visualization_config.tracks[0]))
+        .toMatchObject({
+            x: "1",
+            y: "2",
+        });
+    expect((await galaxyMessages(page)).map((m) => m.visualization_saved)).toEqual([true]);
+});
 
 test("draws complete tracks around an incomplete one and leaves its unset column alone", async ({ page }) => {
     await openVariant(

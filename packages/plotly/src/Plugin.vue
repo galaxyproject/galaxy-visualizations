@@ -55,7 +55,7 @@ async function initialize() {
         const optionsList = await Promise.all(inputs.map((input) => getOptions(input, { datasetId: props.datasetId })));
         const tracks = props.tracks.map((track) => initialValues(inputs, optionsList, track));
         if (tracks.some((values) => Object.keys(values).length > 0)) {
-            emit("update", { tracks });
+            emit("update", { tracks, silent: true });
         }
     } catch (e) {
         console.debug("[plotly] Failed to initialize columns.", e);
