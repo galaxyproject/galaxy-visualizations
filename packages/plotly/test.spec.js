@@ -27,6 +27,7 @@ for (const name of ["basic", "pie"]) {
         const missing = name === "basic" ? ["Column: 3"] : ["Column: 1", "Column: 3"];
         await expect(page.getByText("Please select a column.")).toHaveCount(missing.length);
         await expect(page.getByText(/^Select a column for .* on every track\.$/)).toBeVisible();
+        expect(await page.evaluate(() => document.querySelector(".js-plotly-plot").data.length)).toBe(1);
         for (const column of missing) {
             await page
                 .locator(".n-base-selection")
@@ -51,6 +52,18 @@ for (const name of ["box", "groups", "heatmap", "histogram", "surface", "volcano
         await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
     });
 }
+
+test("draws complete tracks around an incomplete one and leaves its unset column alone", async ({ page }) => {
+    await openVariant(
+        page,
+        "plotly_histogram",
+        [{ name: "First", x: "1" }, { name: "Incomplete" }, { name: "Third", x: "2" }],
+        2,
+    );
+    await expect(page.getByText("Select a column for x on every track.")).toBeVisible();
+    const traces = await page.evaluate(() => document.querySelector(".js-plotly-plot").data.map((trace) => trace.name));
+    expect(traces).toEqual(["First (1)", "Third (3)"]);
+});
 
 test("basic bars, lines and scatter", async ({ page }) => {
     await openVariant(

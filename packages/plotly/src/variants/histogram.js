@@ -2,11 +2,11 @@ import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
 import { columnsWarning } from "@/columnsWarning";
 
-const KEYS = ["x"];
+export const KEYS = ["x"];
 
 const columnsStore = useColumnsStore();
 
-export default async function (datasetId, settings, tracks) {
+export default async function (datasetId, settings, tracks, positions = tracks.map((_, index) => index)) {
     const layout = {
         xaxis: {
             title: {
@@ -32,7 +32,7 @@ export default async function (datasetId, settings, tracks) {
             marker: {
                 color: track.color,
             },
-            name: `${track.name} (${index + 1})`,
+            name: `${track.name} (${positions[index] + 1})`,
             type: "histogram",
             x: columns.x,
         });

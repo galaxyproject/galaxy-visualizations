@@ -7,11 +7,11 @@ const MARGIN = 30;
 const XGAP = 0.1;
 const YGAP = 0.3;
 
-const KEYS = ["labels", "values"];
+export const KEYS = ["labels", "values"];
 
 const columnsStore = useColumnsStore();
 
-export default async function (datasetId, settings, tracks) {
+export default async function (datasetId, settings, tracks, positions = tracks.map((_, index) => index)) {
     const [dataStartOffset, columnsList] = await Promise.all([
         fetchDataStartOffset(datasetId),
         columnsStore.fetchColumns(datasetId, tracks, KEYS),
@@ -49,7 +49,7 @@ export default async function (datasetId, settings, tracks) {
             hoverinfo: settings.hoverinfo || "label+value+percent",
             labels: columnsData.labels,
             marker: { colors },
-            name: `${track.name} (${index + 1})`,
+            name: `${track.name} (${positions[index] + 1})`,
             sort: Boolean(settings.sort),
             textinfo: settings.textinfo || "label+percent",
             textposition: "inside",

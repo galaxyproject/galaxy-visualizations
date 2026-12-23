@@ -6,7 +6,7 @@ import { filled } from "@/filled";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
 
-const KEYS = ["group", "x", "y"];
+export const KEYS = ["group", "x", "y"];
 
 const columnsStore = useColumnsStore();
 const collator = new Intl.Collator(undefined, { numeric: true });
