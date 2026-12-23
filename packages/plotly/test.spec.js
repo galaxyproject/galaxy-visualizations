@@ -22,8 +22,24 @@ for (const name of ["basic", "pie"]) {
         await page.goto(name === "basic" ? "/" : `/?xml=plotly_${name}`);
         await plotted(page);
         await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await page.locator('[data-description="sidebutton expand"]').click();
         await page.getByRole("button", { name: "Add New Track" }).click();
+        const missing = name === "basic" ? ["Column: 3"] : ["Column: 1", "Column: 3"];
+        await expect(page.getByText("Please select a column.")).toHaveCount(missing.length);
+        await expect(page.getByText(/^Select a column for .* on every track\.$/)).toBeVisible();
+        for (const column of missing) {
+            await page
+                .locator(".n-base-selection")
+                .filter({ has: page.locator(".n-base-selection-placeholder") })
+                .first()
+                .click();
+            await page
+                .locator(".n-base-select-option", { hasText: new RegExp(`^${column}$`) })
+                .last()
+                .click();
+        }
         await plotted(page, 2);
+        await expect(page.getByText(/^Select a column for .* on every track\.$/)).toHaveCount(0);
         await expect.soft(page).toHaveScreenshot(`${name}_add_track.png`, { maxDiffPixelRatio });
     });
 }

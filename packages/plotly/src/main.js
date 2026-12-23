@@ -49,8 +49,10 @@ async function main() {
      * This initializes the Vue app, rendering the root component
      * and passing in any necessary props such as credentials.
      */
+    const incoming = JSON.parse(document.getElementById(container)?.dataset.incoming || "{}");
     createApp({
-        render: () => h(App, { collapse: true, container: container, credentials: process.env.credentials }),
+        render: () =>
+            h(App, { collapse: true, container: container, credentials: process.env.credentials, incoming: incoming }),
     }).mount(`#${container}`);
 }
 

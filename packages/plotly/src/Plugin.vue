@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { getOptions } from "galaxy-charts";
 import Plotly from "plotly.js-dist";
 import { onMounted, ref, watch } from "vue";
 
+import { initialValues } from "@/initialValues";
 import plotlyBasics from "@/variants/basics";
 import plotlyBox from "@/variants/box";
 import plotlyGroups from "@/variants/groups";
@@ -15,6 +17,8 @@ defineOptions({ inheritAttrs: false });
 
 const props = defineProps({
     datasetId: String,
+    inputs: Array,
+    isNew: Boolean,
     root: String,
     settings: Object,
     specs: Object,
@@ -29,6 +33,21 @@ const message = ref();
 const viewport = ref(null);
 
 let renderCount = 0;
+
+async function initialize() {
+    try {
+        const inputs = (props.inputs || []).filter(
+            (input) => input.type === "data_column" && String(input.optional) !== "true",
+        );
+        const optionsList = await Promise.all(inputs.map((input) => getOptions(input, { datasetId: props.datasetId })));
+        const tracks = props.tracks.map((track) => initialValues(inputs, optionsList, track));
+        if (tracks.some((values) => Object.keys(values).length > 0)) {
+            emit("update", { tracks });
+        }
+    } catch (e) {
+        console.debug("[plotly] Failed to initialize columns.", e);
+    }
+}
 
 async function render() {
     const current = ++renderCount;
@@ -76,7 +95,10 @@ async function render() {
     }
 }
 
-onMounted(() => {
+onMounted(async () => {
+    if (props.isNew) {
+        await initialize();
+    }
     render();
 });
 
