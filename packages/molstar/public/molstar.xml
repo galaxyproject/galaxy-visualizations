@@ -18,6 +18,141 @@
         <param required="true">dataset_id</param>
     </params>
     <entry_point entry_point_type="script" src="index.js" css="index.css" />
+    <settings>
+        <input>
+            <label>Representation</label>
+            <name>representation</name>
+            <help>How the structure is drawn, as a Mol* representation preset. Automatic picks by size and content. Cartoon draws proteins and nucleic acids as cartoon and ligands as ball-and-stick, atomic detail draws every atom as ball-and-stick, molecular surface draws the surface colored by entity, illustrative is a flat, outlined spacefill style with its own colors. Each choice also draws small molecules.</help>
+            <type>select</type>
+            <value>auto</value>
+            <data>
+                <data>
+                    <label>Automatic</label>
+                    <value>auto</value>
+                </data>
+                <data>
+                    <label>Cartoon</label>
+                    <value>polymer-and-ligand</value>
+                </data>
+                <data>
+                    <label>Atomic detail</label>
+                    <value>atomic-detail</value>
+                </data>
+                <data>
+                    <label>Molecular surface</label>
+                    <value>molecular-surface</value>
+                </data>
+                <data>
+                    <label>Illustrative</label>
+                    <value>illustrative</value>
+                </data>
+            </data>
+        </input>
+        <input>
+            <label>Color</label>
+            <name>color</name>
+            <help>What the colors show, as a Mol* color theme, for the automatic, cartoon and atomic detail representations. Molecular surface and illustrative keep their own colors. Automatic leaves the choice to the representation, usually by chain or entity. Element colors atoms by chemical element, residue by amino acid or nucleotide type, secondary structure by helix, sheet and coil, hydrophobicity by residue hydrophobicity, sequence position as a rainbow from first to last residue, and B-factor by atomic displacement (uncertainty) where the dataset records it.</help>
+            <type>select</type>
+            <value></value>
+            <data>
+                <data>
+                    <label>Automatic</label>
+                    <value></value>
+                </data>
+                <data>
+                    <label>Chain</label>
+                    <value>chain-id</value>
+                </data>
+                <data>
+                    <label>Entity</label>
+                    <value>entity-id</value>
+                </data>
+                <data>
+                    <label>Element</label>
+                    <value>element-symbol</value>
+                </data>
+                <data>
+                    <label>Residue</label>
+                    <value>residue-name</value>
+                </data>
+                <data>
+                    <label>Secondary structure</label>
+                    <value>secondary-structure</value>
+                </data>
+                <data>
+                    <label>Hydrophobicity</label>
+                    <value>hydrophobicity</value>
+                </data>
+                <data>
+                    <label>Sequence position</label>
+                    <value>sequence-id</value>
+                </data>
+                <data>
+                    <label>B-factor</label>
+                    <value>uncertainty</value>
+                </data>
+            </data>
+        </input>
+        <input>
+            <label>Structure</label>
+            <name>structure</name>
+            <help>Which structure is built from the model. Assembly shows the first biological assembly recorded in the dataset, or the model when none is recorded. Model shows the deposited coordinates (the asymmetric unit) as they are.</help>
+            <type>select</type>
+            <value>assembly</value>
+            <data>
+                <data>
+                    <label>Assembly</label>
+                    <value>assembly</value>
+                </data>
+                <data>
+                    <label>Model</label>
+                    <value>model</value>
+                </data>
+            </data>
+        </input>
+        <input>
+            <label>Hide hydrogens</label>
+            <name>hide_hydrogens</name>
+            <help>Hide hydrogen atoms in every representation.</help>
+            <type>boolean</type>
+            <value>false</value>
+        </input>
+        <input>
+            <label>Background</label>
+            <name>background</name>
+            <help>Background color of the 3D view.</help>
+            <type>select</type>
+            <value>#ffffff</value>
+            <data>
+                <data>
+                    <label>White</label>
+                    <value>#ffffff</value>
+                </data>
+                <data>
+                    <label>Black</label>
+                    <value>#000000</value>
+                </data>
+                <data>
+                    <label>Grey</label>
+                    <value>#808080</value>
+                </data>
+            </data>
+        </input>
+        <input>
+            <label>Illumination</label>
+            <name>illumination</name>
+            <help>Render with global illumination: soft shadows and ambient occlusion for a more realistic look, at a higher cost on slow devices.</help>
+            <type>boolean</type>
+            <value>false</value>
+        </input>
+        <input>
+            <label>Spin</label>
+            <name>spin</name>
+            <help>Rotate the structure continuously around the vertical axis.</help>
+            <type>boolean</type>
+            <value>false</value>
+        </input>
+    </settings>
     <tests>
         <test>
             <param name="dataset_id" label="Peptide as PDB" value="http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/newbox.pdb" ftype="pdb" />
@@ -44,6 +179,7 @@ After selecting a compatible dataset, you'll see a fully interactive 3D visualiz
 
 - **Real-Time 3D Rendering**: Explore structures smoothly at high performance, even for very large systems.
 - **Advanced Representations**: Display molecules as cartoons, surfaces, ball-and-stick, space-filling, and more.
+- **Starting View**: Choose the representation, coloring, structure, background, illumination and spin the viewer opens with.
 - **Chain, Ligand, and Atom Highlighting**: Focus on specific parts of the molecule using flexible selection tools.
 - **Animations and Morphing**: Animate models with multiple conformations (e.g., NMR ensembles).
 - **Volume Data Support**: View cryo-EM and density maps (MRC, DSN6) alongside atomic models.

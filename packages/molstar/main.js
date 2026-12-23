@@ -2,16 +2,21 @@ import axios from "axios";
 import "./main.css";
 import "molstar/build/viewer/molstar.css";
 import { Viewer } from "molstar/lib/apps/viewer/app";
+import { parseValues } from "galaxy-charts/runtime";
 
 const appElement = document.querySelector("#app");
 
 if (import.meta.env.DEV) {
+    const { parseXML } = await import("galaxy-charts-xml-parser");
     const pageUrl = new URL(window.location.href);
     const dataIncoming = {
         root: "/",
         visualization_config: {
             dataset_id: pageUrl.searchParams.get("dataset_id") || process.env.dataset_id || "__test__",
+            settings: JSON.parse(pageUrl.searchParams.get("settings") || "{}"),
         },
+        visualization_plugin: await parseXML("molstar.xml"),
+        visualization_embedded: pageUrl.searchParams.get("embedded") === "true",
     };
     appElement.setAttribute("data-incoming", JSON.stringify(dataIncoming));
 }
@@ -20,6 +25,8 @@ const incoming = JSON.parse(appElement?.getAttribute("data-incoming") || "{}");
 
 const datasetId = incoming.visualization_config.dataset_id;
 const root = incoming.root;
+const settings = parseValues(incoming.visualization_plugin?.settings, incoming.visualization_config.settings || {});
+const embedded = !!incoming.visualization_embedded;
 
 const dataUrl = `${root}api/datasets/${datasetId}/display`;
 const metaUrl = `${root}api/datasets/${datasetId}`;
@@ -59,8 +66,14 @@ async function create() {
             const content = await getData(dataUrl, "text");
             const loadFormat = mapToMolstarFormat(extension, content);
 
-            const viewer = await Viewer.create(viewerElement);
-            await viewer.loadStructureFromData(content, loadFormat, { dataLabel: dataset.name });
+            const viewer = await Viewer.create(viewerElement, {
+                viewportBackgroundColor: settings.background,
+                illumination: settings.illumination,
+                layoutShowControls: !embedded,
+                layoutShowSequence: !embedded,
+                layoutShowLog: !embedded,
+            });
+            await loadStructure(viewer.plugin, content, loadFormat, dataset.name);
             viewerElement.setAttribute("aria-busy", "false");
 
             if (viewer.plugin.managers.structure.hierarchy.current.structures.length > 0) {
@@ -75,6 +88,22 @@ async function create() {
         }
     } catch (error) {
         showMessage("Error loading dataset", error.message);
+    }
+}
+
+async function loadStructure(plugin, content, format, label) {
+    const data = await plugin.builders.data.rawData({ data: content, label });
+    const trajectory = await plugin.builders.structure.parseTrajectory(data, format);
+    await plugin.builders.structure.hierarchy.applyPreset(trajectory, "default", {
+        structure: { name: settings.structure, params: {} },
+        representationPreset: settings.representation,
+        representationPresetParams: {
+            ignoreHydrogens: settings.hide_hydrogens,
+            theme: { globalName: settings.color },
+        },
+    });
+    if (settings.spin) {
+        plugin.canvas3d?.setProps({ trackball: { animate: { name: "spin", params: { speed: 1 } } } });
     }
 }
 

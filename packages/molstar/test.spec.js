@@ -63,3 +63,65 @@ test("supports exactly the formats the plugin XML offers", async ({ page }) => {
         `Unsupported dataset format: cml. Supported formats: ${offered.join(", ")}`,
     );
 });
+
+async function openWithSettings(page, extension, file, settings, embedded = false) {
+    await routeDataset(page, "__settings__", extension, fs.readFileSync(`./test-data/${file}`));
+    const query = `dataset_id=__settings__&embedded=${embedded}&settings=${encodeURIComponent(JSON.stringify(settings))}`;
+    await page.goto(`/?${query}`);
+    await expect(page.locator("#molstar-viewer")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("#message")).toBeHidden();
+}
+
+test("applies the representation setting", async ({ page }) => {
+    await openWithSettings(page, "pdb", "test.pdb", { representation: "molecular-surface" });
+    await expect(page.locator(".msp-layout-right").getByText("Molecular Surface")).toBeVisible();
+});
+
+test("draws a small molecule with every offered representation", async ({ page }) => {
+    const xml = fs.readFileSync("./public/molstar.xml", "utf-8");
+    const block = xml.slice(xml.indexOf("<name>representation</name>"), xml.indexOf("<name>color</name>"));
+    const offered = [...block.matchAll(/<value>([^<]+)<\/value>/g)].map((match) => match[1]);
+    for (const representation of new Set(offered)) {
+        await openWithSettings(page, "sdf", "test.sdf", { representation });
+        await expect(page.locator(".msp-layout-right")).toContainText(
+            /Preset\s*Add[\s\S]*?(All|Ligand)\s*(Ball & Stick|Molecular Surface|Spacefill)/,
+        );
+    }
+});
+
+test("hides the controls when embedded", async ({ page }) => {
+    await openWithSettings(page, "pdb", "test.pdb", { background: "#000000" }, true);
+    await expect(page.locator(".msp-layout-right")).toHaveCount(0);
+});
+
+const exact = (page) => ({ mask: [page.locator(".msp-log")], threshold: 0 });
+
+test("draws a molecular surface on black", async ({ page }) => {
+    await openWithSettings(page, "pdb", "test.pdb", { representation: "molecular-surface", background: "#000000" });
+    await expect(page).toHaveScreenshot("surface.png", exact(page));
+});
+
+test("draws the illustrative style", async ({ page }) => {
+    await openWithSettings(page, "pdb", "test.pdb", { representation: "illustrative" });
+    await expect(page).toHaveScreenshot("illustrative.png", exact(page));
+});
+
+test("draws atomic detail without hydrogens colored by element", async ({ page }) => {
+    await openWithSettings(page, "sdf", "test.sdf", {
+        representation: "atomic-detail",
+        color: "element-symbol",
+        hide_hydrogens: true,
+    });
+    await expect(page).toHaveScreenshot("atomic.png", exact(page));
+});
+
+test("shows only the viewport when embedded with a cartoon colored by residue", async ({ page }) => {
+    await openWithSettings(
+        page,
+        "pdb",
+        "test.pdb",
+        { representation: "polymer-and-ligand", color: "residue-name", background: "#808080" },
+        true,
+    );
+    await expect(page).toHaveScreenshot("embedded.png", exact(page));
+});
