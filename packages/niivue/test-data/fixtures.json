@@ -1,0 +1,4 @@
+{
+    "/api/datasets/__test__": "api.datasets.details.json",
+    "/api/datasets/__test__/display?__filename=file.nii1.gz": "astrip.nii.gz"
+}
