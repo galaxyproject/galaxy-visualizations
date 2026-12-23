@@ -1,6 +1,5 @@
 import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
-import { columnsWarning } from "@/columnsWarning";
 import { filled } from "@/filled";
 import { toNumber } from "@/toNumber";
 import { groupColors, uniqueSorted } from "@/variants/groups";
@@ -108,5 +107,5 @@ export default async function (datasetId, settings, tracks, positions = tracks.m
             y: columns.y,
         }));
     }
-    return { data, layout, config, warning: columnsWarning(tracks, KEYS) };
+    return { data, layout, config };
 }

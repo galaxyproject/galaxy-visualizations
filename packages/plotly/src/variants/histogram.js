@@ -1,6 +1,5 @@
 import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
-import { columnsWarning } from "@/columnsWarning";
 
 export const KEYS = ["x"];
 
@@ -37,5 +36,5 @@ export default async function (datasetId, settings, tracks, positions = tracks.m
             x: columns.x,
         });
     });
-    return { data, layout, config, warning: columnsWarning(tracks, KEYS) };
+    return { data, layout, config };
 }

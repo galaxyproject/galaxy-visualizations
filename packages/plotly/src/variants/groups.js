@@ -1,7 +1,6 @@
 import { useColumnsStore } from "galaxy-charts";
 import { schemeColors } from "@/colorSchemes";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
-import { columnsWarning } from "@/columnsWarning";
 import { filled } from "@/filled";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
@@ -89,5 +88,5 @@ export default async function (datasetId, settings, tracks) {
             title: { text: settings.y_axis_label },
         };
     });
-    return { data, layout, config: { responsive: true }, warning: columnsWarning(tracks, KEYS) };
+    return { data, layout, config: { responsive: true } };
 }

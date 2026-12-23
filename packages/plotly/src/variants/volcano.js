@@ -1,6 +1,5 @@
 import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
-import { columnsWarning } from "@/columnsWarning";
 import { filled } from "@/filled";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
@@ -126,5 +125,5 @@ export default async function (datasetId, settings, tracks) {
             yaxis: `y${suffix}`,
         });
     });
-    return { data, layout, config: { responsive: true }, warning: columnsWarning(tracks, KEYS) };
+    return { data, layout, config: { responsive: true } };
 }

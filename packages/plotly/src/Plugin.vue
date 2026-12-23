@@ -3,7 +3,6 @@ import { getOptions, useColumnsStore } from "galaxy-charts";
 import Plotly from "plotly.js-dist";
 import { onMounted, ref, watch } from "vue";
 
-import { columnsWarning } from "@/columnsWarning";
 import { initialValues } from "@/initialValues";
 import * as plotlyBasics from "@/variants/basics";
 import * as plotlyBox from "@/variants/box";
@@ -73,7 +72,7 @@ async function render() {
     try {
         const { data, layout, config, warning } = await wrapper(props.datasetId, props.settings, drawn, positions);
         if (current === renderCount) {
-            message.value = (KEYS && columnsWarning(tracks, KEYS)) || warning || "";
+            message.value = warning || "";
             if (data?.length === 0) {
                 emit("update", { collapse: false });
             } else {
@@ -103,7 +102,9 @@ watch(
 </script>
 
 <template>
-    <div v-if="message" class="bg-sky-100 border border-sky-200 p-1 rounded text-sky-800 text-sm">
+    <div
+        v-if="message"
+        class="absolute bg-sky-100 border border-sky-200 left-0 m-2 p-1 right-0 rounded text-sky-800 text-sm top-0 z-10">
         {{ message }}
     </div>
     <div ref="viewport" class="h-screen" />
