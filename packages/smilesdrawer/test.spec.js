@@ -47,6 +47,11 @@ test("search and theme", async ({ page }) => {
     expect(await page.locator("#sd-theme-select option").count()).toBeGreaterThan(2);
     await page.selectOption("#sd-theme-select", "dark");
     await expect(page.locator("body")).toHaveClass(/theme-dark/);
+    await page.fill("#sd-search", "no such molecule");
+    await expect(page.locator("#message")).toHaveText("No molecules match your filter.");
+    expect((await page.locator("#sd-toolbar").boundingBox()).y).toBe(0);
+    await page.fill("#sd-search", "");
+    await expect(page.locator("#message")).toBeHidden();
 });
 
 test("fits the window and pages the rest", async ({ page }) => {

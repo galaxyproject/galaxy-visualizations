@@ -28,7 +28,7 @@ const root = incoming.root || "/";
 const datasetId = incoming.visualization_config?.dataset_id;
 
 appElement.innerHTML = `
-  <div id="pdf-error"></div>
+  <div id="message"></div>
   <div id="pdf-toolbar">
     <span id="pdf-page"></span>
     <button id="pdf-zoom-out" title="Zoom out">−</button>
@@ -36,12 +36,10 @@ appElement.innerHTML = `
     <button id="pdf-zoom-in" title="Zoom in">+</button>
     <button id="pdf-fit" title="Fit to width">Fit width</button>
   </div>
-  <div id="pdf-status">Loading dataset…</div>
   <div id="pdf-pages"></div>
 `;
 
-const errorElement = document.getElementById("pdf-error");
-const statusElement = document.getElementById("pdf-status");
+const messageElement = document.getElementById("message");
 const pagesElement = document.getElementById("pdf-pages");
 const pageElement = document.getElementById("pdf-page");
 const zoomElement = document.getElementById("pdf-zoom");
@@ -51,15 +49,9 @@ let pages = [];
 let scale = 1;
 let fit = "auto";
 
-function showError(message) {
-    errorElement.textContent = message;
-    errorElement.style.display = "block";
-    setStatus("");
-}
-
-function setStatus(message) {
-    statusElement.textContent = message;
-    statusElement.style.display = message ? "block" : "none";
+function showMessage(message) {
+    messageElement.textContent = message;
+    messageElement.style.display = message ? "inline" : "none";
 }
 
 function widthScale() {
@@ -101,7 +93,7 @@ async function renderPage(page) {
         page.element.classList.add("pdf-rendered");
     } catch (err) {
         if (err?.name !== "RenderingCancelledException") {
-            showError(`Could not draw page ${page.number}: ${err.message}`);
+            showMessage(`Could not draw page ${page.number}: ${err.message}`);
         }
     }
 }
@@ -152,9 +144,10 @@ new ResizeObserver(() => {
 
 async function init() {
     if (!datasetId) {
-        showError("No dataset_id provided by Galaxy.");
+        showMessage("No dataset_id provided by Galaxy.");
         return;
     }
+    showMessage("Loading dataset…");
     let data;
     try {
         const url = datasetId === "__test__" ? TEST_DATA_FILE : `${root}api/datasets/${datasetId}/display`;
@@ -164,7 +157,7 @@ async function init() {
         }
         data = new Uint8Array(await response.arrayBuffer());
     } catch (err) {
-        showError(`Could not fetch dataset: ${err.message}`);
+        showMessage(`Could not fetch dataset: ${err.message}`);
         return;
     }
     try {
@@ -178,10 +171,10 @@ async function init() {
             pages.push({ number, proxy, element, viewport: proxy.getViewport({ scale: 1 }) });
         }
     } catch (err) {
-        showError(`Could not open PDF: ${err.message}`);
+        showMessage(`Could not open PDF: ${err.message}`);
         return;
     }
-    setStatus("");
+    showMessage("");
     layout();
     updatePageNumber();
 }

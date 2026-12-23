@@ -21,16 +21,14 @@ const root = incoming.root || "/";
 const datasetId = incoming.visualization_config?.dataset_id;
 
 appElement.innerHTML = `
-  <div id="markdown-error" role="alert"></div>
-  <div id="markdown-truncated" role="note"></div>
-  <div id="markdown-status" role="status" aria-live="polite">Loading dataset…</div>
+  <div id="message" role="status" aria-live="polite"></div>
   <main id="markdown-content" class="markdown-body" aria-busy="true"></main>
 `;
 
-const errorElement = document.getElementById("markdown-error");
-const truncatedElement = document.getElementById("markdown-truncated");
-const statusElement = document.getElementById("markdown-status");
+const messageElement = document.getElementById("message");
 const contentElement = document.getElementById("markdown-content");
+
+messageElement.addEventListener("click", () => showMessage(""));
 
 // Raw HTML stays off: the plugin runs in a same-origin iframe, so dataset content must never become markup.
 const markdown = new MarkdownIt({ html: false, linkify: true });
@@ -48,15 +46,9 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
     }
 });
 
-function showError(message) {
-    errorElement.textContent = message;
-    errorElement.style.display = "block";
-    setStatus("");
-}
-
-function setStatus(message) {
-    statusElement.textContent = message;
-    statusElement.style.display = message ? "block" : "none";
+function showMessage(message) {
+    messageElement.textContent = message;
+    messageElement.style.display = message ? "inline" : "none";
 }
 
 function formatBytes(value) {
@@ -72,17 +64,16 @@ function render(text) {
     contentElement.innerHTML = html;
     if (!contentElement.textContent.trim() && !contentElement.querySelector("img")) {
         contentElement.innerHTML = "";
-        setStatus("This dataset is empty.");
-    } else {
-        setStatus("");
+        showMessage("This dataset is empty.");
     }
 }
 
 async function init() {
     if (!datasetId) {
-        showError("No dataset_id provided by Galaxy.");
+        showMessage("No dataset_id provided by Galaxy.");
         return;
     }
+    showMessage("Loading dataset…");
     let text;
     try {
         const url =
@@ -95,12 +86,13 @@ async function init() {
         }
         text = await response.text();
         const truncated = response.headers.get("x-content-truncated");
-        if (truncated) {
-            truncatedElement.textContent = `This dataset is large, so only the first${formatBytes(truncated)} are shown.`;
-            truncatedElement.style.display = "block";
-        }
+        showMessage(
+            truncated
+                ? `This dataset is large, so only the first${formatBytes(truncated)} are shown. Click to close.`
+                : "",
+        );
     } catch (err) {
-        showError(`Could not fetch dataset: ${err.message}`);
+        showMessage(`Could not fetch dataset: ${err.message}`);
         return;
     } finally {
         contentElement.removeAttribute("aria-busy");
@@ -108,7 +100,7 @@ async function init() {
     try {
         render(text);
     } catch (err) {
-        showError(`Could not render Markdown: ${err.message}`);
+        showMessage(`Could not render Markdown: ${err.message}`);
     }
 }
 
