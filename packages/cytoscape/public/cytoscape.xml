@@ -10,6 +10,7 @@
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>
             <test test_attr="ext">cytoscapejson</test>
+            <test test_attr="ext">sif</test>
         </data_source>
     </data_sources>
     <params>

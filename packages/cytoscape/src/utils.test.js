@@ -4,6 +4,7 @@ import {
     dataStyle,
     hasPositions,
     layoutName,
+    parseDataset,
     parseSIF,
     runSearchAlgorithm,
     runTraversalType,
@@ -37,6 +38,13 @@ beforeEach(() => {
 afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+});
+
+test("parseDataset reads cytoscape json and sif", () => {
+    const elements = [{ data: { id: "A" } }];
+    expect(parseDataset(JSON.stringify({ elements }))).toEqual(elements);
+    expect(parseDataset(JSON.stringify(elements))).toEqual(elements);
+    expect(parseDataset("A\tppi\tB\n")).toEqual(parseSIF("A\tppi\tB\n").content);
 });
 
 test("parseSIF", () => {

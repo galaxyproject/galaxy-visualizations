@@ -43,6 +43,18 @@ test("runs A* between two tapped nodes", async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
+test("loads a sif network", async ({ page }) => {
+    const errors = [];
+    page.on("console", (message) => message.text().startsWith("Dataset fetch error") && errors.push(message.text()));
+    await page.route("http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.cytoscapejson", (route) =>
+        route.fulfill({ status: 200, contentType: "text/plain", body: "a\tpp\tb c\nb\tpp\tc\n" }),
+    );
+    await page.goto("/");
+    await expect(page.locator("canvas").first()).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
+});
+
 const NETWORK = fs.readFileSync("./test-data/network.json");
 const COLORS = { color_picker_nodes: "#548DB8", color_picker_edges: "#A5A5A5", color_picker_highlighted: "#C00000" };
 

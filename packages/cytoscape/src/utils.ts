@@ -84,6 +84,15 @@ export function parseSIF(text: string) {
     return { content: toDataArr(nodes, links) };
 }
 
+export function parseDataset(text: string) {
+    if (/^\s*[[{]/.test(text)) {
+        const content = JSON.parse(text);
+        return content.elements ?? content;
+    } else {
+        return parseSIF(text).content;
+    }
+}
+
 export type SearchState = {
     astar_root?: string;
     astar_destination?: string;

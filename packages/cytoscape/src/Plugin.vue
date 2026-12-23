@@ -5,7 +5,7 @@ import { onMounted, onUnmounted, ref, watch } from "vue";
 import {
     dataStyle,
     layoutName,
-    parseSIF,
+    parseDataset,
     runSearchAlgorithm,
     runTraversalType,
     type SearchState,
@@ -98,12 +98,7 @@ async function getDataset() {
         const datasetUrl = props.datasetId === "__test__" ? TEST_URL : props.datasetUrl;
         const response = await fetch(datasetUrl);
         if (response.ok) {
-            const content = await response.json();
-            if (content.file_ext === "sif") {
-                dataset.value = parseSIF(content).content;
-            } else {
-                dataset.value = content.elements ?? content;
-            }
+            dataset.value = parseDataset(await response.text());
         } else {
             console.error("Fetch failed", response);
         }
