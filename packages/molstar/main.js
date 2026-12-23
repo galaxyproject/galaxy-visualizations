@@ -29,12 +29,12 @@ messageElement.id = "message";
 messageElement.style.display = "none";
 appElement.appendChild(messageElement);
 
-function mapToMolstarFormat(ext) {
+const SUPPORTED_FORMATS = ["pdb", "pqr", "cif", "mol", "mol2", "sdf", "xyz", "gro"];
+
+function mapToMolstarFormat(ext, content) {
     switch (ext) {
         case "cif":
-            return "mmcif";
-        case "pqr":
-            return "pdb";
+            return content.includes("_atom_site.") ? "mmcif" : "cifCore";
         default:
             return ext;
     }
@@ -46,11 +46,9 @@ async function create() {
     try {
         const dataset = await getData(metaUrl);
 
-        const supportedFormats = ["pdb", "pqr", "cif", "bcif", "mol", "mol2", "sdf", "xyz", "gro", "top", "traj"];
-
         const extension = dataset.extension.toLowerCase();
 
-        if (supportedFormats.includes(extension)) {
+        if (SUPPORTED_FORMATS.includes(extension)) {
             const viewerElement = document.createElement("div");
             viewerElement.id = "molstar-viewer";
             viewerElement.style.width = "100%";
@@ -58,16 +56,21 @@ async function create() {
             viewerElement.setAttribute("aria-busy", "true");
             appElement.appendChild(viewerElement);
 
-            const loadFormat = mapToMolstarFormat(extension);
+            const content = await getData(dataUrl, "text");
+            const loadFormat = mapToMolstarFormat(extension, content);
 
             const viewer = await Viewer.create(viewerElement);
-            await viewer.loadStructureFromUrl(dataUrl, loadFormat);
+            await viewer.loadStructureFromData(content, loadFormat, { dataLabel: dataset.name });
             viewerElement.setAttribute("aria-busy", "false");
 
-            hideMessage();
+            if (viewer.plugin.managers.structure.hierarchy.current.structures.length > 0) {
+                hideMessage();
+            } else {
+                showMessage(`No structure could be read from this ${dataset.extension} dataset`);
+            }
         } else {
             showMessage(
-                `Unsupported dataset format: ${dataset.extension}. Supported formats: ${supportedFormats.join(", ")}`,
+                `Unsupported dataset format: ${dataset.extension}. Supported formats: ${SUPPORTED_FORMATS.join(", ")}`,
             );
         }
     } catch (error) {
@@ -75,9 +78,9 @@ async function create() {
     }
 }
 
-async function getData(url) {
+async function getData(url, responseType = "json") {
     try {
-        const { data } = await axios.get(url);
+        const { data } = await axios.get(url, { responseType });
         return data;
     } catch (e) {
         showMessage("Failed to retrieve data", e.message);
@@ -87,7 +90,9 @@ async function getData(url) {
 
 function showMessage(title, details = null) {
     details = details ? `: ${details}` : "";
-    messageElement.innerHTML = `<strong>${title}${details}</strong>`;
+    messageElement.replaceChildren(
+        Object.assign(document.createElement("strong"), { textContent: `${title}${details}` }),
+    );
     messageElement.style.display = "inline";
     console.debug(`${title}${details}`);
 }

@@ -7,15 +7,11 @@
             <test test_attr="ext">pdb</test>
             <test test_attr="ext">pqr</test>
             <test test_attr="ext">cif</test>
-            <test test_attr="ext">bcif</test>
-            <test test_attr="ext">cml</test>
             <test test_attr="ext">mol</test>
             <test test_attr="ext">mol2</test>
             <test test_attr="ext">sdf</test>
             <test test_attr="ext">xyz</test>
             <test test_attr="ext">gro</test>
-            <test test_attr="ext">top</test>
-            <test test_attr="ext">traj</test>
         </data_source>
     </data_sources>
     <params>
@@ -30,9 +26,6 @@
             <param name="dataset_id" label="Diclofenac as SDF" value="https://raw.githubusercontent.com/bgruening/galaxytools/refs/heads/master/chemicaltoolbox/openbabel/test-data/CID_3033.sdf" ftype="sdf" />
         </test>
         <test>
-            <param name="dataset_id" label="Aspirin as CML" value="https://raw.githubusercontent.com/bgruening/galaxytools/refs/heads/master/chemicaltoolbox/openbabel/test-data/ob_convert_on_CID2244.cml" ftype="cml" />
-        </test>
-        <test>
             <param name="dataset_id" label="Asperin as MOL2" value="https://raw.githubusercontent.com/spiwokv/Dockingtutorial/refs/heads/master/decoys/aspirin.mol2" ftype="mol2" />
         </test>
         <test>
@@ -44,7 +37,7 @@
 
 Mol\* (**Molstar**) is a modern, fast, interactive 3D viewer for molecular structures such as proteins, nucleic acids, small molecules, and macromolecular assemblies. It enables detailed exploration of complex biological data directly in your web browser.
 
-Currently, Molstar in this interface supports formats such as **PDB**, **PQR**, **mmCIF**, **BinaryCIF**, **MOL2**, **SDF**, **XYZ**, **GRO**, **TOP**, and **TRAJ**.  
+Currently, Molstar in this interface supports **PDB**, **PQR**, **mmCIF** and small-molecule **CIF**, **MOL**, **MOL2**, **SDF**, **XYZ** and **GRO**.  
 After selecting a compatible dataset, you'll see a fully interactive 3D visualization where you can rotate, zoom, color, and inspect molecular models.
 
 ## Key Features
