@@ -10,7 +10,7 @@ export default defineConfig({
     plugins: [vue(), tailwindcss()],
     test: {
         globals: true,
-        environment: "jsdom",
+        environment: "happy-dom",
         include: ["src/**/*.test.{js,ts,jsx,tsx}"],
     },
 });
