@@ -2,8 +2,6 @@ import { test, expect } from "@playwright/test";
 import { embedVisualization, galaxyMessages } from "../../playwright.shared.mjs";
 import DATASET_COLUMNS_MATRIX from "./test-data/api.datasets.columns.matrix.json" with { type: "json" };
 
-const maxDiffPixelRatio = 0;
-
 function chunk(dataLineOffset) {
     return { ck_data: "", offset: 0, data_line_offset: dataLineOffset, column_names: null };
 }
@@ -22,7 +20,7 @@ for (const name of ["basic", "pie"]) {
     test(`start ${name} and add a track`, async ({ page }) => {
         await page.goto(name === "basic" ? "/" : `/?xml=plotly_${name}`);
         await plotted(page);
-        await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await expect.soft(page).toHaveScreenshot(`${name}.png`);
         await page.locator('[data-description="sidebutton expand"]').click();
         await page.getByRole("button", { name: "Add New Track" }).click();
         const missing = name === "basic" ? ["Column: 3"] : ["Column: 1", "Column: 3"];
@@ -44,7 +42,8 @@ for (const name of ["basic", "pie"]) {
         await plotted(page, 2);
         await expect(page.getByText(/^Select a column for .* on every track\.$/)).toHaveCount(0);
         await page.locator(".overflow-y-auto").evaluateAll((panels) => panels.forEach((panel) => panel.scrollTo(0, 0)));
-        await expect.soft(page).toHaveScreenshot(`${name}_add_track.png`, { maxDiffPixelRatio });
+        await page.getByText("Charts UI").hover();
+        await expect.soft(page).toHaveScreenshot(`${name}_add_track.png`);
     });
 }
 
@@ -52,7 +51,7 @@ for (const name of ["box", "groups", "heatmap", "histogram", "surface", "volcano
     test(`start ${name}`, async ({ page }) => {
         await page.goto(`/?xml=plotly_${name}`);
         await plotted(page);
-        await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await expect.soft(page).toHaveScreenshot(`${name}.png`);
     });
 }
 
@@ -90,20 +89,20 @@ test("basic bars, lines and scatter", async ({ page }) => {
         ],
         2,
     );
-    await expect.soft(page).toHaveScreenshot("basic_bar_lines.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("basic_bar_lines.png");
 
     await openVariant(page, "plotly", [{ type: "scatter", name: "Score by fold change", label: "0", x: "3", y: "6" }]);
-    await expect.soft(page).toHaveScreenshot("basic_scatter.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("basic_scatter.png");
 });
 
 test("volcano with up and down regulated features", async ({ page }) => {
     await openVariant(page, "plotly_volcano", [{ name: "Drug vs control", label: "0", x: "3", y: "4" }], 3);
-    await expect.soft(page).toHaveScreenshot("volcano_regulated.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("volcano_regulated.png");
 });
 
 test("box plot with categories and groups", async ({ page }) => {
     await openVariant(page, "plotly_box", [{ name: "Depth", y: "5", category: "1", group: "2" }], 2);
-    await expect.soft(page).toHaveScreenshot("box_categories_groups.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("box_categories_groups.png");
 
     await openVariant(
         page,
@@ -114,7 +113,7 @@ test("box plot with categories and groups", async ({ page }) => {
         ],
         4,
     );
-    await expect.soft(page).toHaveScreenshot("box_tracks_groups.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("box_tracks_groups.png");
 });
 
 test("box plot aligns a split track and a grouped track separately", async ({ page }) => {
@@ -134,7 +133,7 @@ test("box plot aligns a split track and a grouped track separately", async ({ pa
     expect(boxes[1].offset).toBeCloseTo(-boxes[2].offset);
     expect(boxes[1].width).toBeCloseTo(boxes[0].width / 2);
     expect(boxes[2].width).toBeCloseTo(boxes[0].width / 2);
-    await expect.soft(page).toHaveScreenshot("box_mixed_tracks.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("box_mixed_tracks.png");
 });
 
 test("scatter plot colored by groups in panels", async ({ page }) => {
@@ -147,7 +146,7 @@ test("scatter plot colored by groups in panels", async ({ page }) => {
         ],
         5,
     );
-    await expect.soft(page).toHaveScreenshot("groups_panels.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("groups_panels.png");
 });
 
 test("histogram of two tracks", async ({ page }) => {
@@ -160,7 +159,7 @@ test("histogram of two tracks", async ({ page }) => {
         ],
         2,
     );
-    await expect.soft(page).toHaveScreenshot("histogram_tracks.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("histogram_tracks.png");
 });
 
 test("pie charts summing values per label", async ({ page }) => {
@@ -173,7 +172,7 @@ test("pie charts summing values per label", async ({ page }) => {
         ],
         2,
     );
-    await expect.soft(page).toHaveScreenshot("pie_labels.png", { maxDiffPixelRatio });
+    await expect.soft(page).toHaveScreenshot("pie_labels.png");
 });
 
 for (const dataLineOffset of [0, 1]) {

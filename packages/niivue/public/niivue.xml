@@ -55,8 +55,8 @@
             <name>gamma</name>
             <type>float</type>
             <value>1</value>
-            <min>0</min>
-            <max>1</max>
+            <min>0.1</min>
+            <max>4</max>
         </input>
         <input>
             <label>Interpolation</label>

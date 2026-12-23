@@ -1,7 +1,5 @@
 import { test, expect } from "@playwright/test";
 
-const maxDiffPixelRatio = 0.07;
-
 const TESTS = {
     ABSREL: "span:text('branches with evidence of selection')",
     BGM: "h4:text('Co-Evolving Pairs of Sites Detected by BGM')",
@@ -30,6 +28,6 @@ test("basic", async ({ page }) => {
     for (const [name, selector] of Object.entries(TESTS)) {
         await page.goto(`/?dataset_id=${name}`);
         await page.waitForSelector(selector);
-        await expect(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await expect(page).toHaveScreenshot(`${name}.png`);
     }
 });

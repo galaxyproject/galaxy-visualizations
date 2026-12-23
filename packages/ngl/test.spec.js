@@ -1,7 +1,5 @@
 import { test, expect } from "@playwright/test";
 
-const maxDiffPixelRatio = 0.06;
-
 async function open(page) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -26,7 +24,7 @@ async function choose(page, current, option) {
 test("renders the test structure", async ({ page }) => {
     const errors = await open(page);
     await page.waitForTimeout(1000);
-    await expect(page).toHaveScreenshot("cartoon.png", { maxDiffPixelRatio });
+    await expect(page).toHaveScreenshot("cartoon.png");
     expect(errors).toEqual([]);
 });
 
@@ -45,6 +43,6 @@ test("applies display mode, opacity and background changes", async ({ page }) =>
     await page.waitForTimeout(2000);
     await expect(page.getByText("Failed to render visualization")).toHaveCount(0);
     await expect(page.locator("canvas")).toBeVisible();
-    await expect(page).toHaveScreenshot("surface.png", { maxDiffPixelRatio });
+    await expect(page).toHaveScreenshot("surface.png");
     expect(errors).toEqual([]);
 });
