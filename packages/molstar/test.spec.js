@@ -4,7 +4,7 @@ import fs from "fs";
 const TEST_CIF = fs.readFileSync("./test-data/test.cif");
 const TEST_PDB = fs.readFileSync("./test-data/test.pdb");
 
-const maxDiffPixelRatio = 0.06;
+const maxDiffPixelRatio = 0;
 
 const FORMATS = {
     cif: "test-core.cif",

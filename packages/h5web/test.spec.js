@@ -18,5 +18,5 @@ test("lists the file and shows a dataset as a heatmap", async ({ page }) => {
     await expect(page.locator('abbr[title="12"]')).not.toHaveCount(0);
     await page.waitForTimeout(1000);
     expect(errors).toEqual([]);
-    await expect(page).toHaveScreenshot("heatmap.png", { maxDiffPixelRatio: 0.02 });
+    await expect(page).toHaveScreenshot("heatmap.png", { maxDiffPixelRatio: 0 });
 });

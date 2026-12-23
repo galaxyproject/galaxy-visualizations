@@ -398,7 +398,7 @@ test("renders the flipbook viewer for a valid manifest", async ({ page }) => {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(2000);
     await expect(page.locator("#molstarViewport")).toHaveScreenshot("example.png", {
-        maxDiffPixelRatio: 0.07,
+        maxDiffPixelRatio: 0,
         timeout: 20000,
     });
     await page.getByTestId("heatmap-tab").click();
@@ -430,7 +430,7 @@ test("renders nine real multi-chain protease timepoints in one row", async ({ pa
     await page.mouse.move(0, 0);
     await page.waitForTimeout(2000);
     await expect(page.locator("#molstarViewport")).toHaveScreenshot("protease-multichain-row.png", {
-        maxDiffPixelRatio: 0.07,
+        maxDiffPixelRatio: 0,
         timeout: 20000,
     });
     const beforeDrag = await renderedProteinClusters(page);
@@ -568,7 +568,7 @@ test("renders nine real multi-chain protease timepoints in one row", async ({ pa
     await expect(page.getByTestId("rmsx-analysis-heatmap").first()).toHaveAttribute("data-rendered-cells", "891");
     expect(await canvasColorCount(page.getByTestId("rmsx-analysis-heatmap").first())).toBeGreaterThan(12);
     await expect(page).toHaveScreenshot("analysis-protease-2000x1100.png", {
-        maxDiffPixelRatio: 0.07,
+        maxDiffPixelRatio: 0,
         timeout: 20000,
     });
     const chainLanes = page.getByTestId("rmsx-analysis-chain-lane");
@@ -634,7 +634,7 @@ test("renders nine real multi-chain protease timepoints in one row", async ({ pa
             });
         }
         await expect(page).toHaveScreenshot(`analysis-protease-${viewportSize.width}x${viewportSize.height}.png`, {
-            maxDiffPixelRatio: 0.07,
+            maxDiffPixelRatio: 0,
             timeout: 20000,
         });
         await page.screenshot({ path: testInfo.outputPath(`analysis-${viewportSize.width}.png`) });
@@ -719,7 +719,7 @@ test("renders a fresh Galaxy multi-chain job with actual slice times", async ({ 
         }).toPass({ timeout: 30000 });
     }
     await expect(page).toHaveScreenshot("analysis-protease-galaxy.png", {
-        maxDiffPixelRatio: 0.07,
+        maxDiffPixelRatio: 0,
         timeout: 20000,
     });
     await page.screenshot({ path: testInfo.outputPath("fresh-galaxy-analysis.png"), fullPage: true });

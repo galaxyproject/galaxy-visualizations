@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const maxDiffPixelRatio = 0.07;
+const maxDiffPixelRatio = 0;
 
 const TESTS = {
     "test-intra": { file: "test-intra.json", extension: "json" },

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const maxDiffPixelRatio = 0.07;
+const maxDiffPixelRatio = 0;
 
 const TESTS = {
     csv: { file: "test.csv", extension: "csv", contentType: "text/csv" },

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const maxDiffPixelRatio = 0.06;
+const maxDiffPixelRatio = 0;
 
 async function open(page) {
     const errors = [];

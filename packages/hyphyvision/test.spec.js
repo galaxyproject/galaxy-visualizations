@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const maxDiffPixelRatio = 0.07;
+const maxDiffPixelRatio = 0;
 
 const TESTS = {
     ABSREL: "span:text('branches with evidence of selection')",
