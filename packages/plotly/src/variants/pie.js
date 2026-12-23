@@ -1,7 +1,6 @@
 import { useColumnsStore } from "galaxy-charts";
 import { schemeColors } from "@/colorSchemes";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
-import { columnsWarning } from "@/columnsWarning";
 
 const MARGIN = 30;
 const XGAP = 0.1;
@@ -19,7 +18,7 @@ export default async function (datasetId, settings, tracks, positions = tracks.m
     sliceColumns(columnsList, dataStartOffset);
     const count = columnsList.length;
     if (count === 0) {
-        return { data: [], layout: {}, config: { responsive: true }, warning: columnsWarning(tracks, KEYS) };
+        return { data: [], layout: {}, config: { responsive: true } };
     }
     const columns = Math.ceil(Math.sqrt(count));
     const rows = Math.ceil(count / columns);
@@ -74,5 +73,5 @@ export default async function (datasetId, settings, tracks, positions = tracks.m
             yref: "paper",
         });
     });
-    return { data, layout, config, warning: columnsWarning(tracks, KEYS) };
+    return { data, layout, config };
 }

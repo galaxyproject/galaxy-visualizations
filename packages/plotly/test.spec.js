@@ -95,6 +95,16 @@ test("basic bars, lines and scatter", async ({ page }) => {
     await expect.soft(page).toHaveScreenshot("basic_scatter.png");
 });
 
+test("an incomplete track keeps the plot in place", async ({ page }) => {
+    await openVariant(page, "plotly", [
+        { type: "scatter", name: "Complete", label: "0", x: "3", y: "6" },
+        { type: "scatter", name: "Incomplete", label: "0", x: "3" },
+    ]);
+    const plot = await page.locator(".js-plotly-plot").boundingBox();
+    expect(plot.y).toBe(0);
+    expect(plot.height).toBe(page.viewportSize().height);
+});
+
 test("volcano with up and down regulated features", async ({ page }) => {
     await openVariant(page, "plotly_volcano", [{ name: "Drug vs control", label: "0", x: "3", y: "4" }], 3);
     await expect.soft(page).toHaveScreenshot("volcano_regulated.png");
