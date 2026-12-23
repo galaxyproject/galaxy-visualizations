@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/plotly",
-    "version": "0.0.34",
+    "version": "0.0.35",
     "keywords": [
         "galaxy-browser-plugin"
     ],
