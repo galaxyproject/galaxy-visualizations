@@ -27,8 +27,7 @@ test("basic", async ({ page }) => {
     await expect(page.locator(".pdf-page")).toHaveCount(2);
     await expect(page.locator(".pdf-page.pdf-rendered")).toHaveCount(2);
     await expect(page.locator("#pdf-page")).toHaveText("Page 1 / 2");
-    await expect(page.locator("#pdf-status")).toBeHidden();
-    await expect(page.locator("#pdf-error")).toBeHidden();
+    await expect(page.locator("#message")).toBeHidden();
     expect(await inkedPages(page)).toBe(2);
 });
 
@@ -53,11 +52,12 @@ test("zooms and fits the width", async ({ page }) => {
 test("reports a failed fetch", async ({ page }) => {
     await page.route("**/api/datasets/*/display", (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto("/?dataset_id=missing");
-    await expect(page.locator("#pdf-error")).toContainText("Could not fetch dataset: HTTP 404");
+    await expect(page.locator("#message")).toContainText("Could not fetch dataset: HTTP 404");
+    expect((await page.locator("#pdf-toolbar").boundingBox()).y).toBe(0);
 });
 
 test("reports a file that is not a PDF", async ({ page }) => {
     await page.route("**/api/datasets/*/display", (route) => route.fulfill({ status: 200, body: "not a pdf" }));
     await page.goto("/?dataset_id=text");
-    await expect(page.locator("#pdf-error")).toContainText("Could not open PDF");
+    await expect(page.locator("#message")).toContainText("Could not open PDF");
 });

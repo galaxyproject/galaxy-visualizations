@@ -24,9 +24,7 @@ test("renders the markdown", async ({ page }) => {
     await expect(content.locator("pre code")).toContainText("import pandas as pd");
     await expect(content.locator("blockquote")).toContainText("adjusted p-value");
     await expect(content).not.toHaveAttribute("aria-busy");
-    await expect(page.locator("#markdown-status")).toBeHidden();
-    await expect(page.locator("#markdown-error")).toBeHidden();
-    await expect(page.locator("#markdown-truncated")).toBeHidden();
+    await expect(page.locator("#message")).toBeHidden();
 });
 
 test("opens links outside the visualization", async ({ page }) => {
@@ -53,24 +51,24 @@ test("shows raw HTML as text and runs no scripts", async ({ page }) => {
 test("notes a truncated preview", async ({ page }) => {
     await serve(page, { headers: { "x-content-truncated": "1000000" } });
     await page.goto("/?dataset_id=large");
-    await expect(page.locator("#markdown-truncated")).toHaveText(
-        "This dataset is large, so only the first 1.0 MB are shown.",
-    );
+    const message = page.locator("#message");
+    await expect(message).toHaveText("This dataset is large, so only the first 1.0 MB are shown. Click to close.");
     await expect(page.locator("#markdown-content h1")).toHaveText("RNA-seq analysis report");
+    expect((await page.locator("#markdown-content").boundingBox()).y).toBe(0);
+    await message.click();
+    await expect(message).toBeHidden();
 });
 
 test("reports an empty dataset", async ({ page }) => {
     await serve(page, { body: "\n" });
     await page.goto("/?dataset_id=empty");
-    await expect(page.locator("#markdown-status")).toHaveText("This dataset is empty.");
-    await expect(page.locator("#markdown-error")).toBeHidden();
+    await expect(page.locator("#message")).toHaveText("This dataset is empty.");
 });
 
 test("reports a failed fetch", async ({ page }) => {
     await page.route(DISPLAY_URL, (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto("/?dataset_id=missing");
-    await expect(page.locator("#markdown-error")).toContainText("Could not fetch dataset: HTTP 404");
-    await expect(page.locator("#markdown-status")).toBeHidden();
+    await expect(page.locator("#message")).toContainText("Could not fetch dataset: HTTP 404");
 });
 
 test("encodes the dataset id in the request path", async ({ page }) => {

@@ -34,7 +34,7 @@ let pageSize = 1;
 let currentTheme = "light";
 
 appElement.innerHTML = `
-  <div id="sd-error"></div>
+  <div id="message"></div>
   <div id="sd-toolbar">
     <label for="sd-search">Search</label>
     <input id="sd-search" type="search" placeholder="Filter by name or SMILES…" />
@@ -43,12 +43,10 @@ appElement.innerHTML = `
     <span id="sd-count"></span>
     <div id="sd-pagination"></div>
   </div>
-  <div id="sd-status">Loading dataset…</div>
   <div id="sd-grid"></div>
 `;
 
-const errorElement = document.getElementById("sd-error");
-const statusElement = document.getElementById("sd-status");
+const messageElement = document.getElementById("message");
 const gridElement = document.getElementById("sd-grid");
 const paginationElement = document.getElementById("sd-pagination");
 const searchElement = document.getElementById("sd-search");
@@ -66,15 +64,9 @@ for (const name of Object.keys(themes)) {
 }
 themeElement.value = currentTheme;
 
-function showError(message) {
-    errorElement.textContent = message;
-    errorElement.style.display = "block";
-    setStatus("");
-}
-
-function setStatus(message) {
-    statusElement.textContent = message;
-    statusElement.style.display = message ? "block" : "none";
+function showMessage(message) {
+    messageElement.textContent = message;
+    messageElement.style.display = message ? "inline" : "none";
 }
 
 function isDarkTheme(name) {
@@ -193,11 +185,11 @@ function layoutGrid() {
 function renderPage() {
     gridElement.innerHTML = "";
     if (filtered.length === 0) {
-        setStatus("No molecules match your filter.");
+        showMessage("No molecules match your filter.");
         renderPagination(0);
         return;
     }
-    setStatus("");
+    showMessage("");
     const start = (currentPage - 1) * pageSize;
     for (const molecule of filtered.slice(start, start + pageSize)) {
         gridElement.appendChild(createCard(molecule));
@@ -245,9 +237,10 @@ new ResizeObserver(() => {
 
 async function init() {
     if (!datasetId) {
-        showError("No dataset_id provided by Galaxy.");
+        showMessage("No dataset_id provided by Galaxy.");
         return;
     }
+    showMessage("Loading dataset…");
     let text;
     try {
         const url = datasetId === "__test__" ? TEST_DATA_FILE : `${root}api/datasets/${datasetId}/display`;
@@ -257,12 +250,12 @@ async function init() {
         }
         text = await response.text();
     } catch (err) {
-        showError(`Could not fetch dataset: ${err.message}`);
+        showMessage(`Could not fetch dataset: ${err.message}`);
         return;
     }
     molecules = parseSmiles(text);
     if (molecules.length === 0) {
-        showError("No SMILES strings found in the dataset.");
+        showMessage("No SMILES strings found in the dataset.");
         return;
     }
     pageSize = fitPageSize();
