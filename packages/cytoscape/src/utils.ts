@@ -99,6 +99,44 @@ export function layoutName(name: string, elements: ElementsDefinition | ElementD
     return name === "preset" && !hasPositions(elements) ? "grid" : name;
 }
 
+const CATEGORY_COLORS = ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7"];
+
+function dataRange(cytoscape: Core, field: string) {
+    const numeric = cytoscape.nodes().filter((node) => typeof node.data(field) === "number");
+    const value = (node: any) => node.data(field);
+    return numeric.length > 0 ? `${numeric.min(value).value}, ${numeric.max(value).value}` : null;
+}
+
+export function dataStyle(cytoscape: Core, settings: any): Stylesheet[] {
+    const style: Stylesheet[] = [];
+    const size = settings.node_size ?? {};
+    const sizeRange = size.by === "field" && size.field && dataRange(cytoscape, size.field);
+    if (size.by === "degree") {
+        const min = cytoscape.nodes().minDegree(false);
+        const max = cytoscape.nodes().maxDegree(false);
+        const scale = (node: any) => size.min + ((node.degree(false) - min) / (max - min || 1)) * (size.max - size.min);
+        style.push({ selector: "node", style: { width: scale, height: scale } });
+    } else if (sizeRange) {
+        const mapping = `mapData(${size.field}, ${sizeRange}, ${size.min}, ${size.max})`;
+        style.push({ selector: `node[${size.field}]`, style: { width: mapping, height: mapping } });
+    }
+    const field = settings.node_color_field;
+    const colorRange = field && dataRange(cytoscape, field);
+    if (colorRange) {
+        const mapping = `mapData(${field}, ${colorRange}, #DEEBF7, ${settings.color_picker_nodes})`;
+        style.push({ selector: `node[${field}]`, style: { "background-color": mapping } });
+    } else if (field) {
+        const values = [...new Set(cytoscape.nodes(`[${field}]`).map((node) => String(node.data(field))))];
+        CATEGORY_COLORS.slice(0, values.length).forEach((color, index) => {
+            style.push({
+                selector: `node[${field} = ${JSON.stringify(values[index])}]`,
+                style: { "background-color": color },
+            });
+        });
+    }
+    return style;
+}
+
 export function runSearchAlgorithm(
     cytoscape: Core,
     rootId: string,
@@ -197,14 +235,19 @@ export function runTraversalType(cytoscape: Core, rootId: string, type: string) 
 }
 
 export function styleGenerator(settings: any): Stylesheet[] {
+    const size = settings.node_size?.size ?? 30;
+    const fontSize = Number(settings.label_size ?? 16);
     return [
         {
             selector: "node",
             style: {
                 "background-color": settings.color_picker_nodes,
                 opacity: 1,
-                content: "data(id)",
+                label: settings.node_label === "" ? "" : `data(${settings.node_label ?? "id"})`,
                 "text-valign": "center",
+                "font-size": fontSize,
+                width: size,
+                height: size,
             },
         },
         {
@@ -221,10 +264,13 @@ export function styleGenerator(settings: any): Stylesheet[] {
                 "curve-style":
                     settings.directed && settings.curve_style === "haystack" ? "straight" : settings.curve_style,
                 "haystack-radius": 0,
-                width: 3,
+                width: Number(settings.edge_width ?? 3),
                 opacity: 1,
                 "line-color": settings.color_picker_edges,
                 "overlay-padding": "3px",
+                label: settings.edge_label ? `data(${settings.edge_label})` : "",
+                "font-size": fontSize,
+                "text-rotation": "autorotate",
                 ...(settings.directed ? { "target-arrow-shape": "triangle" } : {}),
             },
         },

@@ -1,6 +1,14 @@
 import Cytoscape from "cytoscape";
 import { afterEach, beforeEach, vi } from "vitest";
-import { hasPositions, layoutName, parseSIF, runSearchAlgorithm, runTraversalType, styleGenerator } from "./utils";
+import {
+    dataStyle,
+    hasPositions,
+    layoutName,
+    parseSIF,
+    runSearchAlgorithm,
+    runTraversalType,
+    styleGenerator,
+} from "./utils";
 
 const CHAIN = {
     nodes: [{ data: { id: "a" } }, { data: { id: "b" } }, { data: { id: "c" } }, { data: { id: "d" } }],
@@ -135,8 +143,11 @@ test("styleGenerator", () => {
             style: {
                 "background-color": "#666",
                 opacity: 1,
-                content: "data(id)",
+                label: "data(id)",
                 "text-valign": "center",
+                "font-size": 16,
+                width: 30,
+                height: 30,
             },
         },
         {
@@ -157,6 +168,9 @@ test("styleGenerator", () => {
                 "line-color": "#ccc",
                 "target-arrow-shape": "triangle",
                 "overlay-padding": "3px",
+                label: "",
+                "font-size": 16,
+                "text-rotation": "autorotate",
             },
         },
         {
@@ -182,4 +196,58 @@ test("styleGenerator", () => {
     ];
 
     expect(style).toEqual(expected);
+});
+
+const NETWORK = {
+    nodes: [
+        { data: { id: "a", name: "Alpha", weight: 1, kind: "gene" } },
+        { data: { id: "b", name: "Beta", weight: 3, kind: "protein" } },
+        { data: { id: "c", name: "Gamma", weight: 5, kind: "gene" } },
+    ],
+    edges: [
+        { data: { id: "ab", source: "a", target: "b", interaction: "binds" } },
+        { data: { id: "ac", source: "a", target: "c", interaction: "inhibits" } },
+    ],
+};
+
+function render(settings) {
+    const cy = Cytoscape({ headless: true, styleEnabled: true, elements: structuredClone(NETWORK) });
+    const all = { color_picker_nodes: "#548DB8", ...settings };
+    cy.style([...styleGenerator(all), ...dataStyle(cy, all)]);
+    return (id, property) =>
+        String(cy.getElementById(id).style(property))
+            .replace(/\s/g, "")
+            .replace(/^rgba\((.*),1\)$/, "rgb($1)");
+}
+
+test("styleGenerator labels nodes and edges by data fields", () => {
+    expect(render({})("a", "label")).toBe("a");
+    expect(render({ node_label: "name" })("b", "label")).toBe("Beta");
+    expect(render({ node_label: "" })("b", "label")).toBe("");
+    expect(render({ edge_label: "interaction" })("ac", "label")).toBe("inhibits");
+    expect(render({ label_size: 24 })("a", "font-size")).toBe("24px");
+});
+
+test("dataStyle sizes nodes by degree and by numeric fields", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(render({ node_size: { by: "fixed", size: 40 } })("a", "width")).toBe("40px");
+    const degree = render({ node_size: { by: "degree", min: 10, max: 50 } });
+    expect(degree("a", "width")).toBe("50px");
+    expect(degree("b", "width")).toBe("10px");
+    const field = render({ node_size: { by: "field", field: "weight", min: 10, max: 50 } });
+    expect(field("a", "width")).toBe("10px");
+    expect(field("b", "width")).toBe("30px");
+    expect(field("c", "height")).toBe("50px");
+    expect(render({ node_size: { by: "field", field: "kind", min: 10, max: 50 } })("a", "width")).toBe("30px");
+});
+
+test("dataStyle colors by a gradient for numbers and by categories otherwise", () => {
+    const gradient = render({ node_color_field: "weight" });
+    expect(gradient("a", "background-color")).toBe("rgb(222,235,247)");
+    expect(gradient("c", "background-color")).toBe("rgb(84,141,184)");
+    const categories = render({ node_color_field: "kind" });
+    expect(categories("a", "background-color")).toBe("rgb(230,159,0)");
+    expect(categories("c", "background-color")).toBe("rgb(230,159,0)");
+    expect(categories("b", "background-color")).toBe("rgb(86,180,233)");
+    expect(render({ node_color_field: "missing" })("a", "background-color")).toBe("rgb(84,141,184)");
 });
