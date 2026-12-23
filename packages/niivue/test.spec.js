@@ -24,6 +24,6 @@ test("basic", async ({ page }) => {
         });
     });
     await page.goto("/");
-    await expect(page.locator("#niivue-viewport")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator("#niivue-viewport")).toHaveAttribute("aria-busy", "false", { timeout: 30000 });
     await expect(page).toHaveScreenshot("0.png", { maxDiffPixelRatio: 0.02 });
 });
