@@ -10,6 +10,7 @@
         <data_source>
             <model_class>HistoryDatasetAssociation</model_class>
             <test test_attr="ext">cytoscapejson</test>
+            <test test_attr="ext">sif</test>
         </data_source>
     </data_sources>
     <params>
@@ -20,7 +21,7 @@
         <input>
             <label>Curve style</label>
             <name>curve_style</name>
-            <help>Select a curving method used to separate two or more edges between two nodes.</help>
+            <help>How edges are drawn. Haystack is fastest but straight and cannot show arrows, so directed graphs draw haystack edges as straight lines. Bezier, unbundled bezier and segments separate parallel edges between the same two nodes.</help>
             <type>select</type>
             <display>radio</display>
             <value>haystack</value>
@@ -46,7 +47,7 @@
         <input>
             <label>Layout name</label>
             <name>layout_name</name>
-            <help>Select a kind of position of nodes in graph.</help>
+            <help>How nodes are positioned. Preset uses the positions stored in the dataset and falls back to grid when there are none. Cose is a force-directed layout suited to most networks, breadthfirst draws a tree or hierarchy, concentric places well-connected nodes in the center.</help>
             <type>select</type>
             <display>radio</display>
             <value>preset</value>
@@ -82,15 +83,154 @@
             </data>
         </input>
         <input>
-            <label>Directed/Undirected</label>
+            <label>Directed</label>
             <name>directed</name>
-            <help>Select a kind of edge.</help>
+            <help>Draw edges as arrows from source to target. Search algorithms and the breadthfirst layout then follow edges only in their direction.</help>
             <type>boolean</type>
+        </input>
+        <input>
+            <label>Layout spacing</label>
+            <name>layout_spacing</name>
+            <help>Factor from 0.5 to 3 that spreads nodes apart (above 1) or packs them closer (below 1). For the preset layout it scales the stored positions.</help>
+            <type>float</type>
+            <min>0.5</min>
+            <max>3</max>
+            <value>1</value>
+        </input>
+        <input>
+            <label>Node label field</label>
+            <name>node_label</name>
+            <help>Name of the node data field shown as the node label, spelled as in the dataset's elements.nodes[].data, for example name. Defaults to id. Nodes without the field show no label. Leave empty to hide node labels.</help>
+            <type>text</type>
+            <value>id</value>
+        </input>
+        <input>
+            <label>Edge label field</label>
+            <name>edge_label</name>
+            <help>Name of the edge data field shown as the edge label, spelled as in the dataset's elements.edges[].data, for example interaction. Leave empty for no edge labels.</help>
+            <type>text</type>
+        </input>
+        <input>
+            <label>Label size</label>
+            <name>label_size</name>
+            <help>Font size of node and edge labels in pixels, from 6 to 48.</help>
+            <type>integer</type>
+            <min>6</min>
+            <max>48</max>
+            <value>16</value>
+        </input>
+        <input>
+            <label>Node size</label>
+            <name>node_size</name>
+            <help>How node sizes are set: one fixed size, by the number of connected edges (degree), or by a numeric node data field.</help>
+            <type>conditional</type>
+            <test_param>
+                <name>by</name>
+                <type>select</type>
+                <value>fixed</value>
+                <data>
+                    <data>
+                        <label>Fixed</label>
+                        <value>fixed</value>
+                    </data>
+                    <data>
+                        <label>Degree</label>
+                        <value>degree</value>
+                    </data>
+                    <data>
+                        <label>Data field</label>
+                        <value>field</value>
+                    </data>
+                </data>
+            </test_param>
+            <cases>
+                <cases>
+                    <value>fixed</value>
+                    <inputs>
+                        <inputs>
+                            <label>Size</label>
+                            <name>size</name>
+                            <help>Node diameter in pixels, from 5 to 100.</help>
+                            <type>integer</type>
+                            <min>5</min>
+                            <max>100</max>
+                            <value>30</value>
+                        </inputs>
+                    </inputs>
+                </cases>
+                <cases>
+                    <value>degree</value>
+                    <inputs>
+                        <inputs>
+                            <label>Smallest size</label>
+                            <name>min</name>
+                            <help>Diameter in pixels of the least connected node, from 5 to 100.</help>
+                            <type>integer</type>
+                            <min>5</min>
+                            <max>100</max>
+                            <value>10</value>
+                        </inputs>
+                        <inputs>
+                            <label>Largest size</label>
+                            <name>max</name>
+                            <help>Diameter in pixels of the most connected node, from 5 to 200.</help>
+                            <type>integer</type>
+                            <min>5</min>
+                            <max>200</max>
+                            <value>60</value>
+                        </inputs>
+                    </inputs>
+                </cases>
+                <cases>
+                    <value>field</value>
+                    <inputs>
+                        <inputs>
+                            <label>Size field</label>
+                            <name>field</name>
+                            <help>Name of a numeric node data field, spelled as in the dataset's elements.nodes[].data. Nodes are scaled linearly between the smallest and largest size. Nodes without a numeric value keep the default size of 30 pixels.</help>
+                            <type>text</type>
+                        </inputs>
+                        <inputs>
+                            <label>Smallest size</label>
+                            <name>min</name>
+                            <help>Diameter in pixels for the lowest value, from 5 to 100.</help>
+                            <type>integer</type>
+                            <min>5</min>
+                            <max>100</max>
+                            <value>10</value>
+                        </inputs>
+                        <inputs>
+                            <label>Largest size</label>
+                            <name>max</name>
+                            <help>Diameter in pixels for the highest value, from 5 to 200.</help>
+                            <type>integer</type>
+                            <min>5</min>
+                            <max>200</max>
+                            <value>60</value>
+                        </inputs>
+                    </inputs>
+                </cases>
+            </cases>
+        </input>
+        <input>
+            <label>Node color field</label>
+            <name>node_color_field</name>
+            <help>Name of a node data field that colors the nodes, spelled as in the dataset's elements.nodes[].data. A numeric field gives a gradient from light blue to the node color. Other fields give one color-blind safe color to each of the first seven values. Nodes without the field, or with a later value, keep the node color.</help>
+            <type>text</type>
+        </input>
+        <input>
+            <label>Edge width</label>
+            <name>edge_width</name>
+            <help>Edge line width in pixels, from 0.5 to 20.</help>
+            <type>float</type>
+            <min>0.5</min>
+            <max>20</max>
+            <value>3</value>
         </input>
         <input>
             <label>Graph algorithms</label>
             <name>search_algorithm</name>
-            <help>Select a search algorithm.</help>
+            <help>Algorithm highlighted in the graph. Breadth and depth first search start at a clicked node. A* finds the shortest path between two clicked nodes. The minimum spanning tree (Kruskal) is shown right away.</help>
             <type>select</type>
             <display>radio</display>
             <data>
@@ -119,7 +259,7 @@
         <input>
             <label>Graph traversal</label>
             <name>graph_traversal</name>
-            <help>To select a graph traversal type, please click on any node of the graph.</help>
+            <help>Nodes and edges highlighted relative to a clicked node: successors or predecessors (all reachable downstream or upstream), outgoers or incomers (direct neighbours only), roots or leaves. Used only when no search algorithm is selected.</help>
             <type>select</type>
             <display>radio</display>
             <data>
@@ -176,6 +316,9 @@
         <test>
             <param name="dataset_id" value="http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.cytoscapejson" ftype="cytoscapejson" />
         </test>
+        <test>
+            <param name="dataset_id" value="http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.sif" ftype="sif" />
+        </test>
     </tests>
     <help format="markdown"><![CDATA[
 # What is Cytoscape Viewer?
@@ -191,6 +334,7 @@ After selecting a graph dataset, the network will be displayed visually. You can
 - **Algorithms**: Run graph algorithms like Breadth First Search, Depth First Search, Minimum Spanning Tree, or A*.
 - **Traversal Tools**: Find successors, predecessors, roots, and leaves with just a click.
 - **Customization**: Set colors for nodes, edges, and highlights to better visualize relationships.
+- **Data-driven styling**: Label nodes and edges by any data field, size nodes by degree or a numeric field, and color nodes by a field.
 
 Note: For Breadth First Search and Depth First Search, please click on any node of the graph. For A*, please click on two nodes, one for the root and another for the destination.
 

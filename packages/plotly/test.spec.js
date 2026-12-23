@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { embedVisualization, galaxyMessages } from "../../playwright.shared.mjs";
 import DATASET_COLUMNS_MATRIX from "./test-data/api.datasets.columns.matrix.json" with { type: "json" };
 
 const maxDiffPixelRatio = 0;
@@ -22,8 +23,27 @@ for (const name of ["basic", "pie"]) {
         await page.goto(name === "basic" ? "/" : `/?xml=plotly_${name}`);
         await plotted(page);
         await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
+        await page.locator('[data-description="sidebutton expand"]').click();
         await page.getByRole("button", { name: "Add New Track" }).click();
+        const missing = name === "basic" ? ["Column: 3"] : ["Column: 1", "Column: 3"];
+        await expect(page.getByText("Please select a column.")).toHaveCount(missing.length);
+        await expect(page.getByText(/^Select a column for .* on every track\.$/)).toBeVisible();
+        expect(await page.evaluate(() => document.querySelector(".js-plotly-plot").data.length)).toBe(1);
+        for (const column of missing) {
+            await page
+                .locator(".n-base-selection")
+                .filter({ has: page.locator(".n-base-selection-placeholder") })
+                .first()
+                .click();
+            await page
+                .locator(".n-base-select-option", { hasText: new RegExp(`^${column}$`) })
+                .filter({ visible: true })
+                .click();
+            await expect(page.locator(".n-base-select-menu").filter({ visible: true })).toHaveCount(0);
+        }
         await plotted(page, 2);
+        await expect(page.getByText(/^Select a column for .* on every track\.$/)).toHaveCount(0);
+        await page.locator(".overflow-y-auto").evaluateAll((panels) => panels.forEach((panel) => panel.scrollTo(0, 0)));
         await expect.soft(page).toHaveScreenshot(`${name}_add_track.png`, { maxDiffPixelRatio });
     });
 }
@@ -35,6 +55,30 @@ for (const name of ["box", "groups", "heatmap", "histogram", "surface", "volcano
         await expect.soft(page).toHaveScreenshot(`${name}.png`, { maxDiffPixelRatio });
     });
 }
+
+test("keeps a new visualization saved while initializing its columns", async ({ page }) => {
+    await page.goto("/");
+    await embedVisualization(page, { src: "/?xml=plotly_groups" });
+    await expect
+        .poll(() => galaxyMessages(page).then((m) => m.at(-1)?.visualization_config.tracks[0]))
+        .toMatchObject({
+            x: "1",
+            y: "2",
+        });
+    expect((await galaxyMessages(page)).map((m) => m.visualization_saved)).toEqual([true]);
+});
+
+test("draws complete tracks around an incomplete one and leaves its unset column alone", async ({ page }) => {
+    await openVariant(
+        page,
+        "plotly_histogram",
+        [{ name: "First", x: "1" }, { name: "Incomplete" }, { name: "Third", x: "2" }],
+        2,
+    );
+    await expect(page.getByText("Select a column for x on every track.")).toBeVisible();
+    const traces = await page.evaluate(() => document.querySelector(".js-plotly-plot").data.map((trace) => trace.name));
+    expect(traces).toEqual(["First (1)", "Third (3)"]);
+});
 
 test("basic bars, lines and scatter", async ({ page }) => {
     await openVariant(

@@ -2,7 +2,7 @@ import { useColumnsStore } from "galaxy-charts";
 import { fetchDataStartOffset, sliceColumns } from "@/describeDataset";
 import { columnsWarning } from "@/columnsWarning";
 
-const KEYS = ["label", "x", "y"];
+export const KEYS = ["label", "x", "y"];
 
 const columnsStore = useColumnsStore();
 

@@ -5,7 +5,7 @@ import { filled } from "@/filled";
 import { toNumber } from "@/toNumber";
 import { groupColors, uniqueSorted } from "@/variants/groups";
 
-const KEYS = ["y", "category", "group"];
+export const KEYS = ["y", "category", "group"];
 
 const columnsStore = useColumnsStore();
 
@@ -67,7 +67,7 @@ function groupedTraces(columnsList, tracks, labels, scheme) {
     return data;
 }
 
-export default async function (datasetId, settings, tracks) {
+export default async function (datasetId, settings, tracks, positions = tracks.map((_, index) => index)) {
     const layout = {
         xaxis: {
             title: {
@@ -86,7 +86,7 @@ export default async function (datasetId, settings, tracks) {
         columnsStore.fetchColumns(datasetId, tracks, KEYS),
     ]);
     sliceColumns(columnsList, dataStartOffset);
-    const labels = columnsList.map((_, index) => `${tracks[index].name} (${index + 1})`);
+    const labels = columnsList.map((_, index) => `${tracks[index].name} (${positions[index] + 1})`);
     let data;
     if (columnsList.some(({ category, group }) => category || group)) {
         data = groupedTraces(columnsList, tracks, labels, settings.colorschema);

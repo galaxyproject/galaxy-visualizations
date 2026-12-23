@@ -2,12 +2,17 @@
 import { GalaxyCharts, type PluginIncomingType } from "galaxy-charts";
 import Plugin from "@/Plugin.vue";
 
-defineProps<{
+const props = defineProps<{
     collapse?: boolean;
     container?: string;
     credentials?: RequestCredentials;
     incoming?: PluginIncomingType;
 }>();
+
+const config = props.incoming?.visualization_config;
+const inputs = props.incoming?.visualization_plugin?.settings || [];
+const isNew =
+    !props.incoming?.visualization_id && !Object.keys(config?.settings || {}).length && !config?.tracks?.length;
 </script>
 
 <template>
@@ -16,6 +21,8 @@ defineProps<{
             <Plugin
                 :dataset-id="datasetId"
                 :dataset-url="datasetUrl"
+                :inputs="inputs"
+                :is-new="isNew"
                 :root="root"
                 :settings="settings"
                 :specs="specs"

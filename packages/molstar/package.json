@@ -11,7 +11,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "prettier": "prettier --write 'package.json' 'main.js'",
+        "prettier": "prettier --write 'package.json' 'main.js' 'test.spec.js'",
         "preview": "vite preview",
         "test": "npm run test:e2e",
         "test:e2e": "../../playwright-docker.sh"
@@ -19,6 +19,8 @@
     "devDependencies": {
         "@playwright/test": "^1.65.2",
         "axios": "^1.13.2",
+        "galaxy-charts": "^0.1.24",
+        "galaxy-charts-xml-parser": "^1.1.1",
         "molstar": "^5.14.0",
         "prettier": "^3.7.4",
         "vite": "^7.3.1"

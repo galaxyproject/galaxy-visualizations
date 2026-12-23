@@ -5,7 +5,7 @@ import { filled } from "@/filled";
 import { panelTitle } from "@/panelTitle";
 import { toNumber } from "@/toNumber";
 
-const KEYS = ["label", "x", "y"];
+export const KEYS = ["label", "x", "y"];
 
 const columnsStore = useColumnsStore();
 

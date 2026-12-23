@@ -16,6 +16,8 @@ async function main() {
         // Dynamically import the XML parser utility, used for parsing visualization configurations
         const { parseXML } = await import("galaxy-charts-xml-parser");
 
+        const pageUrl = new URL(window.location.href);
+
         // Construct the incoming data object with mock configuration and data
         const dataIncoming = {
             visualization_config: {
@@ -31,6 +33,7 @@ async function main() {
                     color_picker_nodes: "#C00000",
                     color_picker_edges: "#2bff00ff",
                     color_picker_highlighted: "#003cffff",
+                    ...JSON.parse(pageUrl.searchParams.get("settings") || "{}"),
                 },
             },
             // Parse and load the visualization XML configuration

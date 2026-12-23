@@ -4,7 +4,7 @@ import { onMounted, onBeforeUnmount, type Ref, ref, watch } from "vue";
 import igv from "igv";
 import { LastQueue } from "./lastQueue";
 import { locusValid } from "./locus";
-import { GalaxyApi, getOptions, optionValue } from "galaxy-charts";
+import { GalaxyApi, getOptions, type InputElementType, optionValue } from "galaxy-charts";
 import CONFIG from "./config.yml";
 
 import Modal from "./Modal.vue";
@@ -13,7 +13,6 @@ const DEFAULT_GENOME = "hg38";
 const DEFAULT_TYPE = "annotation";
 const UNKNOWN_GENOME = "?";
 const DELAY = 500;
-const IGV_GENOMES = "https://s3.amazonaws.com/igv.org.genomes/genomes.json";
 const TEST_DATASET_URL = "http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/gencode.v29.annotation.gff3";
 const TEST_DATASET_DETAILS = { extension: "gff3", id: "__test__", metadata_dbkey: "hg18", name: "TEST DATASET" };
 
@@ -27,7 +26,7 @@ interface Dataset {
 }
 
 interface Track {
-    name: string;
+    name?: string;
     order?: number;
     [key: string]: TrackValue;
 }
@@ -38,10 +37,12 @@ const lastQueue = new LastQueue<any>(DELAY);
 
 const props = defineProps<{
     datasetId: string;
+    inputs: InputElementType[];
+    isNew: boolean;
     root: string;
     settings: {
-        locus: string;
-        source: {
+        locus?: string;
+        source?: {
             genome: any;
             origin: string;
         };
@@ -88,9 +89,9 @@ watch(
 );
 
 async function create() {
-    if (props.settings.source.genome) {
+    if (props.settings.source?.genome) {
         await loadGenome();
-    } else if (props.datasetId) {
+    } else if (props.isNew && props.datasetId) {
         // match database key to genomes
         const dataset = await getDatasetDetails(props.datasetId);
         if (dataset) {
@@ -101,14 +102,22 @@ async function create() {
             const source = (await findGenome(dbkey)) || (await findGenome(DEFAULT_GENOME));
 
             // emit update
-            const newSettings = source ? { source } : {};
-            const newTracks = [{ urlDataset: { id: dataset.id } }];
-            emit("update", { settings: newSettings, tracks: newTracks });
-            console.debug("[igv] Updating values.", newSettings, newTracks);
+            const newSettings = source && !props.settings.source?.genome ? { source } : {};
+            const newTracks = props.tracks[0]?.urlDataset ? [] : [{ urlDataset: { id: props.datasetId } }];
+            if (newSettings.source || newTracks.length > 0) {
+                emit("update", { settings: newSettings, tracks: newTracks, silent: true });
+                console.debug("[igv] Updating values.", newSettings, newTracks);
+            }
         }
     } else {
         message.value = "Genome selection required. Open the side panel and choose options.";
     }
+}
+
+function genomeInput(origin: string): InputElementType | undefined {
+    const source = props.inputs.find((input) => input.name === "source");
+    const match = source?.cases?.find((entry) => entry.value === origin);
+    return match?.inputs.find((input) => input.name === "genome");
 }
 
 function dispose() {
@@ -120,23 +129,22 @@ function dispose() {
 
 async function findGenome(dbkey: string) {
     // attempt to match database key to galaxy genomes, in table order
-    const sources = ["fasta_indexes", "twobit"];
-    for (const table of sources) {
-        const dataTable = await getOptions({ type: "data_table", tables: [table] });
-        const matchTable = dataTable.find((item) => {
-            const row = optionValue(item)?.row;
-            return Array.isArray(row) && row.includes(dbkey);
-        });
-        if (matchTable) {
-            return {
-                genome: matchTable.value,
-                origin: "builtin",
-            };
-        }
+    const builtin = genomeInput("builtin");
+    const dataTable = builtin ? await getOptions(builtin) : [];
+    const matchTable = dataTable.find((item) => {
+        const row = optionValue(item)?.row;
+        return Array.isArray(row) && row.includes(dbkey);
+    });
+    if (matchTable) {
+        return {
+            genome: matchTable.value,
+            origin: "builtin",
+        };
     }
 
     // attempt to match database key to igv genomes; an unreachable list leaves the genome unmatched
-    const dataJson = await getOptions({ type: "data_json", url: IGV_GENOMES }).catch((err) => {
+    const remote = genomeInput("igv");
+    const dataJson = await (remote ? getOptions(remote) : Promise.resolve([])).catch((err) => {
         console.debug("[igv] Could not reach the IGV genome list.", err);
         return [];
     });
@@ -154,9 +162,9 @@ async function findGenome(dbkey: string) {
 
 function getGenome() {
     message.value = "";
-    const genome = props.settings.source.genome;
+    const genome = props.settings.source?.genome;
     if (genome) {
-        const origin = props.settings.source.origin;
+        const origin = props.settings.source?.origin;
         if (origin === "igv") {
             return genome;
         } else if (origin === "history") {

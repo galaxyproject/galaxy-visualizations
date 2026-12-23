@@ -2,7 +2,15 @@
 import Cytoscape, { type Core, type ElementDefinition, type ElementsDefinition } from "cytoscape";
 import { onMounted, onUnmounted, ref, watch } from "vue";
 
-import { parseSIF, runSearchAlgorithm, runTraversalType, styleGenerator } from "./utils";
+import {
+    dataStyle,
+    layoutName,
+    parseDataset,
+    runSearchAlgorithm,
+    runTraversalType,
+    type SearchState,
+    styleGenerator,
+} from "./utils";
 
 const TEST_URL = "http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.cytoscapejson";
 
@@ -15,6 +23,13 @@ type Settings = {
     color_picker_highlighted: string;
     graph_traversal?: "successors" | "predecessors" | "outgoers" | "incomers" | "roots" | "leaves";
     search_algorithm?: "bfs" | "dfs" | "kruskal" | "astar";
+    layout_spacing?: number;
+    node_label?: string;
+    edge_label?: string;
+    label_size?: number;
+    node_size?: { by: "fixed" | "degree" | "field"; size?: number; min?: number; max?: number; field?: string };
+    node_color_field?: string;
+    edge_width?: number;
 };
 
 interface Props {
@@ -30,20 +45,34 @@ const viewport = ref(null);
 
 const cytoscape = ref<Core | null>(null);
 const dataset = ref<ElementsDefinition | ElementDefinition[]>();
+const searchState: SearchState = {};
+
+function onResize() {
+    cytoscape.value?.resize();
+}
 
 async function render() {
+    clearTimeout(searchState.timer);
+    searchState.astar_root = undefined;
+    searchState.astar_destination = undefined;
+    cytoscape.value?.destroy();
     cytoscape.value = Cytoscape({
         container: viewport.value,
         elements: dataset.value,
-        layout: {
-            name: props.settings.layout_name,
-            idealEdgeLength: () => 100,
-            nodeOverlap: 20,
-        },
+        layout: { name: "preset" },
         minZoom: 0.1,
         maxZoom: 50,
-        style: styleGenerator(props.settings),
     });
+    cytoscape.value.style([...styleGenerator(props.settings), ...dataStyle(cytoscape.value, props.settings)]);
+    cytoscape.value
+        .layout({
+            name: layoutName(props.settings.layout_name, dataset.value),
+            spacingFactor: props.settings.layout_spacing,
+            directed: props.settings.directed,
+            idealEdgeLength: () => 100,
+            nodeOverlap: 20,
+        } as any)
+        .run();
 
     if (props.settings.search_algorithm === "kruskal") {
         //@ts-ignore
@@ -57,7 +86,7 @@ async function render() {
         const traversal_type = props.settings.graph_traversal;
 
         if (cytoscape.value && search_algorithm) {
-            runSearchAlgorithm(cytoscape.value, ele.id(), search_algorithm);
+            runSearchAlgorithm(cytoscape.value, ele.id(), search_algorithm, searchState, props.settings.directed);
         } else if (cytoscape.value && traversal_type) {
             runTraversalType(cytoscape.value, ele.id(), traversal_type);
         }
@@ -69,12 +98,7 @@ async function getDataset() {
         const datasetUrl = props.datasetId === "__test__" ? TEST_URL : props.datasetUrl;
         const response = await fetch(datasetUrl);
         if (response.ok) {
-            const content = await response.json();
-            if (content.file_ext === "sif") {
-                dataset.value = parseSIF(content).content;
-            } else {
-                dataset.value = content.elements ?? content;
-            }
+            dataset.value = parseDataset(await response.text());
         } else {
             console.error("Fetch failed", response);
         }
@@ -92,16 +116,12 @@ watch(
 onMounted(async () => {
     await getDataset();
     await render();
-    window.addEventListener("resize", function () {
-        cytoscape.value?.resize();
-    });
+    window.addEventListener("resize", onResize);
 });
 
 onUnmounted(() => {
-    window.removeEventListener("resize", function () {
-        console.log("Removing resize event listener");
-    });
-
+    window.removeEventListener("resize", onResize);
+    clearTimeout(searchState.timer);
     cytoscape.value?.destroy();
 });
 </script>

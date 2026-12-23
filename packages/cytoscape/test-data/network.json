@@ -1,0 +1,22 @@
+{
+    "elements": {
+        "nodes": [
+            { "data": { "id": "tp53", "name": "TP53", "kind": "gene", "score": 9 } },
+            { "data": { "id": "mdm2", "name": "MDM2", "kind": "gene", "score": 6 } },
+            { "data": { "id": "cdkn1a", "name": "CDKN1A", "kind": "gene", "score": 4 } },
+            { "data": { "id": "p21", "name": "p21", "kind": "protein", "score": 5 } },
+            { "data": { "id": "cdk2", "name": "CDK2", "kind": "protein", "score": 3 } },
+            { "data": { "id": "mir34a", "name": "miR-34a", "kind": "rna", "score": 2 } },
+            { "data": { "id": "bax", "name": "BAX", "kind": "gene", "score": 1 } }
+        ],
+        "edges": [
+            { "data": { "id": "e1", "source": "tp53", "target": "mdm2", "interaction": "activates" } },
+            { "data": { "id": "e2", "source": "mdm2", "target": "tp53", "interaction": "inhibits" } },
+            { "data": { "id": "e3", "source": "tp53", "target": "cdkn1a", "interaction": "activates" } },
+            { "data": { "id": "e4", "source": "cdkn1a", "target": "p21", "interaction": "encodes" } },
+            { "data": { "id": "e5", "source": "p21", "target": "cdk2", "interaction": "inhibits" } },
+            { "data": { "id": "e6", "source": "tp53", "target": "mir34a", "interaction": "activates" } },
+            { "data": { "id": "e7", "source": "tp53", "target": "bax", "interaction": "activates" } }
+        ]
+    }
+}
