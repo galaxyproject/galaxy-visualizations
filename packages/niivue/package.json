@@ -27,7 +27,7 @@
         "@vitejs/plugin-vue": "^6.0.3",
         "@vitest/ui": "^4.1.12",
         "autoprefixer": "^10.4.19",
-        "galaxy-charts": "^0.0.72",
+        "galaxy-charts": "^0.1.26",
         "galaxy-charts-xml-parser": "^1.0.3",
         "jsdom": "^25.0.1",
         "lodash-es": "^4.17.21",
