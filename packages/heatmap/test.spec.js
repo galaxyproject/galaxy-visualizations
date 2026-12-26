@@ -32,12 +32,17 @@ test("renders the heatmap with a styled Cluster Data button", async ({ page }) =
     await expect(button).toBeVisible();
     const style = await button.evaluate((element) => {
         const computed = getComputedStyle(element);
+        const box = element.getBoundingClientRect();
         return {
             borderRadius: parseFloat(computed.borderRadius),
-            height: element.getBoundingClientRect().height,
+            height: box.height,
+            left: box.left,
             paddingLeft: parseFloat(computed.paddingLeft),
+            top: box.top,
         };
     });
+    expect(style.left).toBeGreaterThan(0);
+    expect(style.top).toBeGreaterThan(0);
     expect(style.borderRadius).toBeGreaterThan(0);
     expect(style.height).toBeGreaterThanOrEqual(28);
     expect(style.paddingLeft).toBeGreaterThan(0);
@@ -55,6 +60,9 @@ test("submits a clustering job and saves its output dataset", async ({ page }) =
             body: '{"outputs":[{"id":"__clustered__"}]}',
         });
     });
+    await page.route("**/api/visualizations", (route) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: '{"id":"__visualization__"}' }),
+    );
     await page.goto("/");
     const frame = await embedVisualization(page, { src: url() });
     await rendered(frame);

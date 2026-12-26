@@ -138,12 +138,14 @@ watch(
             </n-icon>
             <span>Please wait...</span>
         </div>
-        <n-button v-else type="primary" size="small" @click="onCluster" class="m-2 absolute">
-            <n-icon class="mr-1">
-                <PlayIcon />
-            </n-icon>
-            <span>Cluster Data</span>
-        </n-button>
+        <div v-else class="m-2 absolute">
+            <n-button type="primary" size="small" @click="onCluster">
+                <n-icon class="mr-1">
+                    <PlayIcon />
+                </n-icon>
+                <span>Cluster Data</span>
+            </n-button>
+        </div>
         <div ref="viewport" class="h-screen" />
     </div>
 </template>
