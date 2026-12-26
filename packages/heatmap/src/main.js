@@ -16,13 +16,18 @@ async function main() {
         // Dynamically import the XML parser utility, used for parsing visualization configurations
         const { parseXML } = await import("galaxy-charts-xml-parser");
 
+        // Determine page url in dev environment, `window.location` is not available in production
+        const pageUrl = new URL(window.location.href);
+
         // Construct the incoming data object with mock configuration and data
         const dataIncoming = {
             visualization_config: {
                 // Placeholder for dataset ID
-                dataset_id: process.env.dataset_id,
-                // Placeholder for additional visualization settings
-                settings: {},
+                dataset_id: pageUrl.searchParams.get("dataset_id") || process.env.dataset_id || "__test__",
+                // Optional settings from the page URL
+                settings: JSON.parse(pageUrl.searchParams.get("settings") || "{}"),
+                // Optional tracks from the page URL
+                tracks: JSON.parse(pageUrl.searchParams.get("tracks") || "[]"),
             },
             // Parse and load the visualization XML configuration
             visualization_plugin: await parseXML("heatmap.xml"),

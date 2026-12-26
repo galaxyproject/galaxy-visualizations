@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/heatmap",
-    "version": "0.0.17",
+    "version": "0.0.18",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -14,12 +14,15 @@
         "build": "vite build",
         "preview": "vite preview",
         "prettier": "prettier --write 'package.json' '*.js' '*.ts' 'src/**/*.js' 'src/**/*.vue'",
-        "test": "vitest --run",
+        "test": "npm run test:unit && npm run test:e2e",
+        "test:e2e": "../../playwright-docker.sh",
+        "test:unit": "vitest --run",
         "test:watch": "vitest --watch",
         "test:ui": "vitest --ui"
     },
     "devDependencies": {
         "@heroicons/vue": "^2.2.0",
+        "@playwright/test": "^1.65.2",
         "@tailwindcss/vite": "^4.3.5",
         "@types/node": "^26.6.12",
         "@vitejs/plugin-vue": "^6.1.1",
@@ -29,6 +32,7 @@
         "galaxy-charts-xml-parser": "^1.0.3",
         "happy-dom": "^21.0.4",
         "naive-ui": "^2.45.3",
+        "playwright": "^1.65.2",
         "prettier": "^3.10.2",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2",

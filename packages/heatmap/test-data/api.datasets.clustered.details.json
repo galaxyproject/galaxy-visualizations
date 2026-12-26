@@ -1,0 +1,16 @@
+{
+    "id": "__clustered__",
+    "name": "2.tabular",
+    "state": "ok",
+    "extension": "tabular",
+    "file_ext": "tabular",
+    "history_id": "ff5476bcf6c921fa",
+    "model_class": "HistoryDatasetAssociation",
+    "hda_ldda": "hda",
+    "metadata_data_lines": 49,
+    "metadata_comment_lines": 0,
+    "metadata_columns": 3,
+    "metadata_column_types": ["int", "int", "float"],
+    "metadata_column_names": [],
+    "metadata_delimiter": "\t"
+}

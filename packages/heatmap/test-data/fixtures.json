@@ -1,0 +1,9 @@
+{
+    "/api/datasets/__test__": "api.datasets.details.json",
+    "/api/datasets/__test__/display?offset=0&ck_size=1": "api.datasets.display.json",
+    "/api/datasets/__test__?data_type=raw_data&provider=dataset-column": "api.datasets.columns.json",
+    "/api/datasets/__clustered__": "api.datasets.clustered.details.json",
+    "/api/datasets/__clustered__/display?offset=0&ck_size=1": "api.datasets.display.json",
+    "/api/datasets/__clustered__?data_type=raw_data&provider=dataset-column": "api.datasets.clustered.columns.json",
+    "/api/datasets/__failed__": "api.datasets.failed.details.json"
+}
