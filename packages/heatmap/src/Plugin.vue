@@ -70,6 +70,7 @@ async function render() {
         } catch (e) {
             isRunning.value = false;
             errorMessage.value = "Job request failed. Please check the Galaxy history for more details.";
+            console.error("[heatmap] Clustered dataset is not available.", e);
         }
     } else {
         datasetId = props.datasetId;
@@ -89,16 +90,24 @@ async function render() {
                 }
             } catch (e) {
                 errorMessage.value = `Failed to render: ${e.message || e}`;
-                console.error(e);
+                console.error("[heatmap] Failed to render.", e);
             }
         }
     }
 }
 
 async function onCluster() {
-    const toolDict = buildJobDict("heatmap", props.datasetId, props.tracks, ["x", "y", "z"]);
-    const jobDatasetId = await jobsCreate(toolDict);
-    emit("save", { settings: { job_dataset_id: jobDatasetId } });
+    isRunning.value = true;
+    try {
+        const toolDict = buildJobDict("heatmap", props.datasetId, props.tracks, ["x", "y", "z"]);
+        const jobDatasetId = await jobsCreate(toolDict);
+        emit("save", { settings: { job_dataset_id: jobDatasetId } });
+    } catch (e) {
+        errorMessage.value = "Job submission failed. Please check the Galaxy history for more details.";
+        console.error("[heatmap] Failed to submit the clustering job.", e);
+    } finally {
+        isRunning.value = false;
+    }
 }
 
 onMounted(() => {
@@ -129,7 +138,7 @@ watch(
             </n-icon>
             <span>Please wait...</span>
         </div>
-        <n-button v-else type="primary" size="sm" @click="onCluster" class="p-1 rounded m-2 absolute">
+        <n-button v-else type="primary" size="small" @click="onCluster" class="m-2 absolute">
             <n-icon class="mr-1">
                 <PlayIcon />
             </n-icon>

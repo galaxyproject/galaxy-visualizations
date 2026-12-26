@@ -22,14 +22,10 @@ export function buildJobDict(module, datasetId, tracks, trackKeys) {
 
 /** Execute job and return output dataset identifier */
 export async function jobsCreate(jobDict) {
-    try {
-        const { data } = await GalaxyApi().POST("/api/tools", jobDict);
-        if (!data.outputs || data.outputs.length === 0) {
-            throw Error("Job submission failed.");
-        } else {
-            return data.outputs[0].id;
-        }
-    } catch (e) {
-        throw Error("Job submission failed.");
+    const { data } = await GalaxyApi().POST("/api/tools", jobDict);
+    if (!data?.outputs?.length) {
+        throw Error("Job submission returned no output dataset.");
+    } else {
+        return data.outputs[0].id;
     }
 }

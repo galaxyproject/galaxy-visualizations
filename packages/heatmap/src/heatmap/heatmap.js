@@ -375,11 +375,6 @@ export default class Heatmap {
         });
     }
 
-    // Handle error
-    _handleError(err) {
-        console.error(err);
-    }
-
     // Main template
     _templateTooltip(d) {
         var x = this.categories.x[d.x];
