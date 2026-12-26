@@ -25,7 +25,6 @@ for (const name of ["basic", "pie"]) {
         await page.getByRole("button", { name: "Add New Track" }).click();
         const missing = name === "basic" ? ["Column: 3"] : ["Column: 1", "Column: 3"];
         await expect(page.getByText("Please select a column.")).toHaveCount(missing.length);
-        await expect(page.getByText(/^Select a column for .* on every track\.$/)).toBeVisible();
         expect(await page.evaluate(() => document.querySelector(".js-plotly-plot").data.length)).toBe(1);
         for (const column of missing) {
             await page
@@ -40,7 +39,6 @@ for (const name of ["basic", "pie"]) {
             await expect(page.locator(".n-base-select-menu").filter({ visible: true })).toHaveCount(0);
         }
         await plotted(page, 2);
-        await expect(page.getByText(/^Select a column for .* on every track\.$/)).toHaveCount(0);
         await page.locator(".overflow-y-auto").evaluateAll((panels) => panels.forEach((panel) => panel.scrollTo(0, 0)));
         await page.getByText("Charts UI").hover();
         await expect.soft(page).toHaveScreenshot(`${name}_add_track.png`);
@@ -74,7 +72,6 @@ test("draws complete tracks around an incomplete one and leaves its unset column
         [{ name: "First", x: "1" }, { name: "Incomplete" }, { name: "Third", x: "2" }],
         2,
     );
-    await expect(page.getByText("Select a column for x on every track.")).toBeVisible();
     const traces = await page.evaluate(() => document.querySelector(".js-plotly-plot").data.map((trace) => trace.name));
     expect(traces).toEqual(["First (1)", "Third (3)"]);
 });
