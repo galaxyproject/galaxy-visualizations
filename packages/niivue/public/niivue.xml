@@ -51,7 +51,7 @@
         </input>
         <input>
             <label>Gamma</label>
-            <help>Adjust screen gamma. Low values emphasize shadows but can appear flat, high gamma hides shadow details.</help>
+            <help>Adjust screen gamma. Values above 1 brighten the image, values below 1 darken it.</help>
             <name>gamma</name>
             <type>float</type>
             <value>1</value>
@@ -96,6 +96,6 @@ After selecting a dataset, you can adjust visualization settings like colormaps,
 This tool is ideal for radiology, neuroscience, and any research working with medical imaging data in NIfTI format.
 
 To learn more about Niivue, visit:
-[https://niivue.github.io/niivue/](https://niivue.github.io/niivue/)
+[https://niivue.com/docs/guide/](https://niivue.com/docs/guide/)
     ]]></help>
 </visualization>
