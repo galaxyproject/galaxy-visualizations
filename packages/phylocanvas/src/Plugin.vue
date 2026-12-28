@@ -5,8 +5,6 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import phylocanvas from "@/phylocanvas.min.js";
 
-const TEST_URL = "http://cdn.jsdelivr.net/gh/galaxyproject/galaxy-test-data/1.newick";
-
 const props = defineProps({
     datasetId: String,
     datasetUrl: String,
@@ -52,12 +50,13 @@ function handleResize() {
 
 async function load() {
     isLoading.value = true;
-    const datasetUrl = props.datasetId === "__test__" ? TEST_URL : props.datasetUrl;
-    const response = await fetch(datasetUrl);
+    const response = await fetch(props.datasetUrl);
     if (response.ok) {
         const content = await response.text();
         extract(content);
-        render(0);
+        if (treelist.value.length > 0) {
+            render(0);
+        }
     } else {
         errorMessage.value = "Failed to load data.";
         console.error(response);
