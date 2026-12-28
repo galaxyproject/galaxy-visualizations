@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/cytoscape",
-    "version": "0.0.10",
+    "version": "0.0.11",
     "type": "module",
     "author": "Alireza Heidari",
     "license": "MIT",
@@ -27,8 +27,8 @@
         "autoprefixer": "^10.4.19",
         "axios": "^1.7.7",
         "cytoscape": "^3.35.1",
-        "galaxy-charts": "^0.1.25",
-        "galaxy-charts-xml-parser": "^1.0.3",
+        "galaxy-charts": "^0.1.26",
+        "galaxy-charts-xml-parser": "^1.1.1",
         "happy-dom": "^21.0.4",
         "postcss": "^8.4.40",
         "prettier": "^3.3.3",

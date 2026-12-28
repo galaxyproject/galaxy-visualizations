@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/molstar",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -19,7 +19,7 @@
     "devDependencies": {
         "@playwright/test": "^1.65.2",
         "axios": "^1.13.2",
-        "galaxy-charts": "^0.1.24",
+        "galaxy-charts": "^0.1.26",
         "galaxy-charts-xml-parser": "^1.1.1",
         "molstar": "^5.14.0",
         "prettier": "^3.7.4",
