@@ -129,9 +129,11 @@ watch(
 
 <template>
     <div class="h-screen">
-        <n-alert v-if="errorMessage" class="m-2" type="error">
-            {{ errorMessage }}
-        </n-alert>
+        <div v-if="errorMessage" class="absolute left-0 m-2 right-12 top-0 z-10">
+            <n-alert closable type="error" @close="errorMessage = ''">
+                {{ errorMessage }}
+            </n-alert>
+        </div>
         <div v-else-if="isRunning" class="m-2 absolute">
             <n-icon class="mr-1">
                 <ArrowPathIcon class="animate-spin" />
