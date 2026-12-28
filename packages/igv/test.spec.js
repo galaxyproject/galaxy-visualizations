@@ -260,3 +260,18 @@ test("keeps a genome chosen while the initial genome is still being matched", as
     expect(config.settings.source).toMatchObject({ origin: "builtin", genome: { id: "anoGam1X" } });
     expect((await galaxyMessages(page)).at(-1).visualization_saved).toBe(false);
 });
+
+test("a message keeps the browser in place", async ({ page }) => {
+    await routeGalaxy(page);
+    await routeGenome(page);
+    await page.goto("/?dataset_id=__test_pw__");
+    await page.waitForSelector(".igv-track-label[title='__test_pw__']");
+    const viewport = page.locator("#viewport");
+    const position = await viewport.boundingBox();
+    await viewport.evaluate((element) => {
+        element.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: new DataTransfer() }));
+    });
+    await expect(page.getByText(/Failed to parse dropped data|only drop valid history datasets/)).toBeVisible();
+    expect(await viewport.boundingBox()).toEqual(position);
+    await page.locator(".igv-search-input").click({ trial: true });
+});
