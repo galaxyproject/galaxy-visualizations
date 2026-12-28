@@ -2,7 +2,7 @@
     "name": "@galaxyproject/heatmap",
     "version": "0.0.18",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

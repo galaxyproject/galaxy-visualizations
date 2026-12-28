@@ -9,7 +9,7 @@
         "zarr",
         "OME-Zarr",
         "Vizarr",
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

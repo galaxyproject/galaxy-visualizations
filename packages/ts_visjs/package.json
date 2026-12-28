@@ -1,7 +1,7 @@
 {
     "name": "@galaxyproject/ts_visjs",
     "version": "0.0.7",
-    "keywords": ["galaxy-browser-plugin"],
+    "keywords": ["galaxy-charts-plugin"],
     "license": "MIT",
     "type": "module",
     "files": ["static"],

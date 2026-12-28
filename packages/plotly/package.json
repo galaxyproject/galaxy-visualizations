@@ -2,7 +2,7 @@
     "name": "@galaxyproject/plotly",
     "version": "0.0.37",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

@@ -4,7 +4,7 @@
     "type": "module",
     "description": "Galaxy visualization for vaRRI - visual annotation of RNA-RNA interactions",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "license": "MIT",
     "files": [

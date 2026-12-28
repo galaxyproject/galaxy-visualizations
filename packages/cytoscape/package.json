@@ -46,7 +46,7 @@
         "cytoscape",
         "vue",
         "vite",
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "allowScripts": {
         "fsevents": false

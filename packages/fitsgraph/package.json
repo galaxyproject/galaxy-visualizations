@@ -1,7 +1,7 @@
 {
     "name": "@galaxyproject/fitsgraph",
     "version": "0.0.2",
-    "keywords": ["galaxy-browser-plugin"],
+    "keywords": ["galaxy-charts-plugin"],
     "main": "index.js",
     "license": "MIT",
     "files": ["static"],

@@ -3,7 +3,7 @@
     "version": "0.0.3",
     "description": "MVP Viewer",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "main": "index.js",
     "scripts": {

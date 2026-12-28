@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/aequatus",
     "version": "0.0.1",
-    "keywords": ["galaxy-browser-plugin"],
+    "keywords": ["galaxy-charts-plugin"],
     "license": "MIT"
 }

@@ -2,7 +2,7 @@
     "name": "@galaxyproject/jupyterlite",
     "version": "0.0.34",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "files": [
