@@ -11,6 +11,8 @@ const TESTS = {
     tsv: { file: "test.tsv", extension: "tsv", contentType: "text/tab-separated-values" },
 };
 
+test.use({ colorScheme: "dark" });
+
 test("basic", async ({ page }) => {
     await page.route("**/api/datasets/**", async (route) => {
         const url = new URL(route.request().url());

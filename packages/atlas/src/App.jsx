@@ -186,7 +186,9 @@ export default function App({ incoming }) {
                     )}
                 </div>
             )}
-            {status.kind === "ready" && dataProps && <EmbeddingAtlas coordinator={coordinator} data={dataProps} />}
+            {status.kind === "ready" && dataProps && (
+                <EmbeddingAtlas colorScheme="light" coordinator={coordinator} data={dataProps} />
+            )}
         </>
     );
 }
