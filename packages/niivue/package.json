@@ -21,7 +21,7 @@
         "test:watch": "vitest --watch"
     },
     "devDependencies": {
-        "@niivue/niivue": "1.0.0-rc.356",
+        "@niivue/niivue": "1.0.0-rc.364",
         "@playwright/test": "^1.65.2",
         "@types/node": "^25.6.0",
         "@vitejs/plugin-vue": "^6.0.3",
