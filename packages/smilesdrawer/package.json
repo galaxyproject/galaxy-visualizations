@@ -9,7 +9,7 @@
         "smiles",
         "molecules",
         "smilesdrawer",
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

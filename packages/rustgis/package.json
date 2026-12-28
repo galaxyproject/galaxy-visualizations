@@ -4,7 +4,7 @@
     "type": "module",
     "description": "RustGIS browser GIS for Galaxy, including LAS/LAZ and deferred HTTP(S) datasets",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "license": "MIT",
     "files": [

@@ -2,7 +2,7 @@
     "name": "@galaxyproject/jsonviewer",
     "version": "0.0.1",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "files": [

@@ -2,7 +2,7 @@
     "name": "@galaxyproject/annotateimage",
     "version": "0.0.1",
     "description": "Image annotator visualisation using paperJS",
-    "keywords": ["galaxy-browser-plugin"],
+    "keywords": ["galaxy-charts-plugin"],
     "license": "MIT",
     "files": ["static"],
     "devDependencies": {

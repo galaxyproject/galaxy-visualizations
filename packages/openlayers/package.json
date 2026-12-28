@@ -2,7 +2,7 @@
     "name": "@galaxyproject/openlayers",
     "version": "0.0.10",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

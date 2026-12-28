@@ -2,7 +2,7 @@
     "name": "@galaxyproject/venn",
     "version": "0.0.9",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

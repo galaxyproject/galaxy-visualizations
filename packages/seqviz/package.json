@@ -2,7 +2,7 @@
     "name": "@galaxyproject/seqviz",
     "version": "0.0.3",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

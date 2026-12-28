@@ -2,7 +2,7 @@
     "name": "@galaxyproject/ngl",
     "version": "0.0.33",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

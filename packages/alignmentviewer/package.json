@@ -3,7 +3,7 @@
   "homepage": "https://fast.alignmentviewer.org",
   "version": "0.0.4",
   "keywords": [
-    "galaxy-browser-plugin"
+    "galaxy-charts-plugin"
   ],
   "private": false,
   "author": "Nicholas Gauthier",

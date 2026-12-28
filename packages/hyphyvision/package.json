@@ -2,7 +2,7 @@
     "name": "@galaxyproject/hyphyvision",
     "version": "0.0.4",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "license": "MIT",
     "main": "index.js",

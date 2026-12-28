@@ -2,7 +2,7 @@
   "name": "@galaxyproject/olit",
   "version": "0.0.13",
   "keywords": [
-    "galaxy-browser-plugin"
+    "galaxy-charts-plugin"
   ],
   "type": "module",
   "license": "MIT",

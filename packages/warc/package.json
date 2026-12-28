@@ -3,7 +3,7 @@
     "version": "0.0.2",
     "description": "Explore WARC records with the National Library of Norway's WARC Explorer.",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",

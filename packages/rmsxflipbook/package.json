@@ -5,7 +5,7 @@
         "rmsx",
         "flipbook",
         "molstar",
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "license": "MIT",
     "version": "0.0.5",

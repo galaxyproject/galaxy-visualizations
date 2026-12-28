@@ -2,7 +2,7 @@
     "name": "@galaxyproject/vintent",
     "version": "0.0.6",
     "keywords": [
-        "galaxy-browser-plugin"
+        "galaxy-charts-plugin"
     ],
     "type": "module",
     "license": "MIT",
