@@ -198,3 +198,17 @@ for (const dataLineOffset of [0, 1]) {
         expect(y).toEqual(expected);
     });
 }
+
+test("overlays the error message", async ({ page }) => {
+    await page.route("**/api/datasets/__test__?**", (route) =>
+        route.fulfill({ status: 500, json: { err_msg: "No data." } }),
+    );
+    await page.goto("/");
+    const message = page.getByText(/^Failed to render:/);
+    await expect(message).toBeVisible();
+    await expect(message).toHaveCSS("position", "absolute");
+    await expect.soft(page).toHaveScreenshot("message.png");
+    await page.locator('[data-description="sidebutton expand"]').click();
+    await page.mouse.move(0, 0);
+    await expect.soft(page).toHaveScreenshot("message_panel.png");
+});
