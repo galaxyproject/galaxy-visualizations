@@ -1,6 +1,6 @@
 {
     "name": "@galaxyproject/niivue",
-    "version": "0.0.18",
+    "version": "0.0.19",
     "keywords": [
         "galaxy-browser-plugin"
     ],
@@ -21,7 +21,7 @@
         "test:watch": "vitest --watch"
     },
     "devDependencies": {
-        "@niivue/niivue": "^0.69.0",
+        "@niivue/niivue": "1.0.0-rc.356",
         "@playwright/test": "^1.65.2",
         "@types/node": "^25.6.0",
         "@vitejs/plugin-vue": "^6.0.3",
@@ -41,6 +41,7 @@
         "vue": "^3.5.26"
     },
     "allowScripts": {
+        "cbor-extract": false,
         "fsevents": false
     }
 }
