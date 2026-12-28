@@ -123,10 +123,12 @@ watch(treeindex, (newVal) => {
 </script>
 
 <template>
-    <n-alert v-if="errorMessage" type="error" class="m-1">
-        {{ errorMessage }}
-    </n-alert>
-    <div v-if="isLoading" class="m-2">
+    <div v-if="errorMessage" class="absolute left-0 m-2 right-12 top-0 z-10">
+        <n-alert type="error">
+            {{ errorMessage }}
+        </n-alert>
+    </div>
+    <div v-if="isLoading" class="absolute left-0 m-2 top-0 z-10">
         <ArrowPathIcon class="animate-spin size-4 inline mx-1" />
         <span class="text-xs">Please wait...</span>
     </div>
