@@ -60,3 +60,19 @@ test("Run plot", async ({ page }) => {
     await expect(PHENO_STAT_TO_CLICK).toBeHidden();
     await expect(page).toHaveScreenshot("test.png", { threshold: 0 });
 });
+
+test("overlays the region message", async ({ page }) => {
+    await page.route("**/api/datasets/__test__/display", (route) => fulfillBinary(route, BGZIP));
+    await page.route("**/api/datasets/__test__tabix__/display", (route) => fulfillBinary(route, TABIX));
+    await page.goto("/");
+    const plot = page.locator('[id^="lz-plot-"]').first();
+    const position = await plot.boundingBox();
+    await page.getByRole("button").click();
+    const start = page.locator(".n-input-number input").first();
+    await start.fill("100000");
+    await start.press("Enter");
+    await expect(page.getByText("Invalid input: End position must be bigger than start position!")).toBeVisible();
+    expect((await plot.boundingBox()).y).toBe(position.y);
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveScreenshot("message.png", { threshold: 0 });
+});

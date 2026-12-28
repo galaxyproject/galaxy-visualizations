@@ -104,7 +104,7 @@ watch(
 <template>
     <div
         v-if="message"
-        class="absolute bg-sky-100 border border-sky-200 left-0 m-2 p-1 right-0 rounded text-sky-800 text-sm top-0 z-10">
+        class="absolute bg-sky-100 border border-sky-200 left-0 m-2 p-1 right-12 rounded text-sky-800 text-sm top-0 z-10">
         {{ message }}
     </div>
     <div ref="viewport" class="h-screen" />

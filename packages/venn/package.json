@@ -14,11 +14,14 @@
         "build": "vite build",
         "preview": "vite preview",
         "prettier": "prettier --write 'package.json' '*.js' '*.ts' 'src/**/*.js' 'src/**/*.vue'",
-        "test": "vitest --run",
+        "test": "npm run test:unit && npm run test:e2e",
+        "test:e2e": "../../playwright-docker.sh",
+        "test:unit": "vitest --run",
         "test:watch": "vitest --watch",
         "test:ui": "vitest --ui"
     },
     "devDependencies": {
+        "@playwright/test": "^1.65.2",
         "@tailwindcss/vite": "^4.3.5",
         "@types/node": "^26.6.12",
         "@vitejs/plugin-vue": "^6.1.1",

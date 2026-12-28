@@ -502,7 +502,9 @@ async function tracksResolve() {
         <div v-else-if="loading" class="igv-overlay">
             <div class="igv-overlay-title">Loading Datasets...</div>
         </div>
-        <div v-if="message" class="bg-sky-100 border border-sky-200 mt-1 p-2 rounded text-sky-800 text-sm">
+        <div
+            v-if="message"
+            class="absolute bg-sky-100 border border-sky-200 left-0 m-2 p-2 right-12 rounded text-sky-800 text-sm top-14 z-10">
             {{ message }}
         </div>
         <div id="viewport" ref="viewport"></div>

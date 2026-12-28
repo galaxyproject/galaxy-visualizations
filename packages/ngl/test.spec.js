@@ -46,3 +46,11 @@ test("applies display mode, opacity and background changes", async ({ page }) =>
     await expect(page).toHaveScreenshot("surface.png");
     expect(errors).toEqual([]);
 });
+
+test("shows the error message", async ({ page }) => {
+    await page.route("**/api/datasets/__test__/display", (route) => route.fulfill({ status: 500, body: "" }));
+    await page.goto("/");
+    await expect(page.getByText(/^Failed to render visualization:/)).toBeVisible();
+    await expect(page.locator("canvas")).toBeHidden();
+    await expect(page).toHaveScreenshot("message.png");
+});

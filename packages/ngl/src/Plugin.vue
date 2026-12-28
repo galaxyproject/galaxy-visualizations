@@ -85,7 +85,7 @@ watch(
 </script>
 
 <template>
-    <n-alert v-if="errorMessage" title="Visualization Plugin Error!" type="error" class="m-2">
+    <n-alert v-if="errorMessage" title="Visualization Plugin Error!" type="error" class="m-2 mr-12">
         {{ errorMessage }}
     </n-alert>
     <div v-show="!errorMessage" ref="viewport" class="h-screen" />

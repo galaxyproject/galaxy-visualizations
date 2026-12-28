@@ -85,10 +85,17 @@ test("reports a failed job submission", async ({ page }) => {
     );
     await page.goto(url());
     await rendered(page);
+    const heatmap = page.locator(".heatmap-box-item").first();
+    const position = await heatmap.boundingBox();
     await page.getByRole("button", { name: "Cluster Data" }).click();
-    await expect(
-        page.getByText("Job submission failed. Please check the Galaxy history for more details."),
-    ).toBeVisible();
+    const message = page.getByText("Job submission failed. Please check the Galaxy history for more details.");
+    await expect(message).toBeVisible();
+    expect(await heatmap.boundingBox()).toEqual(position);
+    await page.mouse.move(0, 0);
+    await expect.soft(page).toHaveScreenshot("message.png", { threshold: 0 });
+    await page.locator(".n-alert .n-base-close").click();
+    await expect(message).toBeHidden();
+    await expect(page.getByRole("button", { name: "Cluster Data" })).toBeVisible();
     expect(logs.pageErrors).toEqual([]);
     expect(logs.errors).toHaveLength(1);
     expect(logs.errors[0]).toMatch(/^\[heatmap\] Failed to submit the clustering job\./);
