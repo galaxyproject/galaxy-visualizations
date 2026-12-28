@@ -17,18 +17,18 @@
         "test:e2e": "../../playwright-docker.sh"
     },
     "devDependencies": {
-        "@duckdb/duckdb-wasm": "^1.30.0",
+        "@duckdb/duckdb-wasm": "^1.32.0",
         "@playwright/test": "^1.65.2",
-        "@uwdata/mosaic-core": "^0.21.1",
-        "@uwdata/mosaic-spec": "^0.21.1",
-        "@uwdata/mosaic-sql": "^0.21.1",
-        "@uwdata/vgplot": "^0.21.1",
-        "@vitejs/plugin-react": "^4.3.4",
-        "embedding-atlas": "^0.21.0",
-        "prettier": "^3.5.3",
-        "react": "^18.3.1",
-        "react-dom": "^18.3.1",
-        "vite": "^6.0.0"
+        "@uwdata/mosaic-core": "^0.36.0",
+        "@uwdata/mosaic-spec": "^0.36.0",
+        "@uwdata/mosaic-sql": "^0.36.0",
+        "@uwdata/vgplot": "^0.36.0",
+        "@vitejs/plugin-react": "^6.4.0",
+        "embedding-atlas": "^0.23.0",
+        "prettier": "^3.10.3",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "vite": "^8.4.6"
     },
     "allowScripts": {
         "esbuild": false,
