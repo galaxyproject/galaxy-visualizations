@@ -250,7 +250,7 @@ watch(
 <template>
     <div
         v-if="errorMessage"
-        class="absolute mt-1 p-3 border bg-red-100 text-red-700 text-sm rounded opacity-95 w-[100%]">
+        class="absolute left-0 m-1 p-3 right-12 top-0 border bg-red-100 text-red-700 text-sm rounded opacity-95">
         {{ errorMessage }}
     </div>
     <div :id="plotId" class="h-full"></div>
