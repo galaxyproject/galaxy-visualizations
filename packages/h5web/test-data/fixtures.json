@@ -1,0 +1,5 @@
+{
+    "/api/datasets/__test__/content/meta?file=Input&path=%2F": "meta.json",
+    "/api/datasets/__test__/content/data?file=Input&path=%2FDS1&format=bin": "DS1.bin",
+    "/api/datasets/__test__/content/data?file=Input&path=%2FDS2&format=bin": "DS1.bin"
+}
