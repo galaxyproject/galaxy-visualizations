@@ -46,3 +46,10 @@ test("interpolation switches label volumes", async ({ page }) => {
     await page.getByRole("switch").last().click();
     await expect.poll(async () => smooth.equals(await canvas.screenshot())).toBe(false);
 });
+
+test("shows the error message", async ({ page }) => {
+    await page.route("**/api/datasets/__test__", (route) => route.fulfill({ json: { extension: "txt" } }));
+    await page.goto("/");
+    await expect(page.getByText("Unsupported file format: txt.")).toBeVisible();
+    await expect(page).toHaveScreenshot("message.png", { threshold: 0 });
+});

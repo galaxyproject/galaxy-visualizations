@@ -274,4 +274,8 @@ test("a message keeps the browser in place", async ({ page }) => {
     await expect(page.getByText(/Failed to parse dropped data|only drop valid history datasets/)).toBeVisible();
     expect(await viewport.boundingBox()).toEqual(position);
     await page.locator(".igv-search-input").click({ trial: true });
+    await expect.soft(page).toHaveScreenshot("message.png", { threshold: 0 });
+    await page.click(".n-button");
+    await page.mouse.move(0, 0);
+    await expect.soft(page).toHaveScreenshot("message_panel.png", { threshold: 0 });
 });
